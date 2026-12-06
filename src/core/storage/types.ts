@@ -1,5 +1,5 @@
 /**
- * Storage API (contract only; real IndexedDB layer is T05, #5). Spec: docs/SPEC.md §7.
+ * Storage API (contract; IndexedDB layer in `idb.ts`, in-memory stub in `stub.ts`). Spec: docs/SPEC.md §7.
  */
 
 /** Object stores. Blobs (audio) live in their own area, see `putBlob`. Later tickets add stores. */
