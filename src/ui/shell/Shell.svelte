@@ -1,6 +1,8 @@
 <script lang="ts">
-  import type { SettingsApi } from '../../core/settings';
+  import type { SettingScope, SettingsApi } from '../../core/settings';
   import type { ToolContext, ToolDefinition } from '../../core/tools';
+  import { toolMode, type PresetsApi } from '../../core/presets';
+  import { PresetManager } from '../presets';
   import { SettingsScreen } from '../settings';
   import LaunchScreen from './LaunchScreen.svelte';
   import TabBar from './TabBar.svelte';
@@ -24,6 +26,8 @@
     onToolLeft?: (toolId: string) => void;
     /** Settings cascade; when given, the top bar opens the detailed settings menu (SPEC §5). */
     settings?: SettingsApi | undefined;
+    /** Preset manager (T07); when given with `settings`, the top bar opens it. */
+    presetsApi?: PresetsApi | undefined;
   }
   let {
     tools,
@@ -36,9 +40,11 @@
     onToolShown,
     onToolLeft,
     settings,
+    presetsApi,
   }: Props = $props();
 
   let settingsOpen = $state(false);
+  let presetsOpen = $state(false);
   const currentPreset = $derived.by(() => {
     const v = view;
     return v.kind === 'preset' ? presets.find((p) => p.id === v.id) : undefined;
@@ -52,6 +58,8 @@
 
   let view: ShellView = $state(initialView());
   let selectedTool: string | undefined = $state();
+  // Modes picked in this session, per view and tool. Reads fall back to the stored mode, so a
+  // tool in All tools or in a preset opens in its last mode (written to `core.toolMode`).
   let modes: Record<string, string> = $state({});
 
   const visibleTools = $derived.by(() => {
@@ -76,6 +84,11 @@
     onToolShown?.(activeTool !== undefined);
   });
 
+  // The preset in use was deleted: back to the launch screen.
+  $effect(() => {
+    if (view.kind === 'preset' && !currentPreset) open({ kind: 'launch' });
+  });
+
   let shownId: string | undefined;
   let shownKey = '';
   $effect(() => {
@@ -98,14 +111,23 @@
 
   function contextFor(tool: ToolDefinition): ToolContext {
     let handlers: ((actionId: string) => void)[] = [];
+    const scope: SettingScope =
+      view.kind === 'preset' ? { preset: view.id, tool: tool.id } : { tool: tool.id };
+    const key = `${switcherValue}/${tool.id}`;
+    const valid = (id: string | undefined) =>
+      id !== undefined && tool.modes?.some((m) => m.id === id) ? id : undefined;
+    const stored = () =>
+      settings?.getDef(toolMode.id) ? settings.get(toolMode, scope) : undefined;
     return {
       toolId: tool.id,
-      scope: view.kind === 'preset' ? { preset: view.id, tool: tool.id } : { tool: tool.id },
+      scope,
       get mode() {
-        return modes[tool.id] ?? tool.modes?.[0]?.id;
+        return valid(modes[key]) ?? valid(stored()) ?? tool.modes?.[0]?.id;
       },
       setMode: (id) => {
-        modes[tool.id] = id;
+        if (!valid(id)) return;
+        modes[key] = id;
+        if (settings?.getDef(toolMode.id)) void settings.set(toolMode, 'tool', id, scope);
       },
       onAction: (handler) => {
         handlers.push(handler);
@@ -127,6 +149,7 @@
     {onSwitch}
     {onLanguage}
     onSettings={settings ? () => (settingsOpen = true) : undefined}
+    onPresets={settings && presetsApi ? () => (presetsOpen = true) : undefined}
   />
   <main class="content">
     {#if view.kind === 'launch'}
@@ -156,6 +179,20 @@
     />
   {/if}
 </div>
+
+{#if settings && presetsApi && presetsOpen}
+  <PresetManager
+    api={presetsApi}
+    {settings}
+    {tools}
+    source={view.kind === 'preset' ? { kind: 'preset', id: view.id } : { kind: 'all' }}
+    currentToolIds={view.kind === 'launch'
+      ? tools.map((tool) => tool.id)
+      : visibleTools.map((tool) => tool.id)}
+    {t}
+    onClose={() => (presetsOpen = false)}
+  />
+{/if}
 
 {#if settings && settingsOpen}
   <SettingsScreen
