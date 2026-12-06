@@ -14,5 +14,6 @@ Issue: #1 · Labels: `scope:mvp`, `phase:0`, `tool:core`, `type:research`
 - [x] CI on PRs (lint, test, build)
 - [x] Hosting: GitHub Pages (decided). Deploy from main via GitHub Actions; Vite base and service-worker scope set for /mustrain/
 - [x] AGENTS.md with conventions: folders, i18n keys, settings registry, tests
+- [x] Shared interface stubs in src/core (tool contract, settings registry API, storage API, audio core API): types + in-memory stubs + tests, so later tickets can build against them
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)
