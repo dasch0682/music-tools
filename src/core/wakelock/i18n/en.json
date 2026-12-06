@@ -1,0 +1,3 @@
+{
+  "core.wakelock.timeoutMinutes": "Keep the screen on while idle (minutes)"
+}

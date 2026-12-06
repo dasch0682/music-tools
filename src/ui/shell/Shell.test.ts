@@ -3,7 +3,7 @@ import { flushSync, mount, unmount } from 'svelte';
 import type { ToolDefinition } from '../../core/tools';
 import Shell from './Shell.svelte';
 import Probe from './TestTool.svelte';
-import { createTranslate } from './text';
+import { allTables, createTranslate } from '../../core/i18n';
 import type { PresetSummary } from './types';
 
 const tool = (id: string): ToolDefinition => ({
@@ -35,7 +35,7 @@ function render(extra: Record<string, unknown> = {}) {
       presets,
       languages: ['en', 'es', 'fr'],
       language: 'en',
-      t: createTranslate(() => language),
+      t: createTranslate(() => language, allTables),
       onLanguage,
       ...extra,
     },

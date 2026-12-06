@@ -1,0 +1,10 @@
+{
+  "language.firstLaunch.defaultTitle": "Pick your default language",
+  "language.firstLaunch.defaultHint": "You can change it later in the settings.",
+  "language.firstLaunch.next": "Continue",
+  "language.firstLaunch.extraTitle": "Pick additional languages",
+  "language.firstLaunch.extraHint": "Optional. Languages you pick here can be switched to quickly from the top bar.",
+  "language.firstLaunch.defaultBadge": "Default",
+  "language.firstLaunch.done": "Done",
+  "language.firstLaunch.skip": "Skip"
+}

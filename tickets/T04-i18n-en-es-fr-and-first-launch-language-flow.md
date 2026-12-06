@@ -9,9 +9,9 @@ Issue: #4 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 **Blocks:** T12 (#12)
 
 ## Acceptance
-- [ ] Pick default language screen shown in English; switches language on tap
-- [ ] Optional pick additional languages step
-- [ ] Quick switch when several languages enabled
-- [ ] All UI strings via keys; missing-key check in CI
+- [x] Pick default language screen shown in English; switches language on tap
+- [x] Optional pick additional languages step
+- [x] Quick switch when several languages enabled
+- [x] All UI strings via keys; missing-key check in CI
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

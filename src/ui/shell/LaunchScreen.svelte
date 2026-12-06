@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { PresetSummary } from './types';
-  import type { Translate } from './text';
+  import type { Translate } from '../../core/i18n';
 
   interface Props {
     presets: readonly PresetSummary[];

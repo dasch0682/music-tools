@@ -6,7 +6,7 @@ export const wakeLockTimeoutMinutes: SettingDef<number> = {
   type: 'number',
   default: 10,
   levels: ['app'],
-  labelKey: 'core.settings.wakeLockTimeout',
+  labelKey: 'core.wakelock.timeoutMinutes',
   min: 1,
   step: 1,
 };

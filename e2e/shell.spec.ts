@@ -1,10 +1,22 @@
 import { expect, test } from '@playwright/test';
+import { startApp } from './helpers';
 
-test('launch screen offers All tools and switches language', async ({ page }) => {
+test('first launch: pick default language, optional extras, then quick switch', async ({
+  page,
+}) => {
   await page.goto('./');
-  await expect(page.getByTestId('launch-all')).toBeVisible();
-  await page.getByTestId('lang-es').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pick your default language');
+  await page.getByTestId('first-lang-es').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Elige tu idioma predeterminado',
+  );
+  await page.getByTestId('first-next').click();
+  await page.getByTestId('extra-lang-fr').check();
+  await page.getByTestId('first-done').click();
   await expect(page.getByTestId('launch-all')).toContainText('Todas las herramientas');
+  await expect(page.getByTestId('lang-en')).toHaveCount(0);
+  await page.getByTestId('lang-fr').click();
+  await expect(page.getByTestId('launch-all')).toContainText('Tous les outils');
 });
 
 for (const [name, size] of [
@@ -15,7 +27,7 @@ for (const [name, size] of [
 ] as const) {
   test(`no horizontal page scroll on ${name}`, async ({ page }) => {
     await page.setViewportSize(size);
-    await page.goto('./');
+    await startApp(page);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     );
@@ -24,7 +36,7 @@ for (const [name, size] of [
 }
 
 test('tab bar scrolls sideways when tabs overflow', async ({ page }) => {
-  await page.goto('./');
+  await startApp(page);
   await page.getByTestId('launch-all').click();
   // No tools are registered yet: inject overflowing tabs to check the bar's CSS.
   const scrolls = await page.getByTestId('tabbar').evaluate((bar) => {
