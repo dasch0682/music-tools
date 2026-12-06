@@ -1,0 +1,5 @@
+{
+  "core.i18n.settings.language": "Default language",
+  "core.i18n.settings.extraLanguages": "Additional languages for the quick switch",
+  "core.i18n.settings.setupDone": "Language setup completed"
+}

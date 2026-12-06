@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { passFirstLaunch } from './helpers';
 
 test('manifest is linked and served', async ({ page, request }) => {
   await page.goto('./');
@@ -18,6 +19,7 @@ test('works with the network off after the first load', async ({ page, context }
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   await context.setOffline(true);
   await page.reload();
+  await passFirstLaunch(page);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Music Training');
   await expect(page.getByTestId('launch-all')).toBeVisible();
 });

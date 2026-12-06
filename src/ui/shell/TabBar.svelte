@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { ToolDefinition } from '../../core/tools';
-  import type { Translate } from './text';
+  import type { Translate } from '../../core/i18n';
 
   interface Props {
     tools: readonly ToolDefinition[];

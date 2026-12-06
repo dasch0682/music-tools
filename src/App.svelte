@@ -1,26 +1,54 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { createStubAudio } from './core/audio';
+  import {
+    allTables,
+    createTranslate,
+    enabledLanguages,
+    extraLanguages,
+    isLanguage,
+    language as languageSetting,
+    languageSetupDone,
+  } from './core/i18n';
   import { createStubSettings } from './core/settings';
-  import { pwaText, registerServiceWorker, type UpdateControls } from './core/pwa';
+  import { registerServiceWorker, type UpdateControls } from './core/pwa';
   import { createToolRegistry } from './core/tools';
   import { createStubWakeLockPort, createWakeLockController } from './core/wakelock';
-  import { Shell, createTranslate, defaultPreset } from './ui/shell';
+  import { FirstLaunch } from './ui/language';
+  import { Shell, defaultPreset } from './ui/shell';
   import UpdatePrompt from './ui/UpdatePrompt.svelte';
   import './app.css';
 
-  // Stub implementations until T05/T06/T07/T13/T14/T04 replace them. No tools or presets
+  // Stub implementations until T05/T06/T07/T13/T14 replace them. No tools or presets
   // are registered yet; the tool tickets register theirs in the registry.
   const registry = createToolRegistry();
   const settings = createStubSettings();
   settings.register(defaultPreset);
+  settings.register(languageSetting);
+  settings.register(extraLanguages);
+  settings.register(languageSetupDone);
   const audio = createStubAudio();
   const wakeLock = createWakeLockController(createStubWakeLockPort());
 
-  // Languages and the current one come from T04; until then all three are offered.
-  const languages = ['en', 'es', 'fr'];
-  let language = $state('en');
-  const t = createTranslate(() => language);
+  // Language state mirrors the settings (SPEC §4). Until T06 persists settings, the first-launch
+  // screens show again on every start.
+  let language = $state(settings.get(languageSetting));
+  let extra = $state(settings.get(extraLanguages));
+  let setupDone = $state(settings.get(languageSetupDone));
+  const languages = $derived(enabledLanguages(language, extra));
+  const t = createTranslate(() => language, allTables);
+
+  function pickLanguage(code: string) {
+    if (!isLanguage(code)) return;
+    language = code;
+    void settings.set(languageSetting, 'app', code);
+  }
+  function finishSetup(picked: string[]) {
+    extra = picked;
+    setupDone = true;
+    void settings.set(extraLanguages, 'app', picked);
+    void settings.set(languageSetupDone, 'app', true);
+  }
 
   // A new version waits until the user accepts; nothing is reloaded under them.
   let update: UpdateControls | undefined = $state();
@@ -38,23 +66,27 @@
   });
 </script>
 
-<Shell
-  tools={registry.list()}
-  presets={[]}
-  defaultPresetId={settings.get(defaultPreset) || undefined}
-  {languages}
-  {language}
-  {t}
-  onLanguage={(lang) => (language = lang)}
-  onToolShown={(shown) => wakeLock.setToolShown(shown)}
-  onToolLeft={(id) => audio.stop(id)}
-/>
+{#if !setupDone}
+  <FirstLaunch {t} {language} onPickLanguage={pickLanguage} onFinish={finishSetup} />
+{:else}
+  <Shell
+    tools={registry.list()}
+    presets={[]}
+    defaultPresetId={settings.get(defaultPreset) || undefined}
+    {languages}
+    {language}
+    {t}
+    onLanguage={pickLanguage}
+    onToolShown={(shown) => wakeLock.setToolShown(shown)}
+    onToolLeft={(id) => audio.stop(id)}
+  />
+{/if}
 
 {#if update}
   <UpdatePrompt
-    message={pwaText(language, 'core.pwa.update.message')}
-    updateLabel={pwaText(language, 'core.pwa.update.reload')}
-    laterLabel={pwaText(language, 'core.pwa.update.later')}
+    message={t('core.pwa.update.message')}
+    updateLabel={t('core.pwa.update.reload')}
+    laterLabel={t('core.pwa.update.later')}
     onUpdate={() => update?.applyUpdate()}
     onLater={() => (update = undefined)}
   />

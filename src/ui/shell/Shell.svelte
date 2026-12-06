@@ -3,7 +3,7 @@
   import LaunchScreen from './LaunchScreen.svelte';
   import TabBar from './TabBar.svelte';
   import TopBar from './TopBar.svelte';
-  import type { Translate } from './text';
+  import type { Translate } from '../../core/i18n';
   import type { PresetSummary, ShellView } from './types';
 
   interface Props {
