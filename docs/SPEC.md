@@ -42,7 +42,7 @@ This file is the source of truth for all tickets in `/tickets` and GitHub Issues
 
 - Levels: **app → preset → tool → piece** (piece level arrives with Pieces, later).
 - The value used is the **most specific level that is set**.
-- **Set for all** at a level overrides and **clears** the same setting at the levels below it (app clears presets and tools; preset clears its tools). Piece values are **never** cleared by Set for all.
+- **Set for all** at a level overrides and **clears** the same setting at the levels below it (app clears presets and tools; preset clears its tools). Piece values are **never** cleared by Set for all (D3).
 - Applies to **every setting that makes sense at several levels**: A4 reference, transposition, note naming, theme, text size, language, sound volume, feature visibility, hands-free availability, "stop on leave" behaviours, etc.
 - **All tools** has no preset layer: app settings, then each tool's remembered values.
 - All settings are also reachable in a detailed settings menu (whole app, or per tool).
@@ -65,7 +65,7 @@ This file is the source of truth for all tickets in `/tickets` and GitHub Issues
 - Keyboard shortcuts (e.g. space = play/stop, arrows = tempo).
 - Bluetooth foot pedal / page turner (sends keys), mappable per tool.
 - Big tap zone (tap anywhere to play/stop).
-- Keep screen awake (Wake Lock) while a tool tab is open; released after an inactivity timeout (no touch, pointer or key input, pedal keys included), default 10 min, setting in app settings. The next input re-acquires it.
+- Keep screen awake (Wake Lock) while a tool tab is open, held by the shell; released after an inactivity timeout (no touch, pointer or key input, pedal keys included; sound playing or mic listening does not count), default 10 min, minimum 1 min, setting in app settings. The next input re-acquires it. The wake lock cannot be disabled (D4).
 - *Later:* voice commands, using on-device recognition (`SpeechRecognition.processLocally`) with language packs for EN/ES/FR. Browser support varies; needs research.
 
 ## 9. Tools — first release (`scope:mvp`)
@@ -136,5 +136,10 @@ Each later tool lists a **core** (first set to build) then **extras**.
 
 ## 13. Decisions
 
-- Front-end stack: chosen by agents in T01 with a short written justification (ADR).
-- Hosting: **GitHub Pages** (decided), deployed from `main` by GitHub Actions under `/mustrain/`.
+Decision log. Each entry: id, decision, date, `Affects:`, optional `Forbidden:` (regexes that must not appear in `tickets/` or this file outside §13; checked by `tools/check-decisions.mjs` in lint).
+
+- **D1** Front-end stack: chosen by agents in T01 with a short written justification (ADR). Outcome: Svelte 5 + TypeScript + Vite (`docs/adr/0001-stack.md`, PR #44).
+- **D2** Hosting: **GitHub Pages** (decided), deployed from `main` by GitHub Actions under `/mustrain/`.
+- **D3** Set for all never clears piece values; app clears presets and tools, a preset clears its own tools. 2026-12-06. Affects: §5; T06, L06; `src/core/settings` (`setForAll`). Forbidden: `clears[^.\n]*\bpieces\b`
+- **D4** The screen wake lock is held by the shell while a tool tab is shown and released after an inactivity timeout (no pointer/touch/key input; sound or mic activity does not count), default 10 min, min 1, app setting `core.wakeLock.timeoutMinutes`; it cannot be disabled. 2026-12-06. Affects: §8; T14; `src/core/wakelock`, `src/core/tools` (no `setActive`). Forbidden: `while a tool is active`, `setActive`
+- **D5** Follow-ups on a ticket (owner requests, review feedback, fixes) are delegated to that ticket's sub-agent on its `model:*` label; the orchestrator only labels, comments, merges and reports. 2026-12-06. Affects: AGENTS.md ("Changes after a ticket exists", "Decisions propagate").

@@ -37,7 +37,7 @@ describe('wake lock controller', () => {
     expect(port.held).toBe(1);
   });
 
-  it('uses the configured timeout and the availability flag', async () => {
+  it('uses the configured timeout', async () => {
     const port = createStubWakeLockPort();
     const c = createWakeLockController(port, 2);
     c.setToolShown(true);
@@ -46,9 +46,11 @@ describe('wake lock controller', () => {
     c.setTimeoutMinutes(5);
     await flush();
     expect(port.held).toBe(1);
-    c.setEnabled(false);
-    await flush();
-    expect(port.held).toBe(0);
+  });
+
+  it('cannot be disabled: the controller has no on/off switch', () => {
+    const c = createWakeLockController(createStubWakeLockPort());
+    expect('setEnabled' in c).toBe(false);
   });
 
   it('does not keep a lock granted after it stopped being wanted', async () => {
