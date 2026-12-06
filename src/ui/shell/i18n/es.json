@@ -1,0 +1,17 @@
+{
+  "shell.launch.title": "¿En qué quieres trabajar?",
+  "shell.launch.allTools": "Todas las herramientas",
+  "shell.launch.allToolsHint": "Todas las herramientas, con sus últimos valores",
+  "shell.launch.presets": "Ajustes guardados",
+  "shell.launch.noPresets": "Aún no hay ajustes guardados. Guarda uno desde Todas las herramientas.",
+  "shell.launch.toolCount": "{count} herramientas",
+  "shell.topbar.presetSwitcher": "Ajuste",
+  "shell.topbar.launch": "Elegir…",
+  "shell.topbar.language": "Idioma",
+  "shell.tabs.label": "Herramientas",
+  "shell.tabs.empty": "No hay herramientas disponibles.",
+  "shell.lang.en": "English",
+  "shell.lang.es": "Español",
+  "shell.lang.fr": "Français",
+  "shell.settings.defaultPreset": "Ajuste que se abre al inicio (omite la pantalla de inicio)"
+}

@@ -1,0 +1,17 @@
+{
+  "shell.launch.title": "What do you want to work on?",
+  "shell.launch.allTools": "All tools",
+  "shell.launch.allToolsHint": "Every tool, remembering its last values",
+  "shell.launch.presets": "Presets",
+  "shell.launch.noPresets": "No presets yet. Save one from All tools.",
+  "shell.launch.toolCount": "{count} tools",
+  "shell.topbar.presetSwitcher": "Preset",
+  "shell.topbar.launch": "Choose…",
+  "shell.topbar.language": "Language",
+  "shell.tabs.label": "Tools",
+  "shell.tabs.empty": "No tools available.",
+  "shell.lang.en": "English",
+  "shell.lang.es": "Español",
+  "shell.lang.fr": "Français",
+  "shell.settings.defaultPreset": "Preset to open at start (skips the launch screen)"
+}
