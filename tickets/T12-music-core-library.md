@@ -9,10 +9,10 @@ Issue: #12 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 **Blocks:** T15 (#15), T20 (#20), L10 (#35), L13 (#38)
 
 ## Acceptance
-- [ ] Note ↔ frequency with A4 reference
-- [ ] Note naming per language (letters/solfège) with override
-- [ ] Transposing instruments (concert, B♭, E♭, F)
-- [ ] Temperament hook (equal now; others later)
-- [ ] Unit tests
+- [x] Note ↔ frequency with A4 reference
+- [x] Note naming per language (letters/solfège) with override
+- [x] Transposing instruments (concert, B♭, E♭, F)
+- [x] Temperament hook (equal now; others later)
+- [x] Unit tests
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)
