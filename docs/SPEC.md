@@ -134,7 +134,7 @@ Each later tool lists a **core** (first set to build) then **extras**.
 - `tool:core`, `tool:tuner`, `tool:metronome`, `tool:drone`, `tool:player`, `tool:recorder`, `tool:looper`, `tool:pieces`, `tool:practice-log`, `tool:ear`, `tool:rhythm`, `tool:scales`, `tool:score`, `tool:fingering`, `tool:setlist`
 - `type:research` for tickets that must produce findings before code.
 
-## 13. Open decisions (owner: first ticket or the user)
+## 13. Decisions
 
 - Front-end stack: chosen by agents in T01 with a short written justification (ADR).
-- Hosting for the PWA: **not decided** — T01 proposes; the user confirms.
+- Hosting: **GitHub Pages** (decided), deployed from `main` by GitHub Actions under `/mustrain/`.

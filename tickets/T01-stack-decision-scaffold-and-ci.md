@@ -2,7 +2,7 @@
 
 Issue: #1 · Labels: `scope:mvp`, `phase:0`, `tool:core`, `type:research`
 
-**Goal:** Pick the front-end stack and hosting proposal; scaffold the project.
+**Goal:** Pick the front-end stack; scaffold the project; deploy to GitHub Pages.
 
 **Blocked by:** none
 
@@ -12,7 +12,7 @@ Issue: #1 · Labels: `scope:mvp`, `phase:0`, `tool:core`, `type:research`
 - [ ] ADR in docs/adr/0001-stack.md comparing at least Svelte, React, vanilla TS + Web Components; justify choice
 - [ ] TypeScript strict, Vite, lint, formatter, unit tests, e2e smoke test
 - [ ] CI on PRs (lint, test, build)
-- [ ] Hosting proposal in ADR; user confirms before deploy is wired
+- [ ] Hosting: GitHub Pages (decided). Deploy from main via GitHub Actions; Vite base and service-worker scope set for /mustrain/
 - [ ] AGENTS.md with conventions: folders, i18n keys, settings registry, tests
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

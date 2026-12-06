@@ -7,8 +7,8 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # (id, title, phase, tool, scope, deps, goal, acceptance list, extra_labels)
 T = [
 ("T01","Stack decision, scaffold and CI",0,"core","mvp",[],
- "Pick the front-end stack and hosting proposal; scaffold the project.",
- ["ADR in docs/adr/0001-stack.md comparing at least Svelte, React, vanilla TS + Web Components; justify choice","TypeScript strict, Vite, lint, formatter, unit tests, e2e smoke test","CI on PRs (lint, test, build)","Hosting proposal in ADR; user confirms before deploy is wired","AGENTS.md with conventions: folders, i18n keys, settings registry, tests"],["type:research"]),
+ "Pick the front-end stack; scaffold the project; deploy to GitHub Pages.",
+ ["ADR in docs/adr/0001-stack.md comparing at least Svelte, React, vanilla TS + Web Components; justify choice","TypeScript strict, Vite, lint, formatter, unit tests, e2e smoke test","CI on PRs (lint, test, build)","Hosting: GitHub Pages (decided). Deploy from main via GitHub Actions; Vite base and service-worker scope set for /mustrain/","AGENTS.md with conventions: folders, i18n keys, settings registry, tests"],["type:research"]),
 ("T02","App shell, launch screen, scrolling tab bar",0,"core","mvp",["T01"],
  "Navigation frame shared by all tools.",
  ["Launch screen lists All tools + presets; optional default preset skips it","Top bar: preset switcher, quick language switch when >1 language","Bottom tabs scroll sideways when they overflow","Responsive: phone portrait, tablet both orientations, desktop","Tool plug-in contract: id, name, icon, basic/advanced features, settings schema"],[]),
