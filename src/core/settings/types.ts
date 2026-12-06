@@ -1,6 +1,6 @@
 /**
- * Settings registry + cascade API (contract only; real engine is T06, #6).
- * Rules: docs/SPEC.md §5. Levels are ordered from least to most specific.
+ * Settings registry + cascade API. Engine: `engine.ts` (T06, #6), persisted through the storage
+ * layer. Rules: docs/SPEC.md §5. Levels are ordered from least to most specific.
  */
 export const SETTING_LEVELS = ['app', 'preset', 'tool', 'piece'] as const;
 export type SettingLevel = (typeof SETTING_LEVELS)[number];
@@ -30,6 +30,11 @@ export interface SettingDef<T extends SettingValue = SettingValue> {
   min?: number;
   max?: number;
   step?: number;
+  /**
+   * Not listed in the generic detailed settings UI (internal state, or a setting edited only by
+   * its own control). `json` settings are never listed there either: they need their own control.
+   */
+  hidden?: boolean;
 }
 
 /** A setting given by its definition (typed) or by id (untyped). */
@@ -65,17 +70,24 @@ export type SettingListener<T extends SettingValue> = (
 ) => void;
 
 export interface SettingsApi {
-  /** Register a definition; returns it so it can be used as a typed `SettingRef`. Throws on a duplicate id. */
+  /**
+   * Register a definition; returns it so it can be used as a typed `SettingRef`. Throws on a
+   * duplicate id, no levels, or a default that does not fit the definition.
+   */
   register<T extends SettingValue>(def: SettingDef<T>): SettingDef<T>;
   getDef(id: string): SettingDef | undefined;
   listDefs(): SettingDef[];
-  /** Most specific level that is set, else the default. Sync (reads an in-memory cache). */
+  /**
+   * Most specific level that is set, else the default. Sync (reads an in-memory cache).
+   * A stored value that no longer fits the definition is skipped.
+   */
   get<T extends SettingValue>(ref: SettingRef<T>, scope?: SettingScope): T;
   /** Level at which the current value comes from, or `default`. */
   source(ref: SettingRef, scope?: SettingScope): SettingLevel | 'default';
   /**
-   * Set the value at one level. Throws if the level is not allowed or the scope lacks the
-   * level's key. The new value is visible at once; the promise resolves when persisted.
+   * Set the value at one level. Throws if the level is not allowed, the scope lacks the
+   * level's key, or the value does not fit the definition (type, enum options, min/max).
+   * The new value is visible at once; the promise resolves when persisted.
    */
   set<T extends SettingValue>(
     ref: SettingRef<T>,

@@ -1,0 +1,23 @@
+{
+  "settings.open": "Réglages",
+  "settings.title": "Réglages",
+  "settings.close": "Fermer",
+  "settings.target": "Réglages de",
+  "settings.target.app": "Toute l’application",
+  "settings.target.preset": "Ce préréglage : {name}",
+  "settings.hint.app": "Les réglages de l’application s’appliquent partout, sauf si un préréglage ou un outil a sa propre valeur.",
+  "settings.hint.preset": "Les réglages du préréglage s’appliquent à tous ses outils, sauf si un outil a sa propre valeur.",
+  "settings.hint.toolInPreset": "Valeurs de cet outil dans ce préréglage.",
+  "settings.hint.toolInAll": "Valeurs que cet outil retient dans Tous les outils.",
+  "settings.empty": "Aucun réglage à afficher ici pour l’instant.",
+  "settings.source.here": "Défini ici",
+  "settings.source.default": "Valeur par défaut",
+  "settings.source.app": "Des réglages de l’application",
+  "settings.source.preset": "Du préréglage",
+  "settings.source.tool": "De l’outil",
+  "settings.source.piece": "Du morceau",
+  "settings.reset": "Réinitialiser",
+  "settings.setForAll": "Appliquer à tout (remplace {count} valeurs propres)",
+  "settings.invalid": "Cette valeur n’est pas autorisée.",
+  "settings.saveFailed": "Impossible d’enregistrer la modification. Elle reste active jusqu’à la fermeture de l’application."
+}

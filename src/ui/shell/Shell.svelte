@@ -1,5 +1,7 @@
 <script lang="ts">
+  import type { SettingsApi } from '../../core/settings';
   import type { ToolContext, ToolDefinition } from '../../core/tools';
+  import { SettingsScreen } from '../settings';
   import LaunchScreen from './LaunchScreen.svelte';
   import TabBar from './TabBar.svelte';
   import TopBar from './TopBar.svelte';
@@ -20,6 +22,8 @@
     onToolShown?: (shown: boolean) => void;
     /** Called when a tool's tab is left (other tab, other preset, launch screen): stop its sound. */
     onToolLeft?: (toolId: string) => void;
+    /** Settings cascade; when given, the top bar opens the detailed settings menu (SPEC §5). */
+    settings?: SettingsApi | undefined;
   }
   let {
     tools,
@@ -31,7 +35,14 @@
     onLanguage,
     onToolShown,
     onToolLeft,
+    settings,
   }: Props = $props();
+
+  let settingsOpen = $state(false);
+  const currentPreset = $derived.by(() => {
+    const v = view;
+    return v.kind === 'preset' ? presets.find((p) => p.id === v.id) : undefined;
+  });
 
   function initialView(): ShellView {
     return defaultPresetId && presets.some((p) => p.id === defaultPresetId)
@@ -107,7 +118,16 @@
 </script>
 
 <div class="shell">
-  <TopBar {presets} value={switcherValue} {languages} {language} {t} {onSwitch} {onLanguage} />
+  <TopBar
+    {presets}
+    value={switcherValue}
+    {languages}
+    {language}
+    {t}
+    {onSwitch}
+    {onLanguage}
+    onSettings={settings ? () => (settingsOpen = true) : undefined}
+  />
   <main class="content">
     {#if view.kind === 'launch'}
       <LaunchScreen
@@ -136,6 +156,18 @@
     />
   {/if}
 </div>
+
+{#if settings && settingsOpen}
+  <SettingsScreen
+    {settings}
+    tools={visibleTools}
+    toolIds={tools.map((tool) => tool.id)}
+    preset={currentPreset}
+    initialTool={activeTool?.id}
+    {t}
+    onClose={() => (settingsOpen = false)}
+  />
+{/if}
 
 <style>
   .shell {

@@ -12,8 +12,11 @@
     t: Translate;
     onSwitch: (value: string) => void;
     onLanguage: (lang: string) => void;
+    /** Opens the detailed settings menu; no button when omitted. */
+    onSettings?: (() => void) | undefined;
   }
-  let { presets, value, languages, language, t, onSwitch, onLanguage }: Props = $props();
+  let { presets, value, languages, language, t, onSwitch, onLanguage, onSettings }: Props =
+    $props();
 </script>
 
 <header class="topbar">
@@ -40,6 +43,27 @@
         >
       {/each}
     </div>
+  {/if}
+  {#if onSettings}
+    <button
+      type="button"
+      class="gear"
+      data-testid="open-settings"
+      aria-label={t('settings.open')}
+      title={t('settings.open')}
+      onclick={onSettings}
+    >
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"
+        />
+      </svg>
+    </button>
   {/if}
 </header>
 
@@ -70,6 +94,7 @@
     clip-path: inset(50%);
   }
   select,
+  .gear,
   .langs button {
     min-height: 2.5rem;
     font: inherit;
@@ -86,8 +111,15 @@
     display: flex;
     gap: 0.25rem;
   }
-  .langs button {
+  .langs button,
+  .gear {
     cursor: pointer;
+  }
+  .gear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
   }
   .langs button[aria-pressed='true'] {
     border-color: var(--shell-accent);
@@ -95,6 +127,7 @@
     font-weight: 600;
   }
   select:focus-visible,
+  .gear:focus-visible,
   .langs button:focus-visible {
     outline: 2px solid var(--shell-accent);
     outline-offset: 1px;
