@@ -43,11 +43,8 @@ export interface ToolContext {
   setMode(id: string): void;
   /** Handle a hands-free action; returns an unregister function. */
   onAction(handler: (actionId: string) => void): () => void;
-  /**
-   * Tell the shell the tool is active (playing / listening), so it can keep the screen
-   * awake (Wake Lock, T14) when the cascade allows it.
-   */
-  setActive(active: boolean): void;
+  // No wake-lock hook: the shell holds the screen wake lock while a tool tab is shown
+  // (see src/core/wakelock).
 }
 
 export interface ToolProps {
