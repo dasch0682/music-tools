@@ -12,6 +12,7 @@
   } from './core/i18n';
   import { toolMode, type Preset, type PresetsApi } from './core/presets';
   import type { SettingsApi } from './core/settings';
+  import type { StorageApi } from './core/storage';
   import { registerServiceWorker, type UpdateControls } from './core/pwa';
   import { createToolRegistry } from './core/tools';
   import { createStubWakeLockPort, createWakeLockController } from './core/wakelock';
@@ -25,11 +26,14 @@
     settings: SettingsApi;
     /** Presets, loaded from storage before the app mounts (`main.ts`). */
     presets: PresetsApi;
+    /** Storage for backup and restore; omitted when it could not be opened (`main.ts`). */
+    storage?: StorageApi | undefined;
   }
   const props: Props = $props();
   // One settings engine for the app's lifetime.
   const settings = untrack(() => props.settings);
   const presetsApi = untrack(() => props.presets);
+  const storage = untrack(() => props.storage);
 
   // Stub implementations until T13/T14 replace them. No tools are registered yet; the tool
   // tickets register theirs in the registry.
@@ -99,6 +103,7 @@
     onToolShown={(shown) => wakeLock.setToolShown(shown)}
     onToolLeft={(id) => audio.stop(id)}
     {settings}
+    {storage}
   />
 {/if}
 
