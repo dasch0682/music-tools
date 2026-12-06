@@ -26,6 +26,8 @@
     onLanguage: (lang: string) => void;
     /** Called when a tool tab is shown (true) or left for a non-tool screen (false). */
     onToolShown?: (shown: boolean) => void;
+    /** Scope of the view on screen: `{ preset }` for a preset, else app-level (theme, T10). */
+    onScope?: (scope: SettingScope) => void;
     /** Called when a tool's tab is left (other tab, other preset, launch screen): stop its sound. */
     onToolLeft?: (toolId: string) => void;
     /** Settings cascade; when given, the top bar opens the detailed settings menu (SPEC §5). */
@@ -44,6 +46,7 @@
     t,
     onLanguage,
     onToolShown,
+    onScope,
     onToolLeft,
     settings,
     presetsApi,
@@ -110,6 +113,10 @@
 
   $effect(() => {
     onToolShown?.(activeTool !== undefined);
+  });
+
+  $effect(() => {
+    onScope?.(view.kind === 'preset' ? { preset: view.id } : {});
   });
 
   // The preset in use was deleted: back to the launch screen.
