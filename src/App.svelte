@@ -14,7 +14,7 @@
   import type { SettingScope, SettingsApi } from './core/settings';
   import type { StorageApi } from './core/storage';
   import { registerServiceWorker, type UpdateControls } from './core/pwa';
-  import { createToolRegistry } from './core/tools';
+  import { createToolRegistry, registerToolFeatures } from './core/tools';
   import { createStubWakeLockPort, createWakeLockController } from './core/wakelock';
   import {
     applyAppearance,
@@ -52,6 +52,8 @@
   settings.register(languageSetupDone);
   settings.register(theme);
   settings.register(textSize);
+  // Feature visibility settings of every registered tool (T11); tool tickets register their tools above this line.
+  for (const tool of registry.list()) registerToolFeatures(settings, tool);
   const audio = createAudioCore();
   const wakeLock = createWakeLockController(createStubWakeLockPort());
 
