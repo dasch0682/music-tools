@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import App from './App.svelte';
+import { createSettingsEngine, createStubSettings } from './core/settings';
 
 let app: ReturnType<typeof mount> | undefined;
 afterEach(() => {
@@ -17,7 +18,7 @@ describe('App', () => {
   it('runs the first-launch language flow, then shows the launch screen in that language', () => {
     const target = document.createElement('div');
     document.body.append(target);
-    app = mount(App, { target });
+    app = mount(App, { target, props: { settings: createStubSettings() } });
     flushSync();
     expect(q(target, 'first-launch')).not.toBeNull();
     expect(q(target, 'launch-all')).toBeNull();
@@ -37,11 +38,40 @@ describe('App', () => {
   it('with no additional language there is no quick switch', () => {
     const target = document.createElement('div');
     document.body.append(target);
-    app = mount(App, { target });
+    app = mount(App, { target, props: { settings: createStubSettings() } });
     flushSync();
     click(q(target, 'first-next'));
     click(q(target, 'first-done'));
     expect(q(target, 'launch-all')).not.toBeNull();
     expect(q(target, 'lang-en')).toBeNull();
+  });
+
+  it('skips the first-launch flow when the language setup was saved', () => {
+    const target = document.createElement('div');
+    document.body.append(target);
+    const settings = createSettingsEngine({
+      entries: [
+        { id: 'core.language', level: 'app', scope: {}, value: 'fr' },
+        { id: 'core.language.setupDone', level: 'app', scope: {}, value: true },
+      ],
+    });
+    app = mount(App, { target, props: { settings } });
+    flushSync();
+    expect(q(target, 'first-launch')).toBeNull();
+    expect(q(target, 'launch-all')?.textContent).toContain('Tous les outils');
+  });
+
+  it('opens the detailed settings menu from the top bar', () => {
+    const target = document.createElement('div');
+    document.body.append(target);
+    const settings = createStubSettings();
+    app = mount(App, { target, props: { settings } });
+    flushSync();
+    click(q(target, 'first-next'));
+    click(q(target, 'first-done'));
+    click(q(target, 'open-settings'));
+    expect(q(target, 'settings-screen')).not.toBeNull();
+    click(q(target, 'settings-close'));
+    expect(q(target, 'settings-screen')).toBeNull();
   });
 });

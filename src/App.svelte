@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { createStubAudio } from './core/audio';
   import {
     allTables,
@@ -10,7 +10,7 @@
     language as languageSetting,
     languageSetupDone,
   } from './core/i18n';
-  import { createStubSettings } from './core/settings';
+  import type { SettingsApi } from './core/settings';
   import { registerServiceWorker, type UpdateControls } from './core/pwa';
   import { createToolRegistry } from './core/tools';
   import { createStubWakeLockPort, createWakeLockController } from './core/wakelock';
@@ -19,10 +19,17 @@
   import UpdatePrompt from './ui/UpdatePrompt.svelte';
   import './app.css';
 
-  // Stub implementations until T05/T06/T07/T13/T14 replace them. No tools or presets
-  // are registered yet; the tool tickets register theirs in the registry.
+  interface Props {
+    /** Settings cascade, loaded from storage before the app mounts (`main.ts`). */
+    settings: SettingsApi;
+  }
+  const props: Props = $props();
+  // One settings engine for the app's lifetime.
+  const settings = untrack(() => props.settings);
+
+  // Stub implementations until T07/T13/T14 replace them. No tools or presets are registered
+  // yet; the tool tickets register theirs in the registry.
   const registry = createToolRegistry();
-  const settings = createStubSettings();
   settings.register(defaultPreset);
   settings.register(languageSetting);
   settings.register(extraLanguages);
@@ -30,8 +37,7 @@
   const audio = createStubAudio();
   const wakeLock = createWakeLockController(createStubWakeLockPort());
 
-  // Language state mirrors the settings (SPEC §4). Until T06 persists settings, the first-launch
-  // screens show again on every start.
+  // Language state mirrors the settings (SPEC §4), persisted through the cascade (T06).
   let language = $state(settings.get(languageSetting));
   let extra = $state(settings.get(extraLanguages));
   let setupDone = $state(settings.get(languageSetupDone));
@@ -79,6 +85,7 @@
     onLanguage={pickLanguage}
     onToolShown={(shown) => wakeLock.setToolShown(shown)}
     onToolLeft={(id) => audio.stop(id)}
+    {settings}
   />
 {/if}
 

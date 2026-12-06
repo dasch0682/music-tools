@@ -1,0 +1,23 @@
+{
+  "settings.open": "Settings",
+  "settings.title": "Settings",
+  "settings.close": "Close",
+  "settings.target": "Settings for",
+  "settings.target.app": "Whole app",
+  "settings.target.preset": "This preset: {name}",
+  "settings.hint.app": "App settings apply everywhere, unless a preset or a tool has its own value.",
+  "settings.hint.preset": "Preset settings apply to every tool of this preset, unless a tool has its own value.",
+  "settings.hint.toolInPreset": "Values of this tool in this preset.",
+  "settings.hint.toolInAll": "Values this tool remembers in All tools.",
+  "settings.empty": "No settings to show here yet.",
+  "settings.source.here": "Set here",
+  "settings.source.default": "Default value",
+  "settings.source.app": "From the app settings",
+  "settings.source.preset": "From the preset",
+  "settings.source.tool": "From the tool",
+  "settings.source.piece": "From the piece",
+  "settings.reset": "Reset",
+  "settings.setForAll": "Set for all (replaces {count} own values)",
+  "settings.invalid": "This value is not allowed.",
+  "settings.saveFailed": "Could not save the change. It stays until the app is closed."
+}
