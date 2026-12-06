@@ -66,6 +66,7 @@ This file is the source of truth for all tickets in `/tickets` and GitHub Issues
 - Bluetooth foot pedal / page turner (sends keys), mappable per tool.
 - Big tap zone (tap anywhere to play/stop).
 - Keep screen awake (Wake Lock) while a tool tab is open, held by the shell; released after an inactivity timeout (no touch, pointer or key input, pedal keys included; sound playing or mic listening does not count), default 10 min, minimum 1 min, setting in app settings. The next input re-acquires it. The wake lock cannot be disabled (D4).
+  - Uses the browser Wake Lock API with feature detection; where it is missing or refused the app runs without it. Which browsers support it is unknown (not verified); the page being hidden drops the lock and it is asked for again when visible.
 - *Later:* voice commands, using on-device recognition (`SpeechRecognition.processLocally`) with language packs for EN/ES/FR. Browser support varies; needs research.
 
 ## 9. Tools — first release (`scope:mvp`)

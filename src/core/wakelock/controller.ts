@@ -68,7 +68,7 @@ export function createWakeLockController(
   };
 }
 
-/** STUB port: always grants, locks nothing. T14 replaces it with `navigator.wakeLock`. */
+/** Test double: always grants, locks nothing. The app uses `createBrowserWakeLockPort` (`browser.ts`). */
 export function createStubWakeLockPort(): WakeLockPort & { readonly held: number } {
   let held = 0;
   return {

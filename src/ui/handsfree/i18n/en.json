@@ -1,0 +1,22 @@
+{
+  "handsfree.open": "Hands-free",
+  "handsfree.title": "Hands-free: {tool}",
+  "handsfree.close": "Close",
+  "handsfree.noActions": "This tool has no hands-free actions.",
+  "handsfree.keyboard": "Keyboard shortcuts",
+  "handsfree.pedal": "Foot pedal / page turner",
+  "handsfree.pedalHint": "Press Learn, then press the pedal. Most pedals send an ordinary key. Mappings are kept for this tool.",
+  "handsfree.pressKey": "Press a key…",
+  "handsfree.unmapped": "Not set",
+  "handsfree.learn": "Learn",
+  "handsfree.clear": "Clear",
+  "handsfree.off": "Turned off here (see settings).",
+  "handsfree.tapZone": "Big tap zone",
+  "handsfree.tapZone.on": "On: tap the large area below the tool to start or stop.",
+  "handsfree.tapZone.off": "Off. Turn it on in the settings.",
+  "handsfree.tapZone.none": "This tool has no start/stop action.",
+  "handsfree.tapZone.label": "Tap here to start / stop",
+  "handsfree.wakeLock": "Screen on",
+  "handsfree.wakeLock.text": "The screen stays on while a tool is shown, until {minutes} minutes without touch or key input. Sound or microphone activity does not count. This cannot be turned off.",
+  "handsfree.availability": "Each control can be turned on or off for the whole app, a preset or a tool in the settings."
+}

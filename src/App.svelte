@@ -15,7 +15,12 @@
   import type { StorageApi } from './core/storage';
   import { registerServiceWorker, type UpdateControls } from './core/pwa';
   import { createToolRegistry, registerToolFeatures } from './core/tools';
-  import { createStubWakeLockPort, createWakeLockController } from './core/wakelock';
+  import {
+    createBrowserWakeLockPort,
+    createWakeLockController,
+    wakeLockTimeoutMinutes,
+  } from './core/wakelock';
+  import { handsFreeSettings } from './core/handsfree';
   import {
     applyAppearance,
     textSize,
@@ -42,8 +47,7 @@
   const presetsApi = untrack(() => props.presets);
   const storage = untrack(() => props.storage);
 
-  // Stub implementations until T14 replaces them. No tools are registered yet; the tool
-  // tickets register theirs in the registry.
+  // No tools are registered yet; the tool tickets register theirs in the registry.
   const registry = createToolRegistry();
   settings.register(defaultPreset);
   settings.register(toolMode);
@@ -52,10 +56,15 @@
   settings.register(languageSetupDone);
   settings.register(theme);
   settings.register(textSize);
+  settings.register(wakeLockTimeoutMinutes);
+  for (const def of handsFreeSettings) settings.register(def);
   // Feature visibility settings of every registered tool (T11); tool tickets register their tools above this line.
   for (const tool of registry.list()) registerToolFeatures(settings, tool);
   const audio = createAudioCore();
-  const wakeLock = createWakeLockController(createStubWakeLockPort());
+  const wakeLock = createWakeLockController(
+    createBrowserWakeLockPort(),
+    settings.get(wakeLockTimeoutMinutes),
+  );
 
   // Language state mirrors the settings (SPEC §4), persisted through the cascade (T06).
   let language = $state(settings.get(languageSetting));
@@ -106,12 +115,17 @@
     const stopPresets = presetsApi.subscribe((list) => (presetList = list));
     // Tests and dev server run without a service worker.
     if (import.meta.env.PROD) registerServiceWorker({ onUpdateReady: (c) => (update = c) });
+    // The inactivity timeout is an app setting (SPEC §13 D4); a change applies at once.
+    const stopTimeout = settings.subscribe(wakeLockTimeoutMinutes, {}, (m) =>
+      wakeLock.setTimeoutMinutes(m),
+    );
     const onInput = () => wakeLock.userInput();
     const events = ['pointerdown', 'pointermove', 'keydown', 'touchstart'] as const;
     for (const e of events) window.addEventListener(e, onInput, { passive: true });
     const stopResume = resumeOnGesture(audio);
     return () => {
       stopPresets();
+      stopTimeout();
       stopResume();
       audio.stopAll();
       for (const e of events) window.removeEventListener(e, onInput);

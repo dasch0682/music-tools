@@ -1,0 +1,22 @@
+{
+  "handsfree.open": "Mains libres",
+  "handsfree.title": "Mains libres : {tool}",
+  "handsfree.close": "Fermer",
+  "handsfree.noActions": "Cet outil n'a pas d'actions mains libres.",
+  "handsfree.keyboard": "Raccourcis clavier",
+  "handsfree.pedal": "Pédale / tourne-pages",
+  "handsfree.pedalHint": "Appuyez sur Apprendre, puis sur la pédale. La plupart des pédales envoient une touche ordinaire. Les affectations sont conservées pour cet outil.",
+  "handsfree.pressKey": "Appuyez sur une touche…",
+  "handsfree.unmapped": "Non définie",
+  "handsfree.learn": "Apprendre",
+  "handsfree.clear": "Effacer",
+  "handsfree.off": "Désactivé ici (voir les réglages).",
+  "handsfree.tapZone": "Grande zone tactile",
+  "handsfree.tapZone.on": "Activée : touchez la grande zone sous l'outil pour démarrer ou arrêter.",
+  "handsfree.tapZone.off": "Désactivée. Activez-la dans les réglages.",
+  "handsfree.tapZone.none": "Cet outil n'a pas d'action démarrer/arrêter.",
+  "handsfree.tapZone.label": "Touchez ici pour démarrer / arrêter",
+  "handsfree.wakeLock": "Écran allumé",
+  "handsfree.wakeLock.text": "L'écran reste allumé tant qu'un outil est affiché, jusqu'à {minutes} minutes sans toucher ni touche. Le son ou le micro ne comptent pas. Impossible de le désactiver.",
+  "handsfree.availability": "Chaque commande peut être activée ou désactivée pour toute l'app, un préréglage ou un outil dans les réglages."
+}
