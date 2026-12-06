@@ -9,9 +9,9 @@ Issue: #9 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 **Blocks:** T25 (#25)
 
 ## Acceptance
-- [ ] Full backup to one file (incl. audio)
-- [ ] Restore all or chosen parts
-- [ ] Works to move phone → tablet
-- [ ] Clear warning that browser data clearing erases local data
+- [x] Full backup to one file (incl. audio)
+- [x] Restore all or chosen parts
+- [x] Works to move phone → tablet
+- [x] Clear warning that browser data clearing erases local data
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

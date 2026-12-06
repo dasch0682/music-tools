@@ -6,6 +6,8 @@
   import { SettingsScreen } from '../settings';
   import { FRAGMENT_KEY, extractShareText } from '../../core/sharing';
   import { ImportDialog } from '../sharing';
+  import { BackupDialog } from '../backup';
+  import type { StorageApi } from '../../core/storage';
   import LaunchScreen from './LaunchScreen.svelte';
   import TabBar from './TabBar.svelte';
   import TopBar from './TopBar.svelte';
@@ -30,6 +32,8 @@
     settings?: SettingsApi | undefined;
     /** Preset manager (T07); when given with `settings`, the top bar opens it. */
     presetsApi?: PresetsApi | undefined;
+    /** Storage for backup and restore (T09); when given, the top bar opens the backup dialog. */
+    storage?: StorageApi | undefined;
   }
   let {
     tools,
@@ -43,6 +47,7 @@
     onToolLeft,
     settings,
     presetsApi,
+    storage,
   }: Props = $props();
 
   // A share link (`#share=…`) opens the import preview at start (T08). The fragment is removed
@@ -67,6 +72,7 @@
 
   let settingsOpen = $state(false);
   let presetsOpen = $state(false);
+  let backupOpen = $state(false);
   const currentPreset = $derived.by(() => {
     const v = view;
     return v.kind === 'preset' ? presets.find((p) => p.id === v.id) : undefined;
@@ -172,6 +178,7 @@
     {onLanguage}
     onSettings={settings ? () => (settingsOpen = true) : undefined}
     onPresets={settings && presetsApi ? () => (presetsOpen = true) : undefined}
+    onBackup={storage ? () => (backupOpen = true) : undefined}
   />
   <main class="content">
     {#if view.kind === 'launch'}
@@ -227,6 +234,10 @@
       onClose={closeIncoming}
     />
   {/key}
+{/if}
+
+{#if storage && backupOpen}
+  <BackupDialog {storage} {t} onClose={() => (backupOpen = false)} />
 {/if}
 
 {#if settings && settingsOpen}
