@@ -9,8 +9,8 @@ Issue: #11 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 **Blocks:** T15 (#15), T18 (#18), T20 (#20), T23 (#23), T24 (#24)
 
 ## Acceptance
-- [ ] Each tool feature flagged basic or advanced
-- [ ] Advanced under More
-- [ ] Any feature can be hidden/shown, via cascade, also in All tools
+- [x] Each tool feature flagged basic or advanced
+- [x] Advanced under More
+- [x] Any feature can be hidden/shown, via cascade, also in All tools
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)
