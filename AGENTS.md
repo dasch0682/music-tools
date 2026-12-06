@@ -32,3 +32,35 @@
 - All UI strings through i18n keys (EN/ES/FR). No hard-coded colours for meaning.
 - Hosting: GitHub Pages under `/mustrain/` (Vite `base` and service-worker scope must match).
 - Never invent facts (fingering data, frequencies of instruments, browser support). Mark unknowns in the PR.
+
+## Stack and commands
+- Svelte 5 (runes) + TypeScript strict + Vite. Why: `docs/adr/0001-stack.md`.
+- Node 22 (`.nvmrc`). `npm ci` to install.
+- `npm run lint` (ESLint + Prettier check + `svelte-check`), `npm test` (Vitest), `npm run build`, `npm run test:e2e` (Playwright, builds and serves under `/mustrain/`). CI runs all four on every PR.
+- `npm run format` to fix formatting.
+- No browser download possible? Set `PW_CHROMIUM_PATH` to a local Chromium binary for `test:e2e`.
+
+## Folders
+- `src/core/<area>/` — shared, tool-independent code (e.g. `audio`, `music`, `storage`, `settings`, `i18n`, `pwa`). Plain TypeScript where possible; no UI in `audio` or `music`.
+- `src/tools/<tool>/` — one folder per tool (`tuner`, `metronome`, `drone`, …), holding its components, logic, i18n files and tests. A tool imports from `src/core`, never from another tool; shared pieces move to `src/core` (e.g. the shared Player).
+- `src/ui/` — shared UI components (shell, tab bar, controls).
+- `src/core/deploy.ts` — `BASE_PATH` (`/mustrain/`) used by Vite `base` and the service-worker scope. Never hard-code the path elsewhere.
+- `e2e/` — Playwright specs. `docs/adr/` — decision records (`NNNN-title.md`).
+- Repo-root `tools/` holds repo scripts (ticket generator), not app code.
+
+## i18n keys
+- Each ticket adds its own key files: `src/tools/<tool>/i18n/{en,es,fr}.json` or `src/core/<area>/i18n/{en,es,fr}.json`. Do not edit another ticket's file unless the ticket says so.
+- Keys are dotted and start with the owning folder: `<tool-or-area>.<screen-or-part>.<name>`, e.g. `metronome.controls.tempo`, `core.settings.theme`.
+- EN is the source; ES and FR must have the same keys (a test checks this once T04 lands). Use placeholders (`{count}`) rather than string concatenation.
+- No UI text in code. Product name "Music Training" (`APP_NAME`) and note names come from code/data, not translations.
+
+## Settings registry
+- Every user setting is declared once in a registry entry owned by its tool or core area (`src/tools/<tool>/settings.ts`, `src/core/<area>/settings.ts`): id (`<tool-or-area>.<name>`), type, default, allowed cascade levels (app / preset / tool / piece), and its i18n label key.
+- Code reads settings only through the cascade engine (T06), never directly from storage.
+- New settings need a default and a test for their resolution through the cascade.
+
+## Tests
+- Unit/component tests sit next to the code: `foo.ts` → `foo.test.ts` (Vitest, jsdom).
+- Each acceptance item of a ticket gets at least one test (unit, or e2e when it is about the running app).
+- E2E specs (`e2e/*.spec.ts`) stay few and fast: smoke and main user flows.
+- Audio and microphone code: test the pure logic (timing, pitch maths) with unit tests; do not rely on real audio devices in CI.
