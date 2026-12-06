@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { createStubAudio } from './core/audio';
+  import { createAudioCore, resumeOnGesture } from './core/audio';
   import {
     allTables,
     createTranslate,
@@ -19,7 +19,7 @@
   import UpdatePrompt from './ui/UpdatePrompt.svelte';
   import './app.css';
 
-  // Stub implementations until T05/T06/T07/T13/T14 replace them. No tools or presets
+  // Stub implementations until T05/T06/T07/T14 replace them. No tools or presets
   // are registered yet; the tool tickets register theirs in the registry.
   const registry = createToolRegistry();
   const settings = createStubSettings();
@@ -27,7 +27,7 @@
   settings.register(languageSetting);
   settings.register(extraLanguages);
   settings.register(languageSetupDone);
-  const audio = createStubAudio();
+  const audio = createAudioCore();
   const wakeLock = createWakeLockController(createStubWakeLockPort());
 
   // Language state mirrors the settings (SPEC §4). Until T06 persists settings, the first-launch
@@ -59,7 +59,10 @@
     const onInput = () => wakeLock.userInput();
     const events = ['pointerdown', 'pointermove', 'keydown', 'touchstart'] as const;
     for (const e of events) window.addEventListener(e, onInput, { passive: true });
+    const stopResume = resumeOnGesture(audio);
     return () => {
+      stopResume();
+      audio.stopAll();
       for (const e of events) window.removeEventListener(e, onInput);
       wakeLock.dispose();
     };
