@@ -1,19 +1,22 @@
 import { mount } from 'svelte';
 import App from './App.svelte';
+import { openAppPresets } from './core/presets';
 import { openAppSettings } from './core/settings';
-import { openStorage } from './core/storage';
+import { openStorage, type StorageApi } from './core/storage';
 
 const target = document.getElementById('app');
 if (!target) throw new Error('Missing #app element');
 const root = target;
 
-/** Load the persisted settings first, so the first screen already uses them. */
+/** Load the persisted settings and presets first, so the first screen already uses them. */
 async function start() {
-  const settings = await openAppSettings(
-    () => openStorage(),
-    (error) => console.warn('Storage unavailable; settings are not saved.', error),
-  );
-  mount(App, { target: root, props: { settings } });
+  // One storage connection for settings and presets.
+  let storage: Promise<StorageApi> | undefined;
+  const open = () => (storage ??= openStorage());
+  const warn = (error: unknown) => console.warn('Storage unavailable; data is not saved.', error);
+  const settings = await openAppSettings(open, warn);
+  const presets = await openAppPresets(open, settings, warn);
+  mount(App, { target: root, props: { settings, presets } });
 }
 
 void start();

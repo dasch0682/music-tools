@@ -1,9 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
+import { createPresets, toolMode } from '../../core/presets';
+import { createSettingsEngine } from '../../core/settings';
 import type { ToolDefinition } from '../../core/tools';
 import Shell from './Shell.svelte';
 import Probe from './TestTool.svelte';
 import { allTables, createTranslate } from '../../core/i18n';
+import { defaultPreset } from './settings';
 import type { PresetSummary } from './types';
 
 const tool = (id: string): ToolDefinition => ({
@@ -14,7 +17,17 @@ const tool = (id: string): ToolDefinition => ({
   settings: [],
   component: Probe as never,
 });
-const tools = ['tuner', 'metronome', 'drone'].map(tool);
+const tools = ['tuner', 'metronome', 'drone'].map((id) =>
+  id === 'tuner'
+    ? {
+        ...tool(id),
+        modes: [
+          { id: 'a', labelKey: 'tuner.a' },
+          { id: 'b', labelKey: 'tuner.b' },
+        ],
+      }
+    : tool(id),
+);
 const presets: PresetSummary[] = [{ id: 'p1', name: 'Guitar', toolIds: ['drone', 'tuner'] }];
 
 let app: ReturnType<typeof mount> | undefined;
@@ -125,5 +138,77 @@ describe('Shell', () => {
     expect(onToolShown).toHaveBeenLastCalledWith(false);
     click(q(target, '[data-testid="launch-all"]'));
     expect(onToolShown).toHaveBeenLastCalledWith(true);
+  });
+
+  describe('modes, presets and All tools (T07)', () => {
+    function withPresets() {
+      const settings = createSettingsEngine();
+      settings.register(toolMode);
+      settings.register(defaultPreset);
+      let n = 0;
+      const api = createPresets({ settings, newId: () => `q${++n}` });
+      return { settings, api };
+    }
+    const mode = (target: Element) => q(target, '[data-testid="mode"]')?.textContent;
+
+    it('All tools keeps the tool list locked: every tool, no edit controls', () => {
+      const { settings, api } = withPresets();
+      const { target } = render({ settings, presetsApi: api, presets: [] });
+      click(q(target, '[data-testid="launch-all"]'));
+      expect(target.querySelectorAll('[role="tab"]')).toHaveLength(3);
+      expect(q(target, '[data-testid="open-presets"]')).not.toBeNull();
+      // The only preset UI is the manager, which edits presets, never the All tools list.
+      click(q(target, '[data-testid="open-presets"]'));
+      expect(q(document.body, '[data-testid="preset-row-q1"]')).toBeNull();
+      expect(target.querySelectorAll('[role="tab"]')).toHaveLength(3);
+    });
+
+    it('remembers a tool mode in All tools across a view change', () => {
+      const { settings, api } = withPresets();
+      const { target } = render({ settings, presetsApi: api, presets: [] });
+      click(q(target, '[data-testid="launch-all"]'));
+      expect(mode(target)).toBe('a');
+      click(q(target, '[data-testid="pick-mode-b"]'));
+      expect(mode(target)).toBe('b');
+      const select = q(target, '[data-testid="preset-switcher"]') as HTMLSelectElement;
+      select.value = 'launch';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      flushSync();
+      click(q(target, '[data-testid="launch-all"]'));
+      expect(mode(target)).toBe('b');
+      expect(settings.get(toolMode, { tool: 'tuner' })).toBe('b');
+    });
+
+    it('a preset keeps its own mode, saved from All tools, apart from All tools', async () => {
+      const { settings, api } = withPresets();
+      await settings.set(toolMode, 'tool', 'b', { tool: 'tuner' });
+      const p = await api.saveAs({ name: 'T', toolIds: ['tuner'], source: { kind: 'all' } });
+      const { target } = render({
+        settings,
+        presetsApi: api,
+        presets: [{ id: p.id, name: 'T', toolIds: ['tuner'] }],
+        defaultPresetId: p.id,
+      });
+      expect(mode(target)).toBe('b');
+      await settings.set(toolMode, 'tool', 'a', { tool: 'tuner' });
+      expect(settings.get(toolMode, { preset: p.id, tool: 'tuner' })).toBe('b');
+    });
+
+    it('ignores a stored mode the tool does not have', async () => {
+      const { settings, api } = withPresets();
+      await settings.set(toolMode, 'tool', 'zzz', { tool: 'tuner' });
+      const { target } = render({ settings, presetsApi: api, presets: [] });
+      click(q(target, '[data-testid="launch-all"]'));
+      expect(mode(target)).toBe('a');
+    });
+
+    it('goes back to the launch screen when the preset in use disappears', () => {
+      const { target } = render({ defaultPresetId: 'p1' });
+      expect(target.querySelectorAll('[role="tab"]')).toHaveLength(2);
+      if (app) unmount(app);
+      app = undefined;
+      const stillThere = render({ defaultPresetId: 'p1', presets: [] });
+      expect(q(stillThere.target, '[data-testid="launch-all"]')).not.toBeNull();
+    });
   });
 });

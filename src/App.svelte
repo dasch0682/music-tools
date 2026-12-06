@@ -10,6 +10,7 @@
     language as languageSetting,
     languageSetupDone,
   } from './core/i18n';
+  import { toolMode, type Preset, type PresetsApi } from './core/presets';
   import type { SettingsApi } from './core/settings';
   import { registerServiceWorker, type UpdateControls } from './core/pwa';
   import { createToolRegistry } from './core/tools';
@@ -22,15 +23,19 @@
   interface Props {
     /** Settings cascade, loaded from storage before the app mounts (`main.ts`). */
     settings: SettingsApi;
+    /** Presets, loaded from storage before the app mounts (`main.ts`). */
+    presets: PresetsApi;
   }
   const props: Props = $props();
   // One settings engine for the app's lifetime.
   const settings = untrack(() => props.settings);
+  const presetsApi = untrack(() => props.presets);
 
-  // Stub implementations until T07/T14 replace them. No tools or presets are registered
-  // yet; the tool tickets register theirs in the registry.
+  // Stub implementations until T14 replaces them. No tools are registered yet; the tool
+  // tickets register theirs in the registry.
   const registry = createToolRegistry();
   settings.register(defaultPreset);
+  settings.register(toolMode);
   settings.register(languageSetting);
   settings.register(extraLanguages);
   settings.register(languageSetupDone);
@@ -56,10 +61,16 @@
     void settings.set(languageSetupDone, 'app', true);
   }
 
+  let presetList: Preset[] = $state([]);
+  const presetSummaries = $derived(
+    presetList.map((p) => ({ id: p.id, name: p.name, toolIds: p.toolIds })),
+  );
+
   // A new version waits until the user accepts; nothing is reloaded under them.
   let update: UpdateControls | undefined = $state();
 
   onMount(() => {
+    const stopPresets = presetsApi.subscribe((list) => (presetList = list));
     // Tests and dev server run without a service worker.
     if (import.meta.env.PROD) registerServiceWorker({ onUpdateReady: (c) => (update = c) });
     const onInput = () => wakeLock.userInput();
@@ -67,6 +78,7 @@
     for (const e of events) window.addEventListener(e, onInput, { passive: true });
     const stopResume = resumeOnGesture(audio);
     return () => {
+      stopPresets();
       stopResume();
       audio.stopAll();
       for (const e of events) window.removeEventListener(e, onInput);
@@ -80,7 +92,8 @@
 {:else}
   <Shell
     tools={registry.list()}
-    presets={[]}
+    presets={presetSummaries}
+    {presetsApi}
     defaultPresetId={settings.get(defaultPreset) || undefined}
     {languages}
     {language}
