@@ -18,6 +18,8 @@
     onPresets?: (() => void) | undefined;
     /** Opens backup and restore; no button when omitted. */
     onBackup?: (() => void) | undefined;
+    /** Opens the hands-free help of the shown tool (T14); no button when omitted. */
+    onHandsFree?: (() => void) | undefined;
   }
   let {
     presets,
@@ -30,6 +32,7 @@
     onSettings,
     onPresets,
     onBackup,
+    onHandsFree,
   }: Props = $props();
 </script>
 
@@ -53,6 +56,11 @@
   {#if onBackup}
     <button type="button" class="manage" data-testid="open-backup" onclick={onBackup}
       >{t('backup.open')}</button
+    >
+  {/if}
+  {#if onHandsFree}
+    <button type="button" class="manage" data-testid="open-handsfree" onclick={onHandsFree}
+      >{t('handsfree.open')}</button
     >
   {/if}
   {#if languages.length > 1}

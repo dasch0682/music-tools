@@ -1,5 +1,5 @@
 /**
- * Screen wake lock (SPEC §13 D4; real browser binding is T14, #14). SPEC §8.
+ * Screen wake lock (SPEC §13 D4; browser binding in `browser.ts`, T14). SPEC §8.
  *
  * - The SHELL holds the lock while any tool tab is shown. Tools do not request it.
  * - Inactivity = no user input (pointer, touch, key, incl. foot-pedal keys) for the timeout
