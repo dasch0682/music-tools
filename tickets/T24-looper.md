@@ -1,0 +1,17 @@
+# T24 — Looper
+
+Issue: #24 · Labels: `scope:mvp`, `phase:2`, `tool:looper`
+
+**Goal:** Practise along with a track.
+
+**Blocked by:** T22 (#22), T11 (#11)
+
+**Blocks:** T25 (#25), L05 (#30), L06 (#31)
+
+## Acceptance
+- [ ] Import audio or video file (audio used)
+- [ ] Simple track list
+- [ ] A–B loop
+- [ ] Slow down, pitch kept
+
+Spec: [docs/SPEC.md](../docs/SPEC.md)

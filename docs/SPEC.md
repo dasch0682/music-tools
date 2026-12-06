@@ -1,0 +1,140 @@
+# Music Training — product spec
+
+Repo: `dasch0682/mustrain`. App display name: **Music Training**.
+This file is the source of truth for all tickets in `/tickets` and GitHub Issues.
+
+## 1. Product principles
+
+- Day-to-day helper for any musician: tuning, rhythm, rehearsing, practice.
+- Distraction-free. Every tool is simple to use. Basics shown; advanced features under **More**.
+- Any feature can be hidden, in every tool, including in "All tools".
+- **Local only.** No account, no server, no tracking. All data stays on the device.
+- **Offline PWA.** Installable; fully usable with no network.
+- Screens: phone (portrait), tablet (portrait + landscape), desktop/laptop.
+- Theme: light / dark / follow system (default: follow system). Adjustable text and control size.
+
+## 2. Vocabulary
+
+| Term | Meaning |
+|---|---|
+| Tool / mode | One feature area (Tuner, Metronome…). Shown as a tab. |
+| Sub-mode | A mode inside a tool (e.g. Tuner → Listen / Play). |
+| Preset | Named, saved set of tools, modes and their settings. Saved only on purpose. FR: préréglage, ES: ajuste. |
+| All tools | Built-in view with every tool. Not a preset. Locked tool list. Each tool remembers its last values. |
+| Piece *(later)* | A piece of music. Holds content (tempos, takes, tracks, score, practice time) and optional setting overrides. |
+| Active piece *(later)* | The piece currently selected; tools load and save its content. |
+
+## 3. Navigation
+
+- **Launch screen**: choose "All tools" or a saved preset. A setting can define a default preset to skip this screen.
+- Inside a preset (or All tools): the preset's tools are **bottom tabs**; the tab bar **scrolls sideways** when there are more tabs than fit.
+- Top bar: preset switcher (later: piece switcher next to it), quick language switch when several languages are enabled.
+- Leaving a tab **stops its sound**. To combine sounds, tools offer **mini controls** (see Drone/Metronome).
+
+## 4. Languages and note names
+
+- Languages: English, Spanish, French.
+- First launch: "Pick your default language" screen shown in English; the screen switches language as soon as one is tapped. Then optional "Pick additional languages".
+- If several languages are enabled: a quick language switch is always reachable.
+- Note names follow the language by default (EN: C D E…, FR/ES: Do Ré Mi… / Do Re Mi…), overridable through the settings cascade.
+
+## 5. Settings cascade (core rule)
+
+- Levels: **app → preset → tool → piece** (piece level arrives with Pieces, later).
+- The value used is the **most specific level that is set**.
+- **Set for all** at a level overrides and **clears** the same setting at every level below it (app clears presets, tools, pieces; preset clears its tools…).
+- Applies to **every setting that makes sense at several levels**: A4 reference, transposition, note naming, theme, text size, language, sound volume, feature visibility, hands-free availability, "stop on leave" behaviours, etc.
+- **All tools** has no preset layer: app settings, then each tool's remembered values.
+- All settings are also reachable in a detailed settings menu (whole app, or per tool).
+
+## 6. Presets and sharing
+
+- Preset = name + selected tools + modes + recorded settings.
+- "Save as preset" from the current configuration (including from All tools).
+- Sharing a preset or the current configuration: **link** (compressed data in the URL fragment `#…`, nothing sent to a server) and **file export/import**. Link is expected to fit; if not, fall back to file. Format is versioned.
+
+## 7. Data safety
+
+- Storage: IndexedDB (settings, presets, takes, tracks). Show storage use.
+- Request **persistent storage** from the browser.
+- **Backup** to one file; **restore** all or chosen parts. Same file moves data to another device.
+- No cloud sync, no backup reminders (not requested).
+
+## 8. Hands-free (cascade-controlled)
+
+- Keyboard shortcuts (e.g. space = play/stop, arrows = tempo).
+- Bluetooth foot pedal / page turner (sends keys), mappable per tool.
+- Big tap zone (tap anywhere to play/stop).
+- Keep screen awake while a tool is active (Wake Lock).
+- *Later:* voice commands, using on-device recognition (`SpeechRecognition.processLocally`) with language packs for EN/ES/FR. Browser support varies; needs research.
+
+## 9. Tools — first release (`scope:mvp`)
+
+### Tuner
+- Two sub-modes: **Listen** (measure pitch from mic) and **Play** (sound a reference/target note).
+- Chromatic detection, needle display, cents offset.
+- String presets (guitar standard + common alternates, bass, ukulele, violin family).
+- Transposition display (concert, B♭, E♭, F).
+- A4 reference (e.g. 415–466 Hz), from cascade.
+- Mic sensitivity / noise threshold.
+
+### Metronome
+- Tempo + tap tempo; time signatures incl. odd meters; accent per beat (loud/normal/soft/off).
+- Subdivisions and swing; click sounds; visual beat + vibration (silent mode); count-in.
+- Mini drone control strip (note + on/off).
+
+### Drone
+- Note + octave; sound type (sine, organ, strings, reed); shared A4 + temperament from cascade; transposition-aware note picker; volume + fade in/out.
+- Mini click control strip (tempo, meter, on/off).
+
+### Recorder (shares the Player with Looper)
+- Record + play back; waveform with seek; saved takes list (name, date, note); playback speed (pitch kept); export/share audio file; storage meter.
+- Headphones hint when relevant.
+
+### Looper (shares the Player with Recorder)
+- Import audio or video file (audio track used); simple track list; A–B loop; slow down (pitch kept).
+- "Open in looper" from a recorder take.
+
+## 10. Tools and extras — later (`scope:later`)
+
+Each later tool lists a **core** (first set to build) then **extras**.
+
+- **Tuner extras**: temperaments, strobe display, pitch-over-time graph, "Play then check" setting (off by default; take turns / both at once with headphones).
+- **Metronome extras**: tempo trainer, gap training, polyrhythms, auto-stop, tempo bookmarks.
+- **Drone extras**: fifth/chord, auto key change, (runs with metronome via mini controls already in MVP).
+- **Recorder extras**: trim, compare takes A/B, record with click/drone, pitch analysis of a take, auto-start on sound.
+- **Looper extras**: pitch shift, named markers, speed-up per loop, gap/count-in between loops, track library with tags, centre-channel reduction.
+- **Pieces**: active piece switch next to preset switch; piece page listing linked items per tool with "Open"; items stored once with a piece id; piece = last cascade layer; "usual preset" with setting switch / stay / ask (default ask).
+- **Practice log** — core: session timer, auto-log time per tool, history. Extras: planned blocks, session notes, goals, streaks, piece progress, reminders (research: notification support varies, iOS most limited), export CSV/PDF.
+- **Shared note input** (used by ear training, rhythm, fingering): tap on staff, piano keyboard, note-name buttons, play on instrument (mic).
+- **Ear training** — core: intervals, chord types, name the note, scores + levels. Extras: scales/modes, melodic dictation, progressions, answer by playing, fine pitch.
+- **Rhythm trainer** — core: tap along with early/late feedback, latency calibration. Extras: read + tap, rhythm dictation, echo, answer by playing (onset detection), levels, scores.
+- **Scales + chords** — core: scales on staff (any key, transposition-aware), hear it. Extras: chords, fretboard/keyboard views, patterns within instrument range, circle of fifths, scale tracker, random scale.
+- **Score viewer** — core: PDF + photos, page turns (tap/swipe/pedal). Extras: half-page turn, two pages, annotations, crop/reorder for repeats, dark score, auto-scroll, photo → notes (OMR, research).
+- **Fingering charts** — instruments: flute, oboe, trumpet, trombone (slide positions), violin family (finger positions), guitar/bass/ukulele (fretboard). Core: look up a note. Extras: alternates, trills, melody with fingerings + print, play → see fingering, quiz, system variants (e.g. oboe conservatoire/thumbplate), editable/open instrument data. **Data**: drafted by an agent from open-licence sources; shown with a **Draft** label until verified by a player/teacher.
+- **Setlist** — core: ordered list, durations. Extras: entry notes, performance mode (next = activate piece), rehearsal plan, event details, print/share.
+- **Voice commands**, **photo → notes**: research tickets first.
+
+## 11. Build phases
+
+| Phase | Content | Scope |
+|---|---|---|
+| 0 Foundation | stack, shell, PWA, i18n, storage, cascade, presets, sharing, backup, theme, visibility, music core, audio core, hands-free | mvp |
+| 1 Sound tools | tuner, metronome, drone, mini controls | mvp (+ later extras) |
+| 2 Audio | shared player, recorder, looper | mvp (+ later extras) |
+| 3 Practice | pieces, practice log, setlist | later |
+| 4 Training | note input, ear training, rhythm, scales + chords | later |
+| 5 Reading | score viewer, fingering data + charts | later |
+| Later | voice, OMR | later |
+
+## 12. Labels
+
+- `scope:mvp`, `scope:later`
+- `phase:0` … `phase:5`
+- `tool:core`, `tool:tuner`, `tool:metronome`, `tool:drone`, `tool:player`, `tool:recorder`, `tool:looper`, `tool:pieces`, `tool:practice-log`, `tool:ear`, `tool:rhythm`, `tool:scales`, `tool:score`, `tool:fingering`, `tool:setlist`
+- `type:research` for tickets that must produce findings before code.
+
+## 13. Open decisions (owner: first ticket or the user)
+
+- Front-end stack: chosen by agents in T01 with a short written justification (ADR).
+- Hosting for the PWA: **not decided** — T01 proposes; the user confirms.

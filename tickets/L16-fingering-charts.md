@@ -1,0 +1,15 @@
+# L16 — Fingering charts
+
+Issue: #41 · Labels: `scope:later`, `phase:5`, `tool:fingering`
+
+**Goal:** Show fingerings.
+
+**Blocked by:** L15 (#40), L10 (#35)
+
+**Blocks:** none
+
+## Acceptance
+- [ ] Core: look up a note; Draft label on unverified data
+- [ ] Extras: alternates, trills, melody + print, play → fingering, quiz, system variants, editable data
+
+Spec: [docs/SPEC.md](../docs/SPEC.md)

@@ -1,0 +1,16 @@
+# T11 — Feature visibility: basics and More
+
+Issue: #11 · Labels: `scope:mvp`, `phase:0`, `tool:core`
+
+**Goal:** Calm UI with everything hideable.
+
+**Blocked by:** T06 (#6), T02 (#2)
+
+**Blocks:** T15 (#15), T18 (#18), T20 (#20), T23 (#23), T24 (#24)
+
+## Acceptance
+- [ ] Each tool feature flagged basic or advanced
+- [ ] Advanced under More
+- [ ] Any feature can be hidden/shown, via cascade, also in All tools
+
+Spec: [docs/SPEC.md](../docs/SPEC.md)
