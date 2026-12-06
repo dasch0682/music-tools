@@ -84,9 +84,9 @@ export interface SettingsApi {
     scope?: SettingScope,
   ): Promise<void>;
   /**
-   * "Set for all": set at `level` and clear the setting at every level below it, inside the
+   * "Set for all": set at `level` and clear the setting at the levels below it, inside the
    * given scope (app clears all presets and tools; a preset clears its own tools).
-   * Piece values are never cleared (owner decision, PR #44).
+   * Piece values are never cleared (SPEC §13 D3).
    */
   setForAll<T extends SettingValue>(
     ref: SettingRef<T>,

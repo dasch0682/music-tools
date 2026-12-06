@@ -12,7 +12,7 @@ Issue: #31 · Labels: `scope:later`, `phase:3`, `tool:pieces`
 - [ ] Piece switch next to preset switch
 - [ ] Items stored once with pieceId; tools filter by active piece
 - [ ] Piece page lists items per tool with Open
-- [ ] Piece = last cascade layer
+- [ ] Piece = last cascade layer; piece values are never cleared by Set for all (SPEC §13 D3)
 - [ ] Usual preset + setting switch/stay/ask (default ask)
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

@@ -11,7 +11,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
-    "lint": "eslint . && prettier --check . && npm run check",
+    "lint": "node tools/check-decisions.mjs && eslint . && prettier --check . && npm run check",
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",

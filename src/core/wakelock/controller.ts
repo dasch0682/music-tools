@@ -7,14 +7,13 @@ export function createWakeLockController(
   timeoutMinutes: number = wakeLockTimeoutMinutes.default,
 ): WakeLockController {
   let toolShown = false;
-  let enabled = true;
   let idle = false;
   let minutes = timeoutMinutes;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let release: (() => void) | null = null;
   let pending = false;
 
-  const wanted = () => enabled && toolShown && !idle;
+  const wanted = () => toolShown && !idle;
 
   const sync = () => {
     if (wanted() && !release && !pending) {
@@ -59,10 +58,6 @@ export function createWakeLockController(
     setTimeoutMinutes: (m) => {
       minutes = m;
       restartTimer();
-      sync();
-    },
-    setEnabled: (on) => {
-      enabled = on;
       sync();
     },
     dispose: () => {
