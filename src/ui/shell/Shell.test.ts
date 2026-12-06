@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import { createPresets, toolMode } from '../../core/presets';
+import { encodePayload } from '../../core/sharing';
 import { createSettingsEngine } from '../../core/settings';
 import type { ToolDefinition } from '../../core/tools';
 import Shell from './Shell.svelte';
@@ -210,5 +211,31 @@ describe('Shell', () => {
       const stillThere = render({ defaultPresetId: 'p1', presets: [] });
       expect(q(stillThere.target, '[data-testid="launch-all"]')).not.toBeNull();
     });
+  });
+
+  it('opens the import preview for a #share= link and removes the fragment on close', async () => {
+    const a = createSettingsEngine();
+    a.register(toolMode);
+    const text = await encodePayload({
+      app: 'mustrain',
+      v: 1,
+      name: 'FromLink',
+      tools: ['tuner'],
+      entries: [{ id: 'core.toolMode', level: 'tool', tool: 'tuner', value: 'b' }],
+    });
+    history.replaceState(null, '', `/mustrain/#share=${text}`);
+    const settings = createSettingsEngine();
+    settings.register(toolMode);
+    const presetsApi = createPresets({ settings, newId: () => 'n1' });
+    const { target } = render({ settings, presetsApi });
+    await new Promise((r) => setTimeout(r, 20));
+    flushSync();
+    expect(
+      (q(target.ownerDocument.body, '[data-testid="import-name"]') as HTMLInputElement).value,
+    ).toBe('FromLink');
+    expect(presetsApi.list()).toHaveLength(0);
+    click(q(target.ownerDocument.body, '[data-testid="import-cancel"]'));
+    expect(window.location.hash).toBe('');
+    expect(q(target.ownerDocument.body, '[data-testid="import-dialog"]')).toBeNull();
   });
 });

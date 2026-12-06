@@ -1,3 +1,4 @@
+import type { SettingEntry } from '../settings';
 import type { StoredItem } from '../storage';
 
 /**
@@ -31,6 +32,16 @@ export interface PresetsApi {
     name: string;
     toolIds: readonly string[];
     source: PresetSource;
+  }): Promise<Preset>;
+  /**
+   * Add a preset from outside (shared link or file, T08) with the given values. Each entry's
+   * scope has no `preset` (it is set to the new preset); entries that do not fit the registered
+   * settings are skipped. Throws on an empty name or no tools. Resolves with the new preset.
+   */
+  importPreset(input: {
+    name: string;
+    toolIds: readonly string[];
+    entries: readonly SettingEntry[];
   }): Promise<Preset>;
   /** Throws on an empty name or an unknown id. */
   rename(id: string, name: string): Promise<void>;

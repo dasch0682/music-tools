@@ -9,9 +9,9 @@ Issue: #8 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 **Blocks:** T25 (#25)
 
 ## Acceptance
-- [ ] Compressed versioned payload in URL fragment; nothing sent to a server
-- [ ] Import from link with preview + confirm
-- [ ] Export/import file as fallback
-- [ ] Measure typical link length; fall back to file when too long
+- [x] Compressed versioned payload in URL fragment; nothing sent to a server
+- [x] Import from link with preview + confirm
+- [x] Export/import file as fallback
+- [x] Measure typical link length; fall back to file when too long
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)
