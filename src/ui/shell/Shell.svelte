@@ -7,6 +7,16 @@
   import { FRAGMENT_KEY, extractShareText } from '../../core/sharing';
   import { ImportDialog } from '../sharing';
   import { BackupDialog } from '../backup';
+  import { HandsFreeHelp, TapZone } from '../handsfree';
+  import {
+    TOGGLE_ACTION,
+    isTypingTarget,
+    keyboardEnabled,
+    pedalEnabled,
+    pedalKeys,
+    resolveAction,
+    tapZoneEnabled,
+  } from '../../core/handsfree';
   import type { StorageApi } from '../../core/storage';
   import LaunchScreen from './LaunchScreen.svelte';
   import TabBar from './TabBar.svelte';
@@ -76,6 +86,7 @@
   let settingsOpen = $state(false);
   let presetsOpen = $state(false);
   let backupOpen = $state(false);
+  let handsFreeOpen = $state(false);
   const currentPreset = $derived.by(() => {
     const v = view;
     return v.kind === 'preset' ? presets.find((p) => p.id === v.id) : undefined;
@@ -144,10 +155,74 @@
     else open({ kind: 'launch' });
   }
 
+  // Action handlers per tab (`<view>/<tool>`). Kept outside `contextFor`, which may run again
+  // while the tab stays open; handlers registered on an earlier context must keep working.
+  const actionHandlers: Record<string, ((actionId: string) => void)[]> = {};
+  const scopeFor = (tool: ToolDefinition): SettingScope =>
+    view.kind === 'preset' ? { preset: view.id, tool: tool.id } : { tool: tool.id };
+
+  function runAction(actionId: string): boolean {
+    if (!activeTool) return false;
+    const list = actionHandlers[`${switcherValue}/${activeTool.id}`];
+    if (!list || list.length === 0) return false;
+    for (const handler of [...list]) handler(actionId);
+    return true;
+  }
+
+  // Hands-free (T14, SPEC §8): keyboard and pedal keys trigger the shown tool's `actions`, if the
+  // cascade allows it for this tab. The wake lock (App) sees the same key events as input.
+  // Keys that fell in a dialog or a text field are left alone.
+  let swallowKeyUp: string | undefined;
+  $effect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tool = activeTool;
+      if (!tool?.actions?.length || e.defaultPrevented || e.repeat || e.isComposing) return;
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      if (settingsOpen || presetsOpen || backupOpen || handsFreeOpen || incoming) return;
+      if (isTypingTarget(e.target)) return;
+      if ((e.target as Element | null)?.closest?.('[role="dialog"]')) return;
+      const scope = scopeFor(tool);
+      const action = resolveAction(
+        {
+          actions: tool.actions,
+          keyboard: settings ? settings.get(keyboardEnabled, scope) : true,
+          pedal: settings ? settings.get(pedalEnabled, scope) : false,
+          pedalKeys: settings ? settings.get(pedalKeys, scope) : {},
+        },
+        e.key,
+      );
+      if (action === undefined || !runAction(action)) return;
+      e.preventDefault();
+      // A focused button must not also "click" when the key is released.
+      swallowKeyUp = e.key;
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (swallowKeyUp !== undefined && e.key === swallowKeyUp) {
+        e.preventDefault();
+        swallowKeyUp = undefined;
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+    };
+  });
+
+  // Big tap zone: shown when the cascade says so and the tool has a `toggle` action.
+  let tapZoneOn = $state(false);
+  $effect(() => {
+    const tool = activeTool;
+    if (!settings || !tool?.actions?.some((a) => a.id === TOGGLE_ACTION)) {
+      tapZoneOn = false;
+      return;
+    }
+    return settings.subscribe(tapZoneEnabled, scopeFor(tool), (v) => (tapZoneOn = v));
+  });
+
   function contextFor(tool: ToolDefinition): ToolContext {
-    let handlers: ((actionId: string) => void)[] = [];
-    const scope: SettingScope =
-      view.kind === 'preset' ? { preset: view.id, tool: tool.id } : { tool: tool.id };
+    const scope = scopeFor(tool);
     const key = `${switcherValue}/${tool.id}`;
     const valid = (id: string | undefined) =>
       id !== undefined && tool.modes?.some((m) => m.id === id) ? id : undefined;
@@ -166,9 +241,9 @@
         if (settings?.getDef(toolMode.id)) void settings.set(toolMode, 'tool', id, scope);
       },
       onAction: (handler) => {
-        handlers.push(handler);
+        actionHandlers[key] = [...(actionHandlers[key] ?? []), handler];
         return () => {
-          handlers = handlers.filter((h) => h !== handler);
+          actionHandlers[key] = (actionHandlers[key] ?? []).filter((h) => h !== handler);
         };
       },
     };
@@ -187,6 +262,7 @@
     onSettings={settings ? () => (settingsOpen = true) : undefined}
     onPresets={settings && presetsApi ? () => (presetsOpen = true) : undefined}
     onBackup={storage ? () => (backupOpen = true) : undefined}
+    onHandsFree={settings && activeTool ? () => (handsFreeOpen = true) : undefined}
   />
   <main class="content">
     {#if view.kind === 'launch'}
@@ -202,6 +278,11 @@
         <div class="tool" role="tabpanel" data-testid="tool-panel">
           <Tool ctx={contextFor(activeTool)} />
         </div>
+        {#if tapZoneOn}
+          <div class="tapzone">
+            <TapZone label={t('handsfree.tapZone.label')} onTap={() => runAction(TOGGLE_ACTION)} />
+          </div>
+        {/if}
       {/key}
     {:else}
       <p class="empty">{t('shell.tabs.empty')}</p>
@@ -248,6 +329,16 @@
   <BackupDialog {storage} {t} onClose={() => (backupOpen = false)} />
 {/if}
 
+{#if settings && activeTool && handsFreeOpen}
+  <HandsFreeHelp
+    {settings}
+    tool={activeTool}
+    scope={scopeFor(activeTool)}
+    {t}
+    onClose={() => (handsFreeOpen = false)}
+  />
+{/if}
+
 {#if settings && settingsOpen}
   <SettingsScreen
     {settings}
@@ -277,6 +368,11 @@
     max-width: 64rem;
     margin: 0 auto;
     padding: 1rem;
+  }
+  .tapzone {
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: 0 1rem 1rem;
   }
   .empty {
     padding: 1.5rem 1rem;
