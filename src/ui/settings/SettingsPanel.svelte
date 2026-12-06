@@ -3,6 +3,7 @@
   import { isValidValue, type SettingDef, type SettingsApi } from '../../core/settings';
   import type { Translate } from '../../core/i18n';
   import { overridesBelow, targetLevel, targetScope, type SettingsTarget } from './select';
+  import { pickerAllows, type Picker, type Pickers } from './pickers';
 
   interface Props {
     settings: SettingsApi;
@@ -10,8 +11,10 @@
     defs: readonly SettingDef[];
     target: SettingsTarget;
     t: Translate;
+    /** Choices for settings whose values are not in their definition (SPEC §13 D6). */
+    pickers?: Pickers;
   }
-  let { settings, defs, target, t }: Props = $props();
+  let { settings, defs, target, t, pickers = {} }: Props = $props();
 
   const level = $derived(targetLevel(target));
   const scope = $derived(targetScope(target));
@@ -42,7 +45,8 @@
     p.catch(() => (failed = true));
   }
   function write(def: SettingDef, value: unknown, input?: HTMLInputElement) {
-    if (!isValidValue(def, value)) {
+    const picker = pickers[def.id];
+    if (!isValidValue(def, value) || (picker && !pickerAllows(picker, value))) {
       invalid = def.id;
       if (input) input.value = String(settings.get(def, scope));
       return;
@@ -50,6 +54,19 @@
     invalid = undefined;
     saved(settings.set(def, level, value, scope));
   }
+  /** Toggle one value of a multiple picker, keeping the picker's order. */
+  function toggle(def: SettingDef, picker: Picker, current: unknown, value: string, on: boolean) {
+    const had = Array.isArray(current) ? current : [];
+    const next = picker.options
+      .map((o) => o.value)
+      .filter((v) => (v === value ? on : had.includes(v)));
+    write(def, next);
+  }
+  /** Current value of a single picker; an unknown value (e.g. deleted preset) shows the first. */
+  const pickedValue = (picker: Picker, value: unknown) =>
+    picker.options.some((o) => o.value === value)
+      ? String(value)
+      : (picker.options[0]?.value ?? '');
   const fieldId = (def: SettingDef) => `setting-${def.id.replaceAll('.', '-')}`;
   const sourceText = (source: string) =>
     source === level ? t('settings.source.here') : t(`settings.source.${source}`);
@@ -62,9 +79,37 @@
   {#each defs as def (def.id)}
     {@const row = read(def)}
     {@const id = fieldId(def)}
+    {@const picker = pickers[def.id]}
     <div class="row" data-setting={def.id}>
       <div class="main">
-        {#if def.type === 'boolean'}
+        {#if picker?.multiple}
+          <fieldset class="multi">
+            <legend>{t(def.labelKey)}</legend>
+            {#each picker.options as option (option.value)}
+              <label class="check">
+                <input
+                  type="checkbox"
+                  value={option.value}
+                  checked={Array.isArray(row.value) && row.value.includes(option.value)}
+                  onchange={(e) =>
+                    toggle(def, picker, row.value, option.value, e.currentTarget.checked)}
+                />
+                <span>{option.label}</span>
+              </label>
+            {/each}
+          </fieldset>
+        {:else if picker}
+          <label for={id}>{t(def.labelKey)}</label>
+          <select
+            {id}
+            value={pickedValue(picker, row.value)}
+            onchange={(e) => write(def, e.currentTarget.value)}
+          >
+            {#each picker.options as option (option.value)}
+              <option value={option.value}>{option.label}</option>
+            {/each}
+          </select>
+        {:else if def.type === 'boolean'}
           <label class="check">
             <input
               {id}
@@ -153,6 +198,18 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
+  }
+  .multi {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .multi legend {
+    padding: 0;
+    margin-bottom: 0.35rem;
   }
   .check {
     display: flex;

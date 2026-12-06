@@ -23,7 +23,7 @@ const ids = (defs: SettingDef[]) => defs.map((d) => d.id);
 
 describe('settings menu selection', () => {
   it('lists settings the generic UI has a control for', () => {
-    expect(all.filter(isListed).map((d) => d.id)).toEqual([
+    expect(all.filter((d) => isListed(d)).map((d) => d.id)).toEqual([
       'core.a4',
       'core.flag',
       'core.appFlag',
@@ -74,5 +74,17 @@ describe('settings menu selection', () => {
     expect(overridesBelow(s, num, { kind: 'app' })).toBe(4);
     expect(overridesBelow(s, num, { kind: 'preset', preset: 'p1' })).toBe(1);
     expect(overridesBelow(s, num, { kind: 'tool', tool: 'tuner' })).toBe(0);
+  });
+
+  it('lists json and free-text settings when a picker is given (SPEC §13 D6)', () => {
+    const pickers = {
+      'core.list': { multiple: true, options: [{ value: 'a', label: 'A' }] },
+      'core.text': { options: [{ value: '', label: 'None' }] },
+      'core.hidden': { options: [{ value: 'x', label: 'X' }] },
+    };
+    expect(isListed(json, pickers)).toBe(true);
+    expect(isListed(text, pickers)).toBe(true);
+    expect(isListed(hidden, pickers)).toBe(false);
+    expect(ids(defsForTarget(all, { kind: 'app' }, toolIds, pickers))).toContain('core.list');
   });
 });

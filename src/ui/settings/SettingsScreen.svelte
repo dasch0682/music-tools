@@ -3,6 +3,7 @@
   import type { Translate } from '../../core/i18n';
   import SettingsPanel from './SettingsPanel.svelte';
   import { defsForTarget, type SettingsTarget } from './select';
+  import type { Pickers } from './pickers';
 
   interface Props {
     settings: SettingsApi;
@@ -16,8 +17,10 @@
     initialTool?: string | undefined;
     t: Translate;
     onClose: () => void;
+    /** Choices for settings whose values are not in their definition (`corePickers`). */
+    pickers?: Pickers;
   }
-  let { settings, tools, toolIds, preset, initialTool, t, onClose }: Props = $props();
+  let { settings, tools, toolIds, preset, initialTool, t, onClose, pickers = {} }: Props = $props();
 
   // Picker value: `app`, `preset`, or `tool:<id>`.
   let choice = $state(
@@ -34,7 +37,7 @@
     }
     return { kind: 'app' };
   });
-  const defs = $derived(defsForTarget(settings.listDefs(), target, toolIds));
+  const defs = $derived(defsForTarget(settings.listDefs(), target, toolIds, pickers));
 
   let dialog: HTMLElement | undefined = $state();
   $effect(() => {
@@ -86,7 +89,7 @@
       )}
     </p>
     {#key choice}
-      <SettingsPanel {settings} {defs} {target} {t} />
+      <SettingsPanel {settings} {defs} {target} {t} {pickers} />
     {/key}
   </div>
 </div>

@@ -3,7 +3,7 @@
   import { createToolFeatures, type ToolContext, type ToolDefinition } from '../../core/tools';
   import { toolMode, type PresetsApi } from '../../core/presets';
   import { PresetManager } from '../presets';
-  import { SettingsScreen } from '../settings';
+  import { SettingsScreen, corePickers } from '../settings';
   import { FRAGMENT_KEY, extractShareText } from '../../core/sharing';
   import { ImportDialog } from '../sharing';
   import { BackupDialog } from '../backup';
@@ -347,6 +347,7 @@
     preset={currentPreset}
     initialTool={activeTool?.id}
     {t}
+    pickers={corePickers({ presets, language, t })}
     onClose={() => (settingsOpen = false)}
   />
 {/if}

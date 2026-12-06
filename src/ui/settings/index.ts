@@ -8,3 +8,5 @@ export {
   targetScope,
   type SettingsTarget,
 } from './select';
+export { corePickers, pickerAllows } from './pickers';
+export type { Picker, PickerOption, Pickers } from './pickers';

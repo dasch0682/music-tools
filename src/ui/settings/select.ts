@@ -5,6 +5,7 @@ import {
   type SettingScope,
   type SettingsApi,
 } from '../../core/settings';
+import type { Pickers } from './pickers';
 
 /** What the detailed settings menu edits: the whole app, one preset, or one tool (SPEC §5). */
 export type SettingsTarget =
@@ -31,12 +32,13 @@ export function targetScope(target: SettingsTarget): SettingScope {
 }
 
 /**
- * Whether the generic UI can show this setting: not `hidden`, and a type it has a control for
- * (boolean, number, enum, or string with options). `json` and free-text strings need their own
- * control in their tool or area.
+ * Whether the generic UI can show this setting: not `hidden`, and either a picker is given for
+ * it (see `pickers.ts`, SPEC §13 D6) or its type has a generic control (boolean, number, enum,
+ * or string with options). Other `json` and free-text strings need their own control.
  */
-export function isListed(def: SettingDef): boolean {
+export function isListed(def: SettingDef, pickers: Pickers = {}): boolean {
   if (def.hidden) return false;
+  if (pickers[def.id]) return true;
   if (def.type === 'json') return false;
   if (def.type === 'string' || def.type === 'enum') return (def.options?.length ?? 0) > 0;
   return true;
@@ -53,10 +55,11 @@ export function defsForTarget(
   defs: readonly SettingDef[],
   target: SettingsTarget,
   toolIds: readonly string[],
+  pickers: Pickers = {},
 ): SettingDef[] {
   const level = targetLevel(target);
   return defs.filter((d) => {
-    if (!isListed(d) || !d.levels.includes(level)) return false;
+    if (!isListed(d, pickers) || !d.levels.includes(level)) return false;
     if (target.kind !== 'tool') return true;
     const owner = ownerOf(d.id);
     return owner === target.tool || !toolIds.includes(owner);

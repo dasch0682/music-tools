@@ -72,6 +72,15 @@
   let extra = $state(settings.get(extraLanguages));
   let setupDone = $state(settings.get(languageSetupDone));
   const languages = $derived(enabledLanguages(language, extra));
+  // The settings menu can change both (SPEC §13 D6): follow the cascade.
+  $effect(() => {
+    const offLanguage = settings.subscribe(languageSetting, {}, (v) => (language = v));
+    const offExtra = settings.subscribe(extraLanguages, {}, (v) => (extra = v));
+    return () => {
+      offLanguage();
+      offExtra();
+    };
+  });
   const t = createTranslate(() => language, allTables);
 
   function pickLanguage(code: string) {

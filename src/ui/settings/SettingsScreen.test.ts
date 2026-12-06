@@ -2,6 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import { allTables, createTranslate } from '../../core/i18n';
 import { createSettingsEngine, type SettingDef, type SettingsApi } from '../../core/settings';
+import { extraLanguages, language, languageSetupDone } from '../../core/i18n';
+import { defaultPreset } from '../shell/settings';
+import { corePickers } from './pickers';
 import SettingsScreen from './SettingsScreen.svelte';
 
 const a4: SettingDef<number> = {
@@ -211,5 +214,89 @@ describe('detailed settings menu', () => {
   it('shows a note when there is nothing to set', () => {
     const { target } = render(createSettingsEngine());
     expect(target.textContent).toContain('No settings to show here yet.');
+  });
+});
+
+describe('language and default preset rows (SPEC §13 D6)', () => {
+  const presets = [
+    { id: 'p1', name: 'Guitar' },
+    { id: 'p2', name: 'Band' },
+  ];
+  function core() {
+    const s = createSettingsEngine();
+    for (const d of [language, extraLanguages, languageSetupDone, defaultPreset]) {
+      s.register(d as SettingDef);
+    }
+    const set = vi.spyOn(s, 'set');
+    const tr = createTranslate(() => 'en', allTables);
+    const { target } = render(s, { pickers: corePickers({ presets, language: 'en', t: tr }) });
+    return { s, set, target };
+  }
+
+  it('lists language, additional languages and default preset; setup flag stays hidden', () => {
+    const { target } = core();
+    expect(rows(target)).toEqual(['core.language', 'core.language.extra', 'core.defaultPreset']);
+    const names = [...(row(target, 'core.language')?.querySelectorAll('option') ?? [])].map(
+      (o) => o.textContent,
+    );
+    expect(names).toEqual(['English', 'Español', 'Français']);
+    const presetNames = [
+      ...(row(target, 'core.defaultPreset')?.querySelectorAll('option') ?? []),
+    ].map((o) => o.textContent);
+    expect(presetNames).toEqual(['None (show the launch screen)', 'Guitar', 'Band']);
+    expect(row(target, 'core.language.setupDone')).toBeNull();
+  });
+
+  it('picking a language writes core.language at app level through SettingsApi', () => {
+    const { s, set, target } = core();
+    change(row(target, 'core.language')?.querySelector('select'), 'fr');
+    expect(set).toHaveBeenCalledWith(language, 'app', 'fr', {});
+    expect(s.get(language)).toBe('fr');
+  });
+
+  it('additional languages: checkboxes write the list in language order', () => {
+    const { s, set, target } = core();
+    const boxes = [
+      ...(row(target, 'core.language.extra')?.querySelectorAll<HTMLInputElement>(
+        'input[type="checkbox"]',
+      ) ?? []),
+    ];
+    expect(boxes.map((b) => b.value)).toEqual(['es', 'fr']);
+    change(boxes[1], 'on');
+    change(boxes[0], 'on');
+    expect(s.get(extraLanguages)).toEqual(['es', 'fr']);
+    change(boxes[1], 'off');
+    expect(s.get(extraLanguages)).toEqual(['es']);
+    expect(set).toHaveBeenLastCalledWith(extraLanguages, 'app', ['es'], {});
+  });
+
+  it('default preset: pick a preset by name, then none', () => {
+    const { s, set, target } = core();
+    const select = row(target, 'core.defaultPreset')?.querySelector('select');
+    change(select, 'p2');
+    expect(s.get(defaultPreset)).toBe('p2');
+    change(select, '');
+    expect(set).toHaveBeenLastCalledWith(defaultPreset, 'app', '', {});
+    expect(s.get(defaultPreset)).toBe('');
+  });
+
+  it('a default preset that no longer exists shows as none', async () => {
+    const s = createSettingsEngine();
+    s.register(defaultPreset as SettingDef);
+    await s.set(defaultPreset, 'app', 'deleted');
+    const tr = createTranslate(() => 'en', allTables);
+    const { target } = render(s, { pickers: corePickers({ presets, language: 'en', t: tr }) });
+    expect(row(target, 'core.defaultPreset')?.querySelector('select')?.value).toBe('');
+  });
+
+  it('language rows are app-wide only (not offered per tool)', () => {
+    const s = createSettingsEngine();
+    for (const d of [language, extraLanguages, defaultPreset]) s.register(d as SettingDef);
+    const tr = createTranslate(() => 'en', allTables);
+    const { target } = render(s, {
+      pickers: corePickers({ presets, language: 'en', t: tr }),
+      initialTool: 'tuner',
+    });
+    expect(rows(target)).toEqual([]);
   });
 });

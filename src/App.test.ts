@@ -80,4 +80,21 @@ describe('App', () => {
     click(q(target, 'settings-close'));
     expect(q(target, 'settings-screen')).toBeNull();
   });
+
+  it('language changed in the settings menu applies at once (SPEC §13 D6)', () => {
+    const target = document.createElement('div');
+    document.body.append(target);
+    app = mount(App, { target, props: stubProps() });
+    flushSync();
+    click(q(target, 'first-next'));
+    click(q(target, 'first-done'));
+    click(q(target, 'open-settings'));
+    const select = target.querySelector<HTMLSelectElement>('[data-setting="core.language"] select');
+    if (!select) throw new Error('no language row');
+    select.value = 'es';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    flushSync();
+    click(q(target, 'settings-close'));
+    expect(q(target, 'launch-all')?.textContent).toContain('Todas las herramientas');
+  });
 });
