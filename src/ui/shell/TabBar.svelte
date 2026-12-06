@@ -76,6 +76,7 @@
   .tab[aria-selected='true'] {
     color: var(--shell-accent);
     border-top-color: var(--shell-accent);
+    font-weight: 600;
   }
   .tab:focus-visible {
     outline: 2px solid var(--shell-accent);

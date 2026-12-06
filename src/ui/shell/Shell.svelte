@@ -4,6 +4,10 @@
   import { toolMode, type PresetsApi } from '../../core/presets';
   import { PresetManager } from '../presets';
   import { SettingsScreen } from '../settings';
+  import { FRAGMENT_KEY, extractShareText } from '../../core/sharing';
+  import { ImportDialog } from '../sharing';
+  import { BackupDialog } from '../backup';
+  import type { StorageApi } from '../../core/storage';
   import LaunchScreen from './LaunchScreen.svelte';
   import TabBar from './TabBar.svelte';
   import TopBar from './TopBar.svelte';
@@ -22,12 +26,16 @@
     onLanguage: (lang: string) => void;
     /** Called when a tool tab is shown (true) or left for a non-tool screen (false). */
     onToolShown?: (shown: boolean) => void;
+    /** Scope of the view on screen: `{ preset }` for a preset, else app-level (theme, T10). */
+    onScope?: (scope: SettingScope) => void;
     /** Called when a tool's tab is left (other tab, other preset, launch screen): stop its sound. */
     onToolLeft?: (toolId: string) => void;
     /** Settings cascade; when given, the top bar opens the detailed settings menu (SPEC §5). */
     settings?: SettingsApi | undefined;
     /** Preset manager (T07); when given with `settings`, the top bar opens it. */
     presetsApi?: PresetsApi | undefined;
+    /** Storage for backup and restore (T09); when given, the top bar opens the backup dialog. */
+    storage?: StorageApi | undefined;
   }
   let {
     tools,
@@ -38,13 +46,36 @@
     t,
     onLanguage,
     onToolShown,
+    onScope,
     onToolLeft,
     settings,
     presetsApi,
+    storage,
   }: Props = $props();
+
+  // A share link (`#share=…`) opens the import preview at start (T08). The fragment is removed
+  // once the dialog closes, so a reload does not ask again.
+  const linkText = (): string | undefined =>
+    typeof window === 'undefined' ? undefined : extractShareText(window.location.hash);
+  let incoming: string | undefined = $state(linkText());
+  function closeIncoming() {
+    incoming = undefined;
+    if (window.location.hash.includes(`${FRAGMENT_KEY}=`)) {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }
+  $effect(() => {
+    const onHash = () => {
+      const text = linkText();
+      if (text) incoming = text;
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  });
 
   let settingsOpen = $state(false);
   let presetsOpen = $state(false);
+  let backupOpen = $state(false);
   const currentPreset = $derived.by(() => {
     const v = view;
     return v.kind === 'preset' ? presets.find((p) => p.id === v.id) : undefined;
@@ -82,6 +113,10 @@
 
   $effect(() => {
     onToolShown?.(activeTool !== undefined);
+  });
+
+  $effect(() => {
+    onScope?.(view.kind === 'preset' ? { preset: view.id } : {});
   });
 
   // The preset in use was deleted: back to the launch screen.
@@ -150,6 +185,7 @@
     {onLanguage}
     onSettings={settings ? () => (settingsOpen = true) : undefined}
     onPresets={settings && presetsApi ? () => (presetsOpen = true) : undefined}
+    onBackup={storage ? () => (backupOpen = true) : undefined}
   />
   <main class="content">
     {#if view.kind === 'launch'}
@@ -192,6 +228,23 @@
     {t}
     onClose={() => (presetsOpen = false)}
   />
+{/if}
+
+{#if settings && presetsApi && incoming}
+  {#key incoming}
+    <ImportDialog
+      presets={presetsApi}
+      {settings}
+      {tools}
+      {t}
+      initialText={incoming}
+      onClose={closeIncoming}
+    />
+  {/key}
+{/if}
+
+{#if storage && backupOpen}
+  <BackupDialog {storage} {t} onClose={() => (backupOpen = false)} />
 {/if}
 
 {#if settings && settingsOpen}

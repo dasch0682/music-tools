@@ -1,3 +1,5 @@
+/* Colour tokens. The theme is set by `data-theme` on <html> (core.theme, SPEC §5); without it
+   the device setting decides. Meaning is never carried by colour alone (see components). */
 :root {
   --shell-bg: #ffffff;
   --shell-surface: #f3f4f6;
@@ -5,17 +7,27 @@
   --shell-muted: #4b5563;
   --shell-border: #d1d5db;
   --shell-accent: #1d4ed8;
-  color-scheme: light dark;
+  color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --shell-bg: #0f1115;
     --shell-surface: #1a1d24;
     --shell-text: #f3f4f6;
     --shell-muted: #9ca3af;
     --shell-border: #374151;
     --shell-accent: #93b4ff;
+    color-scheme: dark;
   }
+}
+:root[data-theme='dark'] {
+  --shell-bg: #0f1115;
+  --shell-surface: #1a1d24;
+  --shell-text: #f3f4f6;
+  --shell-muted: #9ca3af;
+  --shell-border: #374151;
+  --shell-accent: #93b4ff;
+  color-scheme: dark;
 }
 html,
 body {

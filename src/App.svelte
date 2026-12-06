@@ -11,10 +11,18 @@
     languageSetupDone,
   } from './core/i18n';
   import { toolMode, type Preset, type PresetsApi } from './core/presets';
-  import type { SettingsApi } from './core/settings';
+  import type { SettingScope, SettingsApi } from './core/settings';
+  import type { StorageApi } from './core/storage';
   import { registerServiceWorker, type UpdateControls } from './core/pwa';
   import { createToolRegistry } from './core/tools';
   import { createStubWakeLockPort, createWakeLockController } from './core/wakelock';
+  import {
+    applyAppearance,
+    textSize,
+    theme,
+    type TextSizeChoice,
+    type ThemeChoice,
+  } from './core/theme';
   import { FirstLaunch } from './ui/language';
   import { Shell, defaultPreset } from './ui/shell';
   import UpdatePrompt from './ui/UpdatePrompt.svelte';
@@ -25,11 +33,14 @@
     settings: SettingsApi;
     /** Presets, loaded from storage before the app mounts (`main.ts`). */
     presets: PresetsApi;
+    /** Storage for backup and restore; omitted when it could not be opened (`main.ts`). */
+    storage?: StorageApi | undefined;
   }
   const props: Props = $props();
   // One settings engine for the app's lifetime.
   const settings = untrack(() => props.settings);
   const presetsApi = untrack(() => props.presets);
+  const storage = untrack(() => props.storage);
 
   // Stub implementations until T14 replaces them. No tools are registered yet; the tool
   // tickets register theirs in the registry.
@@ -39,6 +50,8 @@
   settings.register(languageSetting);
   settings.register(extraLanguages);
   settings.register(languageSetupDone);
+  settings.register(theme);
+  settings.register(textSize);
   const audio = createAudioCore();
   const wakeLock = createWakeLockController(createStubWakeLockPort());
 
@@ -60,6 +73,24 @@
     void settings.set(extraLanguages, 'app', picked);
     void settings.set(languageSetupDone, 'app', true);
   }
+
+  // Theme and text size follow the cascade for the view on screen (SPEC §5): a preset's values
+  // apply while that preset is shown; All tools and the launch screen use the app values.
+  let viewScope: SettingScope = $state({});
+  let themeValue: ThemeChoice = $state(settings.get(theme));
+  let textSizeValue: TextSizeChoice = $state(settings.get(textSize));
+  $effect(() => {
+    const scope = viewScope;
+    const offTheme = settings.subscribe(theme, scope, (v) => (themeValue = v));
+    const offSize = settings.subscribe(textSize, scope, (v) => (textSizeValue = v));
+    return () => {
+      offTheme();
+      offSize();
+    };
+  });
+  $effect(() => {
+    applyAppearance(document.documentElement, themeValue, textSizeValue);
+  });
 
   let presetList: Preset[] = $state([]);
   const presetSummaries = $derived(
@@ -100,8 +131,10 @@
     {t}
     onLanguage={pickLanguage}
     onToolShown={(shown) => wakeLock.setToolShown(shown)}
+    onScope={(scope) => (viewScope = scope)}
     onToolLeft={(id) => audio.stop(id)}
     {settings}
+    {storage}
   />
 {/if}
 

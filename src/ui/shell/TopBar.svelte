@@ -16,6 +16,8 @@
     onSettings?: (() => void) | undefined;
     /** Opens the preset manager; no button when omitted. */
     onPresets?: (() => void) | undefined;
+    /** Opens backup and restore; no button when omitted. */
+    onBackup?: (() => void) | undefined;
   }
   let {
     presets,
@@ -27,6 +29,7 @@
     onLanguage,
     onSettings,
     onPresets,
+    onBackup,
   }: Props = $props();
 </script>
 
@@ -45,6 +48,11 @@
   {#if onPresets}
     <button type="button" class="manage" data-testid="open-presets" onclick={onPresets}
       >{t('presets.open')}</button
+    >
+  {/if}
+  {#if onBackup}
+    <button type="button" class="manage" data-testid="open-backup" onclick={onBackup}
+      >{t('backup.open')}</button
     >
   {/if}
   {#if languages.length > 1}

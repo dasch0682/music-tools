@@ -9,8 +9,8 @@ Issue: #10 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 **Blocks:** T25 (#25)
 
 ## Acceptance
-- [ ] Theme light/dark/follow system (default system), via cascade
-- [ ] Text and control size, via cascade
-- [ ] No colour-only meaning in core components
+- [x] Theme light/dark/follow system (default system), via cascade
+- [x] Text and control size, via cascade
+- [x] No colour-only meaning in core components
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

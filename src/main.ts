@@ -16,7 +16,9 @@ async function start() {
   const warn = (error: unknown) => console.warn('Storage unavailable; data is not saved.', error);
   const settings = await openAppSettings(open, warn);
   const presets = await openAppPresets(open, settings, warn);
-  mount(App, { target: root, props: { settings, presets } });
+  // Backup needs the storage itself; without it the backup button is not shown.
+  const backupStorage = await open().catch(() => undefined);
+  mount(App, { target: root, props: { settings, presets, storage: backupStorage } });
 }
 
 void start();

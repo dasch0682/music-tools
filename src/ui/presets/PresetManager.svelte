@@ -3,6 +3,8 @@
   import type { Translate } from '../../core/i18n';
   import type { Preset, PresetSource, PresetsApi } from '../../core/presets';
   import type { SettingsApi } from '../../core/settings';
+  import { buildPayload, buildPresetPayload, type SharePayload } from '../../core/sharing';
+  import { ImportDialog, ShareDialog } from '../sharing';
   import { defaultPreset } from '../shell/settings';
 
   interface Props {
@@ -81,6 +83,21 @@
     });
   }
 
+  // Sharing (T08): link / file export of a preset or of the current configuration, and import.
+  let sharing: SharePayload | undefined = $state();
+  let importing = $state(false);
+  function shareCurrent() {
+    const name = source.kind === 'all' ? t('shell.launch.allTools') : sourceName;
+    sharing = buildPayload(settings, {
+      name,
+      toolIds:
+        picked.length > 0
+          ? tools.filter((x) => picked.includes(x.id)).map((x) => x.id)
+          : [...currentToolIds],
+      source,
+    });
+  }
+
   let dialog: HTMLElement | undefined = $state();
   $effect(() => {
     dialog?.focus();
@@ -143,6 +160,17 @@
           >{t('presets.save.button')}</button
         >
       </form>
+      <div class="actions left">
+        <button
+          type="button"
+          data-testid="share-current"
+          disabled={picked.length === 0}
+          onclick={shareCurrent}>{t('sharing.share.current')}</button
+        >
+        <button type="button" data-testid="import-open" onclick={() => (importing = true)}
+          >{t('sharing.import.button')}</button
+        >
+      </div>
     </section>
 
     <section aria-labelledby="presets-list-title">
@@ -215,6 +243,12 @@
                   >
                   <button
                     type="button"
+                    data-testid={`preset-share-${p.id}`}
+                    onclick={() => (sharing = buildPresetPayload(settings, p))}
+                    >{t('sharing.share.button')}</button
+                  >
+                  <button
+                    type="button"
                     data-testid={`preset-rename-${p.id}`}
                     onclick={() => startRename(p)}>{t('presets.row.rename')}</button
                   >
@@ -260,6 +294,13 @@
     </section>
   </div>
 </div>
+
+{#if sharing}
+  <ShareDialog payload={sharing} {t} onClose={() => (sharing = undefined)} />
+{/if}
+{#if importing}
+  <ImportDialog presets={api} {settings} {tools} {t} onClose={() => (importing = false)} />
+{/if}
 
 <style>
   .backdrop {
@@ -352,6 +393,10 @@
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
+  }
+  .actions.left {
+    margin-left: 0;
+    margin-top: 0.5rem;
   }
   .actions {
     display: flex;
