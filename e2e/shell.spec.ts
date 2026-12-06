@@ -53,3 +53,20 @@ test('tab bar scrolls sideways when tabs overflow', async ({ page }) => {
   });
   expect(scrolls).toEqual({ overflowX: 'auto', wide: true, moved: true });
 });
+
+test('settings persist across reloads; the settings menu opens from the top bar', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await page.getByTestId('first-lang-fr').click();
+  await page.getByTestId('first-next').click();
+  await page.getByTestId('first-done').click();
+  await expect(page.getByTestId('launch-all')).toContainText('Tous les outils');
+  await page.reload();
+  await expect(page.getByTestId('first-launch')).toHaveCount(0);
+  await expect(page.getByTestId('launch-all')).toContainText('Tous les outils');
+  await page.getByTestId('open-settings').click();
+  await expect(page.getByTestId('settings-screen')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('settings-screen')).toHaveCount(0);
+});

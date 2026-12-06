@@ -25,4 +25,5 @@ export const languageSetupDone: SettingDef<boolean> = {
   default: false,
   levels: ['app'],
   labelKey: 'core.i18n.settings.setupDone',
+  hidden: true,
 };

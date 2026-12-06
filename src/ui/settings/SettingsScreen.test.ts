@@ -1,0 +1,215 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { flushSync, mount, unmount } from 'svelte';
+import { allTables, createTranslate } from '../../core/i18n';
+import { createSettingsEngine, type SettingDef, type SettingsApi } from '../../core/settings';
+import SettingsScreen from './SettingsScreen.svelte';
+
+const a4: SettingDef<number> = {
+  id: 'core.a4',
+  type: 'number',
+  default: 440,
+  levels: ['app', 'preset', 'tool', 'piece'],
+  labelKey: 'core.test.a4',
+  min: 400,
+  max: 480,
+};
+const theme: SettingDef<string> = {
+  id: 'core.theme',
+  type: 'enum',
+  default: 'system',
+  levels: ['app', 'preset', 'tool'],
+  labelKey: 'core.test.theme',
+  options: [
+    { value: 'system', labelKey: 'core.test.system' },
+    { value: 'dark', labelKey: 'core.test.dark' },
+  ],
+};
+const sound: SettingDef<boolean> = {
+  id: 'tuner.sound',
+  type: 'boolean',
+  default: true,
+  levels: ['app', 'preset', 'tool'],
+  labelKey: 'tuner.test.sound',
+};
+const tempo: SettingDef<number> = { ...a4, id: 'metronome.tempo', labelKey: 'metronome.t' };
+const secret: SettingDef<boolean> = { ...sound, id: 'core.secret', hidden: true };
+
+const tools = [
+  { id: 'tuner', nameKey: 'tuner.name' },
+  { id: 'metronome', nameKey: 'metronome.name' },
+];
+
+let app: ReturnType<typeof mount> | undefined;
+afterEach(() => {
+  if (app) unmount(app);
+  app = undefined;
+  document.body.innerHTML = '';
+});
+
+function setup() {
+  const s = createSettingsEngine();
+  for (const d of [a4, theme, sound, tempo, secret]) s.register(d as SettingDef);
+  return s;
+}
+
+function render(settings: SettingsApi, extra: Record<string, unknown> = {}) {
+  const target = document.createElement('div');
+  document.body.append(target);
+  const onClose = vi.fn();
+  app = mount(SettingsScreen, {
+    target,
+    props: {
+      settings,
+      tools,
+      toolIds: tools.map((x) => x.id),
+      t: createTranslate(() => 'en', allTables),
+      onClose,
+      ...extra,
+    },
+  });
+  flushSync();
+  return { target, onClose };
+}
+
+const row = (el: Element, id: string) => el.querySelector<HTMLElement>(`[data-setting="${id}"]`);
+const rows = (el: Element) =>
+  [...el.querySelectorAll<HTMLElement>('[data-setting]')].map((r) => r.dataset.setting);
+const sourceOf = (el: Element, id: string) =>
+  row(el, id)?.querySelector('[data-testid="setting-source"]')?.textContent;
+function change(input: HTMLInputElement | HTMLSelectElement | null | undefined, value: string) {
+  if (!input) throw new Error('no input');
+  if (input instanceof HTMLInputElement && input.type === 'checkbox')
+    input.checked = value === 'on';
+  else input.value = value;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+  flushSync();
+}
+function pick(target: Element, value: string) {
+  change(target.querySelector<HTMLSelectElement>('[data-testid="settings-target"]'), value);
+}
+const click = (el: Element | null | undefined) => {
+  (el as HTMLElement | null)?.click();
+  flushSync();
+};
+
+describe('detailed settings menu', () => {
+  it('whole app: lists every visible setting with a control by type', () => {
+    const { target } = render(setup());
+    expect(rows(target)).toEqual(['core.a4', 'core.theme', 'tuner.sound', 'metronome.tempo']);
+    expect(row(target, 'core.a4')?.querySelector('input[type="number"]')).not.toBeNull();
+    expect(row(target, 'core.theme')?.querySelector('select')).not.toBeNull();
+    expect(row(target, 'tuner.sound')?.querySelector('input[type="checkbox"]')).not.toBeNull();
+    expect(sourceOf(target, 'core.a4')).toBe('Default value');
+    expect(target.textContent).not.toContain('settings.');
+  });
+
+  it('a change writes the app level; reset clears it', async () => {
+    const s = setup();
+    const { target } = render(s);
+    change(row(target, 'core.a4')?.querySelector('input'), '442');
+    expect(s.get(a4)).toBe(442);
+    expect(s.source(a4)).toBe('app');
+    expect(sourceOf(target, 'core.a4')).toBe('Set here');
+    change(row(target, 'core.theme')?.querySelector('select'), '1');
+    expect(s.get(theme)).toBe('dark');
+    change(row(target, 'tuner.sound')?.querySelector('input'), 'off');
+    expect(s.get(sound)).toBe(false);
+    click(row(target, 'core.a4')?.querySelector('[data-testid="setting-reset"]'));
+    expect(s.source(a4)).toBe('default');
+    expect(sourceOf(target, 'core.a4')).toBe('Default value');
+  });
+
+  it('rejects a value outside the range', () => {
+    const s = setup();
+    const { target } = render(s);
+    const input = row(target, 'core.a4')?.querySelector('input');
+    change(input, '9999');
+    expect(s.source(a4)).toBe('default');
+    expect(input?.value).toBe('440');
+    expect(row(target, 'core.a4')?.querySelector('[role="alert"]')?.textContent).toBe(
+      'This value is not allowed.',
+    );
+  });
+
+  it('"Set for all" at app clears preset and tool values but keeps pieces', async () => {
+    const s = setup();
+    await s.set(a4, 'app', 441);
+    await s.set(a4, 'tool', 443, { preset: 'p1', tool: 'tuner' });
+    await s.set(a4, 'preset', 442, { preset: 'p2' });
+    await s.set(a4, 'piece', 444, { piece: 'pc' });
+    const { target } = render(s);
+    const button = row(target, 'core.a4')?.querySelector('[data-testid="setting-set-for-all"]');
+    expect(button?.textContent).toBe('Set for all (replaces 2 own values)');
+    click(button);
+    expect(s.entries({ id: 'core.a4' }).map((e) => e.level)).toEqual(['app', 'piece']);
+    expect(row(target, 'core.a4')?.querySelector('[data-testid="setting-set-for-all"]')).toBeNull();
+  });
+
+  it('per tool in a preset: tool settings write the preset’s tool slot', async () => {
+    const s = setup();
+    await s.set(a4, 'app', 441);
+    const { target } = render(s, { preset: { id: 'p1', name: 'Guitar' }, initialTool: 'tuner' });
+    expect(rows(target)).toEqual(['core.a4', 'core.theme', 'tuner.sound']);
+    expect(sourceOf(target, 'core.a4')).toBe('From the app settings');
+    change(row(target, 'core.a4')?.querySelector('input'), '443');
+    expect(s.entries({ level: 'tool' })[0]?.scope).toEqual({ preset: 'p1', tool: 'tuner' });
+    expect(s.get(a4, { tool: 'tuner' })).toBe(441);
+  });
+
+  it('per tool in All tools: the tool’s own memory, no preset layer', () => {
+    const s = setup();
+    const { target } = render(s);
+    pick(target, 'tool:metronome');
+    expect(rows(target)).toEqual(['core.a4', 'core.theme', 'metronome.tempo']);
+    change(row(target, 'metronome.tempo')?.querySelector('input'), '450');
+    expect(s.entries({ level: 'tool' })[0]?.scope).toEqual({ tool: 'metronome' });
+    const options = [
+      ...target.querySelectorAll<HTMLOptionElement>('[data-testid="settings-target"] option'),
+    ];
+    expect(options.map((o) => o.value)).toEqual(['app', 'tool:tuner', 'tool:metronome']);
+  });
+
+  it('preset target: offered only in a preset, writes the preset level', () => {
+    const s = setup();
+    const { target } = render(s, { preset: { id: 'p1', name: 'Guitar' } });
+    pick(target, 'preset');
+    expect(target.textContent).toContain('This preset: Guitar');
+    change(row(target, 'core.a4')?.querySelector('input'), '445');
+    expect([s.get(a4, { preset: 'p1', tool: 'drone' }), s.source(a4, { preset: 'p1' })]).toEqual([
+      445,
+      'preset',
+    ]);
+  });
+
+  it('follows changes made elsewhere', async () => {
+    const s = setup();
+    const { target } = render(s);
+    await s.set(a4, 'app', 460);
+    flushSync();
+    expect(row(target, 'core.a4')?.querySelector('input')?.value).toBe('460');
+  });
+
+  it('reports a failed save', async () => {
+    const s = createSettingsEngine({ persist: () => Promise.reject(new Error('quota')) });
+    s.register(a4);
+    const { target } = render(s);
+    change(row(target, 'core.a4')?.querySelector('input'), '441');
+    await new Promise((r) => setTimeout(r, 0));
+    flushSync();
+    expect(target.textContent).toContain('Could not save the change.');
+  });
+
+  it('closes with the button and with Escape', () => {
+    const { target, onClose } = render(setup());
+    click(target.querySelector('[data-testid="settings-close"]'));
+    target
+      .querySelector('[data-testid="settings-screen"]')
+      ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows a note when there is nothing to set', () => {
+    const { target } = render(createSettingsEngine());
+    expect(target.textContent).toContain('No settings to show here yet.');
+  });
+});
