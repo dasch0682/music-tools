@@ -12,14 +12,26 @@ export function createStubStorage(): StorageApi {
     if (!s) stores.set(name, (s = new Map()));
     return s;
   };
+  const copy = <T>(v: T): T => structuredClone(v);
 
   return {
     schemaVersion: 0,
-    get: async <T extends StoredItem>(name: StoreName, id: string) =>
-      store(name).get(id) as T | undefined,
-    put: async (name, item) => void store(name).set(item.id, structuredClone(item)),
+    get: async <T extends StoredItem>(name: StoreName, id: string) => {
+      const item = store(name).get(id);
+      return item && (copy(item) as T);
+    },
+    put: async (name, item) => void store(name).set(item.id, copy(item)),
     delete: async (name, id) => void store(name).delete(id),
-    list: async <T extends StoredItem>(name: StoreName) => [...store(name).values()] as T[],
+    list: async <T extends StoredItem>(name: StoreName, filter: { pieceId?: string } = {}) =>
+      [...store(name).values()]
+        .filter((i) => filter.pieceId === undefined || i.pieceId === filter.pieceId)
+        .map((i) => copy(i) as T),
+    bulk: async (ops) => {
+      for (const o of ops) {
+        if (o.op === 'put') store(o.store).set(o.item.id, copy(o.item));
+        else store(o.store).delete(o.id);
+      }
+    },
     putBlob: async (id, blob, meta) =>
       void blobs.set(id, {
         blob,

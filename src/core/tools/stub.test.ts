@@ -5,8 +5,9 @@ import type { ToolDefinition } from './types';
 const tool = (id: string): ToolDefinition => ({
   id,
   nameKey: `${id}.name`,
-  icon: id,
+  icon: (() => {}) as never,
   features: [{ id: 'note', labelKey: `${id}.note`, level: 'basic' }],
+  actions: [{ id: 'toggle', labelKey: `${id}.actions.toggle`, defaultKeys: [' '] }],
   settings: [],
   component: (() => {}) as never,
 });

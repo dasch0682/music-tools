@@ -2,7 +2,7 @@
  * Storage API (contract only; real IndexedDB layer is T05, #5). Spec: docs/SPEC.md §7.
  */
 
-/** Object stores. Blobs (audio) live in their own area, see `putBlob`. */
+/** Object stores. Blobs (audio) live in their own area, see `putBlob`. Later tickets add stores. */
 export type StoreName = 'settings' | 'presets' | 'takes' | 'tracks';
 
 /** Every stored item has an id. `pieceId` is reserved for the later Pieces feature. */
@@ -24,13 +24,22 @@ export interface StorageEstimate {
   quota?: number;
 }
 
+/** One write inside an atomic `bulk` call. */
+export type StorageOp =
+  | { op: 'put'; store: StoreName; item: StoredItem }
+  | { op: 'delete'; store: StoreName; id: string };
+
 export interface StorageApi {
   /** Current schema version after migrations. */
   readonly schemaVersion: number;
+  /** Returns a copy; changing it does not change storage. */
   get<T extends StoredItem>(store: StoreName, id: string): Promise<T | undefined>;
   put<T extends StoredItem>(store: StoreName, item: T): Promise<void>;
   delete(store: StoreName, id: string): Promise<void>;
-  list<T extends StoredItem>(store: StoreName): Promise<T[]>;
+  /** All items, optionally only those of one piece. */
+  list<T extends StoredItem>(store: StoreName, filter?: { pieceId?: string }): Promise<T[]>;
+  /** Several writes in one transaction: all or none (e.g. "set for all", restore). */
+  bulk(ops: readonly StorageOp[]): Promise<void>;
   /** Audio blobs, referenced from items by id. */
   putBlob(id: string, blob: Blob, meta?: { pieceId?: string }): Promise<void>;
   getBlob(id: string): Promise<{ blob: Blob; meta: BlobMeta } | undefined>;

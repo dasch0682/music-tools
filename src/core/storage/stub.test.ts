@@ -11,6 +11,21 @@ describe('stub storage', () => {
     expect(await st.get('takes', 't1')).toBeUndefined();
   });
 
+  it('returns copies, filters by piece and applies bulk writes', async () => {
+    const st = createStubStorage();
+    await st.bulk([
+      { op: 'put', store: 'takes', item: { id: 't1', pieceId: 'p1' } },
+      { op: 'put', store: 'takes', item: { id: 't2' } },
+      { op: 'put', store: 'takes', item: { id: 't3' } },
+      { op: 'delete', store: 'takes', id: 't3' },
+    ]);
+    expect((await st.list('takes', { pieceId: 'p1' })).map((i) => i.id)).toEqual(['t1']);
+    expect(await st.list('takes')).toHaveLength(2);
+    const t1 = await st.get<{ id: string; pieceId?: string }>('takes', 't1');
+    if (t1) t1.pieceId = 'changed';
+    expect((await st.get('takes', 't1'))?.pieceId).toBe('p1');
+  });
+
   it('stores blobs and reports usage', async () => {
     const st = createStubStorage();
     await st.putBlob('b1', new Blob(['abcd'], { type: 'audio/webm' }));
