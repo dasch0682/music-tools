@@ -14,9 +14,20 @@
     onLanguage: (lang: string) => void;
     /** Opens the detailed settings menu; no button when omitted. */
     onSettings?: (() => void) | undefined;
+    /** Opens the preset manager; no button when omitted. */
+    onPresets?: (() => void) | undefined;
   }
-  let { presets, value, languages, language, t, onSwitch, onLanguage, onSettings }: Props =
-    $props();
+  let {
+    presets,
+    value,
+    languages,
+    language,
+    t,
+    onSwitch,
+    onLanguage,
+    onSettings,
+    onPresets,
+  }: Props = $props();
 </script>
 
 <header class="topbar">
@@ -31,6 +42,11 @@
       {/each}
     </select>
   </label>
+  {#if onPresets}
+    <button type="button" class="manage" data-testid="open-presets" onclick={onPresets}
+      >{t('presets.open')}</button
+    >
+  {/if}
   {#if languages.length > 1}
     <div class="langs" role="group" aria-label={t('shell.topbar.language')}>
       {#each languages as lang (lang)}
@@ -95,6 +111,7 @@
   }
   select,
   .gear,
+  .manage,
   .langs button {
     min-height: 2.5rem;
     font: inherit;
@@ -112,6 +129,7 @@
     gap: 0.25rem;
   }
   .langs button,
+  .manage,
   .gear {
     cursor: pointer;
   }
@@ -128,6 +146,7 @@
   }
   select:focus-visible,
   .gear:focus-visible,
+  .manage:focus-visible,
   .langs button:focus-visible {
     outline: 2px solid var(--shell-accent);
     outline-offset: 1px;

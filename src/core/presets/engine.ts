@@ -1,0 +1,180 @@
+import type { SettingEntry, SettingsApi } from '../settings';
+import type { StorageApi } from '../storage';
+import type { Preset, PresetsApi, PresetSource } from './types';
+
+/**
+ * Presets (SPEC §6). The list is cached in memory (sync reads); every write is also stored in
+ * the `presets` store through `storage`. Cascade values of a preset are copied or removed through
+ * the settings engine, which persists them.
+ */
+
+export interface PresetsOptions {
+  settings: SettingsApi;
+  /** Where presets are stored; omitted = memory only. */
+  storage?: StorageApi | undefined;
+  /** Presets already stored (loaded by `openPresets`). */
+  presets?: readonly Preset[];
+  /** New id; default: random UUID. */
+  newId?: () => string;
+}
+
+const copy = (p: Preset): Preset => ({ ...p, toolIds: [...p.toolIds] });
+
+function isPreset(v: unknown): v is Preset {
+  if (v === null || typeof v !== 'object') return false;
+  const p = v as Record<string, unknown>;
+  return (
+    typeof p.id === 'string' &&
+    typeof p.name === 'string' &&
+    typeof p.order === 'number' &&
+    Array.isArray(p.toolIds) &&
+    p.toolIds.every((t) => typeof t === 'string')
+  );
+}
+
+const cleanName = (name: string) => {
+  const n = name.trim();
+  if (n === '') throw new Error('Preset name is empty');
+  return n;
+};
+
+export function createPresets(options: PresetsOptions): PresetsApi {
+  const { settings, storage } = options;
+  const newId = options.newId ?? (() => crypto.randomUUID());
+  let items: Preset[] = [...(options.presets ?? [])].map(copy).sort((a, b) => a.order - b.order);
+  const listeners = new Set<(presets: Preset[]) => void>();
+  const snapshot = () => items.map(copy);
+  const emit = () => listeners.forEach((l) => l(snapshot()));
+
+  // Orders are kept dense (0..n-1) after every change; returns the records that changed.
+  const renumber = (): Preset[] => {
+    const changed: Preset[] = [];
+    items.forEach((p, i) => {
+      if (p.order !== i) {
+        p.order = i;
+        changed.push(p);
+      }
+    });
+    return changed;
+  };
+  const store = async (puts: readonly Preset[], deletes: readonly string[] = []) => {
+    emit();
+    if (!storage) return;
+    await storage.bulk([
+      ...puts.map((item) => ({ op: 'put' as const, store: 'presets' as const, item: copy(item) })),
+      ...deletes.map((id) => ({ op: 'delete' as const, store: 'presets' as const, id })),
+    ]);
+  };
+  const find = (id: string) => {
+    const p = items.find((x) => x.id === id);
+    if (!p) throw new Error(`Unknown preset: ${id}`);
+    return p;
+  };
+
+  /** Entries of `source` for `toolIds` to copy into preset `target`. */
+  const entriesOf = (source: PresetSource, toolIds: readonly string[]): SettingEntry[] => {
+    const fromAll = source.kind === 'all';
+    return settings.entries().filter((e) => {
+      if (e.level === 'preset') return !fromAll && e.scope.preset === source.id;
+      if (e.level !== 'tool' || e.scope.tool === undefined) return false;
+      if (!toolIds.includes(e.scope.tool)) return false;
+      return fromAll ? e.scope.preset === undefined : e.scope.preset === source.id;
+    });
+  };
+  const copyEntries = async (entries: readonly SettingEntry[], target: string) => {
+    for (const e of entries) {
+      const scope = { ...e.scope, preset: target };
+      try {
+        await settings.set(e.id, e.level, e.value, scope);
+      } catch {
+        // A stored value whose setting is no longer registered or valid is not carried over.
+      }
+    }
+  };
+
+  const insert = async (preset: Preset, at: number, entries: readonly SettingEntry[]) => {
+    items.splice(at, 0, preset);
+    const changed = renumber();
+    if (!changed.includes(preset)) changed.push(preset);
+    await store(changed);
+    await copyEntries(entries, preset.id);
+    return copy(preset);
+  };
+
+  return {
+    list: snapshot,
+    get: (id) => {
+      const p = items.find((x) => x.id === id);
+      return p && copy(p);
+    },
+    saveAs: async ({ name, toolIds, source }) => {
+      const n = cleanName(name);
+      if (toolIds.length === 0) throw new Error('A preset needs at least one tool');
+      if (source.kind === 'preset') find(source.id);
+      const preset: Preset = { id: newId(), name: n, toolIds: [...new Set(toolIds)], order: 0 };
+      return insert(preset, items.length, entriesOf(source, preset.toolIds));
+    },
+    rename: async (id, name) => {
+      const p = find(id);
+      p.name = cleanName(name);
+      await store([p]);
+    },
+    duplicate: async (id, name) => {
+      const src = find(id);
+      const preset: Preset = {
+        id: newId(),
+        name: cleanName(name),
+        toolIds: [...src.toolIds],
+        order: 0,
+      };
+      return insert(preset, items.indexOf(src) + 1, entriesOf({ kind: 'preset', id }, src.toolIds));
+    },
+    remove: async (id) => {
+      const p = find(id);
+      items = items.filter((x) => x !== p);
+      const changed = renumber();
+      // Wait for the record, then clear the cascade values scoped to it.
+      await store(changed, [id]);
+      for (const e of settings.entries({ preset: id })) {
+        try {
+          await settings.clear(e.id, e.level, e.scope);
+        } catch {
+          // Setting no longer registered: its stored value stays, unreachable.
+        }
+      }
+    },
+    move: async (id, index) => {
+      const p = find(id);
+      const to = Math.max(0, Math.min(items.length - 1, Math.trunc(index)));
+      if (items.indexOf(p) === to) return;
+      items = items.filter((x) => x !== p);
+      items.splice(to, 0, p);
+      await store(renumber());
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      listener(snapshot());
+      return () => void listeners.delete(listener);
+    },
+  };
+}
+
+/** Load stored presets and return an API that persists every change to `storage`. */
+export async function openPresets(storage: StorageApi, settings: SettingsApi): Promise<PresetsApi> {
+  const stored = await storage.list('presets');
+  return createPresets({ settings, storage, presets: stored.filter(isPreset) });
+}
+
+/** Presets for the app: persisted through `open()`, or memory only if storage cannot be opened. */
+export async function openAppPresets(
+  open: () => Promise<StorageApi>,
+  settings: SettingsApi,
+  onFallback: (error: unknown) => void = () => undefined,
+): Promise<PresetsApi> {
+  try {
+    return await openPresets(await open(), settings);
+  } catch (error) {
+    onFallback(error);
+    return createPresets({ settings });
+  }
+}

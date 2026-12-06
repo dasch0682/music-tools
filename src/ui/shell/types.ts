@@ -1,4 +1,4 @@
-/** What the shell needs to know about a preset. T07 (#7) supplies the real list. */
+/** What the shell needs to know about a preset (from `src/core/presets`, T07). */
 export interface PresetSummary {
   id: string;
   name: string;

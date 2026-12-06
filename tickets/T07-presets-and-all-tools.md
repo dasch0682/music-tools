@@ -9,10 +9,10 @@ Issue: #7 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 **Blocks:** T08 (#8), T09 (#9), L06 (#31)
 
 ## Acceptance
-- [ ] Preset = name, tools, modes, settings
-- [ ] Save as preset from current config, incl. All tools
-- [ ] Rename, duplicate, delete, reorder
-- [ ] Default preset setting for launch
-- [ ] All tools: locked tool list, per-tool last values remembered
+- [x] Preset = name, tools, modes, settings
+- [x] Save as preset from current config, incl. All tools
+- [x] Rename, duplicate, delete, reorder
+- [x] Default preset setting for launch
+- [x] All tools: locked tool list, per-tool last values remembered
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

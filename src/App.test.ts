@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import App from './App.svelte';
+import { createPresets } from './core/presets';
 import { createSettingsEngine, createStubSettings } from './core/settings';
+
+function stubProps() {
+  const settings = createStubSettings();
+  return { settings, presets: createPresets({ settings }) };
+}
 
 let app: ReturnType<typeof mount> | undefined;
 afterEach(() => {
@@ -18,7 +24,7 @@ describe('App', () => {
   it('runs the first-launch language flow, then shows the launch screen in that language', () => {
     const target = document.createElement('div');
     document.body.append(target);
-    app = mount(App, { target, props: { settings: createStubSettings() } });
+    app = mount(App, { target, props: stubProps() });
     flushSync();
     expect(q(target, 'first-launch')).not.toBeNull();
     expect(q(target, 'launch-all')).toBeNull();
@@ -38,7 +44,7 @@ describe('App', () => {
   it('with no additional language there is no quick switch', () => {
     const target = document.createElement('div');
     document.body.append(target);
-    app = mount(App, { target, props: { settings: createStubSettings() } });
+    app = mount(App, { target, props: stubProps() });
     flushSync();
     click(q(target, 'first-next'));
     click(q(target, 'first-done'));
@@ -55,7 +61,7 @@ describe('App', () => {
         { id: 'core.language.setupDone', level: 'app', scope: {}, value: true },
       ],
     });
-    app = mount(App, { target, props: { settings } });
+    app = mount(App, { target, props: { settings, presets: createPresets({ settings }) } });
     flushSync();
     expect(q(target, 'first-launch')).toBeNull();
     expect(q(target, 'launch-all')?.textContent).toContain('Tous les outils');
@@ -65,7 +71,7 @@ describe('App', () => {
     const target = document.createElement('div');
     document.body.append(target);
     const settings = createStubSettings();
-    app = mount(App, { target, props: { settings } });
+    app = mount(App, { target, props: { settings, presets: createPresets({ settings }) } });
     flushSync();
     click(q(target, 'first-next'));
     click(q(target, 'first-done'));
