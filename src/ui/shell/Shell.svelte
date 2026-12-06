@@ -4,6 +4,8 @@
   import { toolMode, type PresetsApi } from '../../core/presets';
   import { PresetManager } from '../presets';
   import { SettingsScreen } from '../settings';
+  import { FRAGMENT_KEY, extractShareText } from '../../core/sharing';
+  import { ImportDialog } from '../sharing';
   import LaunchScreen from './LaunchScreen.svelte';
   import TabBar from './TabBar.svelte';
   import TopBar from './TopBar.svelte';
@@ -42,6 +44,26 @@
     settings,
     presetsApi,
   }: Props = $props();
+
+  // A share link (`#share=…`) opens the import preview at start (T08). The fragment is removed
+  // once the dialog closes, so a reload does not ask again.
+  const linkText = (): string | undefined =>
+    typeof window === 'undefined' ? undefined : extractShareText(window.location.hash);
+  let incoming: string | undefined = $state(linkText());
+  function closeIncoming() {
+    incoming = undefined;
+    if (window.location.hash.includes(`${FRAGMENT_KEY}=`)) {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }
+  $effect(() => {
+    const onHash = () => {
+      const text = linkText();
+      if (text) incoming = text;
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  });
 
   let settingsOpen = $state(false);
   let presetsOpen = $state(false);
@@ -192,6 +214,19 @@
     {t}
     onClose={() => (presetsOpen = false)}
   />
+{/if}
+
+{#if settings && presetsApi && incoming}
+  {#key incoming}
+    <ImportDialog
+      presets={presetsApi}
+      {settings}
+      {tools}
+      {t}
+      initialText={incoming}
+      onClose={closeIncoming}
+    />
+  {/key}
 {/if}
 
 {#if settings && settingsOpen}

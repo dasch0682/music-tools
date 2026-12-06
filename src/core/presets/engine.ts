@@ -114,6 +114,12 @@ export function createPresets(options: PresetsOptions): PresetsApi {
       const preset: Preset = { id: newId(), name: n, toolIds: [...new Set(toolIds)], order: 0 };
       return insert(preset, items.length, entriesOf(source, preset.toolIds));
     },
+    importPreset: async ({ name, toolIds, entries }) => {
+      const n = cleanName(name);
+      if (toolIds.length === 0) throw new Error('A preset needs at least one tool');
+      const preset: Preset = { id: newId(), name: n, toolIds: [...new Set(toolIds)], order: 0 };
+      return insert(preset, items.length, entries);
+    },
     rename: async (id, name) => {
       const p = find(id);
       p.name = cleanName(name);
