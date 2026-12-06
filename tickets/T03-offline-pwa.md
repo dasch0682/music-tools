@@ -9,8 +9,8 @@ Issue: #3 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 **Blocks:** T25 (#25)
 
 ## Acceptance
-- [ ] Manifest, icons, service worker precaching all assets
-- [ ] Works with network off after first load
-- [ ] Update flow: new version prompt, no data loss
+- [x] Manifest, icons, service worker precaching all assets
+- [x] Works with network off after first load
+- [x] Update flow: new version prompt, no data loss
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)
