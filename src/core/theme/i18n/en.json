@@ -1,0 +1,10 @@
+{
+  "core.theme.settings.theme": "Theme",
+  "core.theme.settings.textSize": "Text and control size",
+  "core.theme.option.system": "Follow system",
+  "core.theme.option.light": "Light",
+  "core.theme.option.dark": "Dark",
+  "core.theme.option.standard": "Standard",
+  "core.theme.option.large": "Large",
+  "core.theme.option.xlarge": "Extra large"
+}

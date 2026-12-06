@@ -11,11 +11,18 @@
     languageSetupDone,
   } from './core/i18n';
   import { toolMode, type Preset, type PresetsApi } from './core/presets';
-  import type { SettingsApi } from './core/settings';
+  import type { SettingScope, SettingsApi } from './core/settings';
   import type { StorageApi } from './core/storage';
   import { registerServiceWorker, type UpdateControls } from './core/pwa';
   import { createToolRegistry } from './core/tools';
   import { createStubWakeLockPort, createWakeLockController } from './core/wakelock';
+  import {
+    applyAppearance,
+    textSize,
+    theme,
+    type TextSizeChoice,
+    type ThemeChoice,
+  } from './core/theme';
   import { FirstLaunch } from './ui/language';
   import { Shell, defaultPreset } from './ui/shell';
   import UpdatePrompt from './ui/UpdatePrompt.svelte';
@@ -43,6 +50,8 @@
   settings.register(languageSetting);
   settings.register(extraLanguages);
   settings.register(languageSetupDone);
+  settings.register(theme);
+  settings.register(textSize);
   const audio = createStubAudio();
   const wakeLock = createWakeLockController(createStubWakeLockPort());
 
@@ -64,6 +73,24 @@
     void settings.set(extraLanguages, 'app', picked);
     void settings.set(languageSetupDone, 'app', true);
   }
+
+  // Theme and text size follow the cascade for the view on screen (SPEC §5): a preset's values
+  // apply while that preset is shown; All tools and the launch screen use the app values.
+  let viewScope: SettingScope = $state({});
+  let themeValue: ThemeChoice = $state(settings.get(theme));
+  let textSizeValue: TextSizeChoice = $state(settings.get(textSize));
+  $effect(() => {
+    const scope = viewScope;
+    const offTheme = settings.subscribe(theme, scope, (v) => (themeValue = v));
+    const offSize = settings.subscribe(textSize, scope, (v) => (textSizeValue = v));
+    return () => {
+      offTheme();
+      offSize();
+    };
+  });
+  $effect(() => {
+    applyAppearance(document.documentElement, themeValue, textSizeValue);
+  });
 
   let presetList: Preset[] = $state([]);
   const presetSummaries = $derived(
@@ -101,6 +128,7 @@
     {t}
     onLanguage={pickLanguage}
     onToolShown={(shown) => wakeLock.setToolShown(shown)}
+    onScope={(scope) => (viewScope = scope)}
     onToolLeft={(id) => audio.stop(id)}
     {settings}
     {storage}
