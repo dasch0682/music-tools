@@ -1,0 +1,22 @@
+# T27 — Settings versioning, migrations and history
+
+Issue: #62 · Labels: `scope:mvp`, `phase:0`, `tool:core`
+
+**Goal:** Settings channel: versioned settings with migrations, safety snapshots and a named history (SPEC §13 D8).
+
+**Blocked by:** T06 (#6), T07 (#7), T08 (#8), T09 (#9)
+
+**Blocks:** T25 (#25), L20 (#65)
+
+## Acceptance
+- [ ] Every settings payload (share link, settings file, history entry) carries the settings schema version and the app version
+- [ ] Migration steps: renamed settings moved, new settings get their default, removed settings dropped, piece overrides mapped the same way; notice 'Upgraded from vX to vY'
+- [ ] Same version loads as is; a newer one is refused by default with 'Load anyway, at my own risk' (unknown settings ignored, warning shown); T08 share links use the same check
+- [ ] Safety snapshot of the current settings and presets before applying anything (never data); the last 10 are kept, oldest removed first
+- [ ] Choice 'Accept as is' (replaces current, no named entry) or 'Keep in history' (name + comment, dated named entry, never removed automatically); going back to an entry first takes a safety snapshot
+- [ ] Undo after 'Accept as is' stays available until the next 'Accept as is'
+- [ ] Overrides for a piece the app does not have: ignored, with a notice
+- [ ] Settings file split out of the T09 backup: settings and presets only, no data
+- [ ] CI test fails when a setting is added, renamed, removed or reinterpreted without a settings schema version bump and a migration step; each migration has a test that loads an old sample file
+
+Spec: [docs/SPEC.md](../docs/SPEC.md)

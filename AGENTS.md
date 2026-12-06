@@ -64,6 +64,13 @@
 - If a ticket's wording conflicts with SPEC §13 and nobody can be asked, SPEC §13 wins; flag the conflict in the PR.
 - `npm run lint` runs `tools/check-decisions.mjs`: it fails when §13 `Forbidden:` wording appears in `tickets/` or `docs/SPEC.md`.
 
+## Settings and data rules (SPEC §13 D8, D9)
+- Settings and data are separate channels. Settings (app settings, presets, piece overrides by id) travel as link, settings file or history; data (pieces' content, takes, tracks, audio) only as a data backup file. Never put data in a settings payload or settings in a data file.
+- Any setting added, renamed, removed or reinterpreted: bump the settings schema version, add a migration step (with the default for new settings) and a test that loads an old sample file. A PR without these is incomplete. Share links use the same version check.
+- Data is immutable and addressed by its content id. Edits store new content (new id); never overwrite or delete data in place. Items hold pointers (ids), not bytes.
+- Never delete data automatically. Data is deleted only from the cleanup helper after the user confirms, and never while something points to it. At the space limit, refuse new data and offer the cleanup helper.
+- Data restore only adds missing ids; it never deletes, replaces or changes settings.
+
 ## Folders
 - `src/core/<area>/` — shared, tool-independent code (e.g. `audio`, `music`, `storage`, `settings`, `i18n`, `pwa`). Plain TypeScript where possible; no UI in `audio` or `music`.
 - `src/tools/<tool>/` — one folder per tool (`tuner`, `metronome`, `drone`, …), holding its components, logic, i18n files and tests. A tool imports from `src/core`, never from another tool; shared pieces move to `src/core` (e.g. the shared Player).

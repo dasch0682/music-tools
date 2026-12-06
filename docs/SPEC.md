@@ -52,13 +52,39 @@ This file is the source of truth for all tickets in `/tickets` and GitHub Issues
 - Preset = name + selected tools + modes + recorded settings.
 - "Save as preset" from the current configuration (including from All tools).
 - Sharing a preset or the current configuration: **link** (compressed data in the URL fragment `#…`, nothing sent to a server) and **file export/import**. Link is expected to fit; if not, fall back to file. Format is versioned.
+- Share links and settings files belong to the **settings channel** (§7, D8): they carry the settings schema version and app version and follow the same version check (older: migrated with a notice; newer: refused unless "Load anyway, at my own risk"). They never carry data (audio, takes, tracks, pieces' content).
 
 ## 7. Data safety
 
-- Storage: IndexedDB (settings, presets, takes, tracks). Show storage use.
-- Request **persistent storage** from the browser.
-- **Backup** to one file; **restore** all or chosen parts. Same file moves data to another device.
-- No cloud sync, no backup reminders (not requested).
+Two completely separate channels (D8). Storage: IndexedDB. Request **persistent storage** from the browser. No cloud sync, no backup reminders (not requested).
+
+### Settings channel (small, versioned, with history)
+- Contains app settings, presets (tools, modes, settings) and setting overrides for pieces (values only, referring to the piece by id).
+- Travels as: share link (§6), settings file, in-app settings history.
+- Carries the **settings schema version** and the app version.
+  - Older file: migrated automatically step by step (renamed settings moved, new settings get their default, removed settings dropped, piece overrides mapped the same way); notice "Upgraded from vX to vY".
+  - Same version: loaded as is.
+  - Newer file: refused by default ("made by a newer version, update the app"), with "Load anyway, at my own risk" (unknown settings ignored, warning shown).
+- Before applying anything: automatic **safety snapshot** of the current settings and presets (never data).
+- The user chooses **Accept as is** (replaces the current settings; no named entry) or **Keep in history** (name + comment; a dated named entry that can be returned to; going back first takes a safety snapshot).
+- Retention: the last **10** safety snapshots (oldest removed first); named entries are never removed automatically. Undo after "Accept as is" stays available until the next "Accept as is" (its new safety snapshot becomes the undo).
+- Overrides pointing to a piece the app does not have: ignored, with a notice.
+- Merging settings: later (`scope:later`).
+
+### Data channel (large, plain backup, no history, never in a link)
+- Contains pieces and their content, takes, tracks, audio.
+- Travels as a **data backup file** only. The file carries a plain format number; a file from a newer app is refused (no "at my own risk").
+- Restore: tick which parts; restore **adds the ids that are missing**: it never deletes and never overwrites (ids are immutable). Restoring data never changes any setting.
+- No snapshots, no settings-style migrations or defaults (the browser store keeps its own layout version for upgrades).
+- Clear warning that clearing browser data erases local data.
+
+### Immutable data (D9)
+- Data (audio and other content) is immutable and addressed by an id derived from its content: the same bytes get the same id and are stored once. Edits are non-destructive: an edit creates a new id; the old one stays while anything points to it.
+- Everything that is not clearly a setting is a **pointer** to data: pieces, takes, tracks, past versions of a piece, and presets if they ever point to data (e.g. a backing track).
+- Lifecycle: **Used** (something points to it; never deleted automatically) → **Unused** (kept, listed with its age in the cleanup helper) → **Deleted** (only when the user confirms in the cleanup helper).
+- App setting: **maximum space for data**. At the limit, new recordings are blocked and the cleanup helper is offered; nothing is deleted automatically.
+- **Cleanup helper**: storage bar (used / unused / free before the limit); tab "Unused for over a month" (size, age, listen); tab "Largest 10 files" (sorted by size; used ones shown but not deletable there); tick items, confirm "Delete selected (N MB)". Used data is never offered for deletion.
+- Settings history snapshots never contain data.
 
 ## 8. Hands-free (cascade-controlled)
 
@@ -144,3 +170,5 @@ Decision log. Each entry: id, decision, date, `Affects:`, optional `Forbidden:` 
 - **D3** Set for all never clears piece values; app clears presets and tools, a preset clears its own tools. 2026-12-06. Affects: §5; T06, L06; `src/core/settings` (`setForAll`). Forbidden: `clears[^.\n]*\bpieces\b`
 - **D4** The screen wake lock is held by the shell while a tool tab is shown and released after an inactivity timeout (no pointer/touch/key input; sound or mic activity does not count), default 10 min, min 1, app setting `core.wakeLock.timeoutMinutes`; it cannot be disabled. 2026-12-06. Affects: §8; T14; `src/core/wakelock`, `src/core/tools` (no `setActive`). Forbidden: `while a tool is active`, `setActive`
 - **D5** Follow-ups on a ticket (owner requests, review feedback, fixes) are delegated to that ticket's sub-agent on its `model:*` label; the orchestrator only labels, comments, merges and reports. 2026-12-06. Affects: AGENTS.md ("Changes after a ticket exists", "Decisions propagate").
+- **D8** Settings and data are two separate channels: settings (app settings, presets, piece overrides by id) are small, carry a settings schema version + app version, are migrated step by step (newer: refused unless "at my own risk"), are protected by safety snapshots (last 10) and a named history, and travel as link, settings file or history; data (pieces' content, takes, tracks, audio) travels only as a data backup file whose restore adds missing ids and never deletes, overwrites or changes settings (newer file: refused). Any added/renamed/removed/reinterpreted setting bumps the settings schema version with a migration step and an old-sample-file test. 2026-12-06. Affects: §6, §7; T08, T09, T25, T27, T28, L20; `src/core/sharing`, `src/core/backup`, `src/core/settings`; AGENTS.md. Forbidden: `backup to one file`, `same file moves data`
+- **D9** Data is immutable and addressed by a content-derived id (same bytes stored once; edits create a new id); everything that is not clearly a setting is a pointer to data; lifecycle Used → Unused → Deleted only on user confirmation in the cleanup helper; app setting for maximum data space (at the limit: block new recordings, offer cleanup, never auto-delete); settings snapshots never contain data. 2026-12-06. Affects: §7; T05, T22, T23, T24, T25, T26, T28, T29, L06; `src/core/storage`; AGENTS.md. Forbidden: `(?<!never |not |no )auto-?delet`, `(?<!never )overwrit`
