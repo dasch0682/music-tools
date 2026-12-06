@@ -1,0 +1,26 @@
+:root {
+  --shell-bg: #ffffff;
+  --shell-surface: #f3f4f6;
+  --shell-text: #111827;
+  --shell-muted: #4b5563;
+  --shell-border: #d1d5db;
+  --shell-accent: #1d4ed8;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --shell-bg: #0f1115;
+    --shell-surface: #1a1d24;
+    --shell-text: #f3f4f6;
+    --shell-muted: #9ca3af;
+    --shell-border: #374151;
+    --shell-accent: #93b4ff;
+  }
+}
+html,
+body {
+  margin: 0;
+  background: var(--shell-bg);
+  color: var(--shell-text);
+  font-family: system-ui, sans-serif;
+}
