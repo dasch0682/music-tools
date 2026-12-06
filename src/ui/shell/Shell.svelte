@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { SettingScope, SettingsApi } from '../../core/settings';
-  import type { ToolContext, ToolDefinition } from '../../core/tools';
+  import { createToolFeatures, type ToolContext, type ToolDefinition } from '../../core/tools';
   import { toolMode, type PresetsApi } from '../../core/presets';
   import { PresetManager } from '../presets';
   import { SettingsScreen } from '../settings';
@@ -159,6 +159,7 @@
       get mode() {
         return valid(modes[key]) ?? valid(stored()) ?? tool.modes?.[0]?.id;
       },
+      features: createToolFeatures(settings, tool, scope),
       setMode: (id) => {
         if (!valid(id)) return;
         modes[key] = id;

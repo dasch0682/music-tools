@@ -9,7 +9,7 @@ export type FeatureLevel = 'basic' | 'advanced';
 
 /** A feature that can be hidden or shown through the cascade (T11). Advanced ones sit under "More". */
 export interface ToolFeature {
-  /** Local id; the cascade setting id is `<toolId>.feature.<id>` (created by T11). */
+  /** Local id; the cascade setting id is `<toolId>.feature.<id>` (see `features.ts`, T11). */
   id: string;
   labelKey: string;
   level: FeatureLevel;
@@ -33,6 +33,20 @@ export interface ToolAction {
   defaultKeys?: readonly string[];
 }
 
+/**
+ * Feature visibility of a tool in the scope of its tab (T11). Basic features are shown directly,
+ * advanced ones under "More"; any feature can be hidden through the cascade.
+ */
+export interface ToolFeatures {
+  /** Declared in `ToolDefinition.features` and not hidden. */
+  isVisible(id: string): boolean;
+  /** Visible features by level, in declaration order. */
+  visibleBasic(): ToolFeature[];
+  visibleAdvanced(): ToolFeature[];
+  /** Called when any visibility changes (not at once); returns an unsubscribe function. */
+  subscribe(fn: () => void): () => void;
+}
+
 /** What the shell gives a tool's root component. */
 export interface ToolContext {
   toolId: string;
@@ -41,6 +55,8 @@ export interface ToolContext {
   /** Current sub-mode id, or undefined if the tool has no modes. */
   mode: string | undefined;
   setMode(id: string): void;
+  /** Which features to show; see the `Feature` and `More` components in `src/ui/features`. */
+  features: ToolFeatures;
   /** Handle a hands-free action; returns an unregister function. */
   onAction(handler: (actionId: string) => void): () => void;
   // No wake-lock hook: the shell holds the screen wake lock while a tool tab is shown
