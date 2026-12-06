@@ -42,7 +42,7 @@ This file is the source of truth for all tickets in `/tickets` and GitHub Issues
 
 - Levels: **app → preset → tool → piece** (piece level arrives with Pieces, later).
 - The value used is the **most specific level that is set**.
-- **Set for all** at a level overrides and **clears** the same setting at every level below it (app clears presets, tools, pieces; preset clears its tools…).
+- **Set for all** at a level overrides and **clears** the same setting at the levels below it (app clears presets and tools; preset clears its tools). Piece values are **never** cleared by Set for all.
 - Applies to **every setting that makes sense at several levels**: A4 reference, transposition, note naming, theme, text size, language, sound volume, feature visibility, hands-free availability, "stop on leave" behaviours, etc.
 - **All tools** has no preset layer: app settings, then each tool's remembered values.
 - All settings are also reachable in a detailed settings menu (whole app, or per tool).
@@ -65,7 +65,7 @@ This file is the source of truth for all tickets in `/tickets` and GitHub Issues
 - Keyboard shortcuts (e.g. space = play/stop, arrows = tempo).
 - Bluetooth foot pedal / page turner (sends keys), mappable per tool.
 - Big tap zone (tap anywhere to play/stop).
-- Keep screen awake while a tool is active (Wake Lock).
+- Keep screen awake (Wake Lock) while a tool tab is open; released after an inactivity timeout (no touch, pointer or key input, pedal keys included), default 10 min, setting in app settings. The next input re-acquires it.
 - *Later:* voice commands, using on-device recognition (`SpeechRecognition.processLocally`) with language packs for EN/ES/FR. Browser support varies; needs research.
 
 ## 9. Tools — first release (`scope:mvp`)
