@@ -1,5 +1,6 @@
 """Generate tickets/*.md and docs/DEPENDENCIES.md from TICKETS.
-Issue number = position in TICKETS (issues are created in this order)."""
+Issue number = position in TICKETS (issues are created in this order), except tickets
+added later, whose numbers are in ISSUE_NO."""
 import json, os, re
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -23,7 +24,7 @@ T = [
  ["Versioned schema with migrations","Request persistent storage; expose quota/usage for storage meter","Blob storage for audio","Data model reserves optional pieceId on items (Pieces later)"],[]),
 ("T06","Settings cascade engine",0,"core","mvp",["T05"],
  "Generic app → preset → tool (→ piece later) resolution.",
- ["Typed settings registry; each setting declares allowed levels","Resolve = most specific level set","Set for all clears lower levels, except piece values (never cleared, SPEC §13 D3)","All tools: app → tool memory, no preset layer","Generic detailed settings UI (app-wide and per tool)","Unit tests covering every rule in SPEC §5"],[]),
+ ["Typed settings registry; each setting declares allowed levels","Resolve = most specific level set","Set for all clears lower levels, except piece values (never cleared, SPEC §13 D3)","All tools: app → tool memory, no preset layer","Generic detailed settings UI (app-wide and per tool)","Unit tests covering every rule in SPEC §5","Language, additional languages and default preset listed in the settings menu with pickers (SPEC §13 D6)"],[]),
 ("T07","Presets and All tools",0,"core","mvp",["T06","T02"],
  "Create, use and manage presets.",
  ["Preset = name, tools, modes, settings","Save as preset from current config, incl. All tools","Rename, duplicate, delete, reorder","Default preset setting for launch","All tools: locked tool list, per-tool last values remembered"],[]),
@@ -135,9 +136,14 @@ T = [
 ("L18","Photo to notes / OMR (research)",5,"score","later",["L14"],
  "Turn a score photo into notes.",
  ["Survey offline-capable OMR options","Feasibility + size/performance report"],["type:research"]),
+("L19","Share link limits and compression support (research)",0,"core","later",["T08"],
+ "Check share links in real browsers and apps; settle the link cut-off.",
+ ["Test opening share links of several lengths in Chrome, Firefox, Safari (desktop and mobile), a messenger and a mail client","Decide the final link cut-off (2000 characters until then, SPEC §13 D7) and set `MAX_LINK_LENGTH`","Verify CompressionStream/DecompressionStream deflate-raw support per browser and the plain-JSON fallback behaviour"],["type:research"]),
 ]
 
-num = {t[0]: i + 1 for i, t in enumerate(T)}
+# Tickets added after the first batch: their issue numbers (PRs share the numbering).
+ISSUE_NO = {"L19": 59}
+num = {t[0]: ISSUE_NO.get(t[0], i + 1) for i, t in enumerate(T)}
 os.makedirs(f"{R}/tickets", exist_ok=True)
 issues = []
 for t in T:

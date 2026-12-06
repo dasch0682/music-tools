@@ -6,7 +6,7 @@ Issue: #8 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 
 **Blocked by:** T07 (#7)
 
-**Blocks:** T25 (#25)
+**Blocks:** T25 (#25), L19 (#59)
 
 ## Acceptance
 - [x] Compressed versioned payload in URL fragment; nothing sent to a server

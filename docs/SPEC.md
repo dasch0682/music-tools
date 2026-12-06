@@ -26,7 +26,7 @@ This file is the source of truth for all tickets in `/tickets` and GitHub Issues
 
 ## 3. Navigation
 
-- **Launch screen**: choose "All tools" or a saved preset. A setting can define a default preset to skip this screen.
+- **Launch screen**: choose "All tools" or a saved preset. A setting can define a default preset to skip this screen (chosen by preset name in the settings menu, or none; D6).
 - Inside a preset (or All tools): the preset's tools are **bottom tabs**; the tab bar **scrolls sideways** when there are more tabs than fit.
 - Top bar: preset switcher (later: piece switcher next to it), quick language switch when several languages are enabled.
 - Leaving a tab **stops its sound**. To combine sounds, tools offer **mini controls** (see Drone/Metronome).
@@ -36,6 +36,7 @@ This file is the source of truth for all tickets in `/tickets` and GitHub Issues
 - Languages: English, Spanish, French.
 - First launch: "Pick your default language" screen shown in English; the screen switches language as soon as one is tapped. Then optional "Pick additional languages".
 - If several languages are enabled: a quick language switch is always reachable.
+- The default language and the additional languages can be changed later in the settings menu (D6).
 - Note names follow the language by default (EN: C D E…, FR/ES: Do Ré Mi… / Do Re Mi…), overridable through the settings cascade.
 
 ## 5. Settings cascade (core rule)
@@ -45,13 +46,13 @@ This file is the source of truth for all tickets in `/tickets` and GitHub Issues
 - **Set for all** at a level overrides and **clears** the same setting at the levels below it (app clears presets and tools; preset clears its tools). Piece values are **never** cleared by Set for all (D3).
 - Applies to **every setting that makes sense at several levels**: A4 reference, transposition, note naming, theme, text size, language, sound volume, feature visibility, hands-free availability, "stop on leave" behaviours, etc.
 - **All tools** has no preset layer: app settings, then each tool's remembered values.
-- All settings are also reachable in a detailed settings menu (whole app, or per tool).
+- All settings are also reachable in a detailed settings menu (whole app, or per tool), including the default language, additional languages and the default preset, each with a picker (D6). Internal state (e.g. "language setup completed") is not listed.
 
 ## 6. Presets and sharing
 
 - Preset = name + selected tools + modes + recorded settings.
 - "Save as preset" from the current configuration (including from All tools).
-- Sharing a preset or the current configuration: **link** (compressed data in the URL fragment `#…`, nothing sent to a server) and **file export/import**. Link is expected to fit; if not, fall back to file. Format is versioned.
+- Sharing a preset or the current configuration: **link** (compressed data in the URL fragment `#…`, nothing sent to a server) and **file export/import**. Link is expected to fit; a link is offered only up to **2000 characters**, longer ones fall back to file (D7). Format is versioned. Real browser, messenger and mail URL limits and CompressionStream support are checked later (L19).
 
 ## 7. Data safety
 
@@ -144,3 +145,5 @@ Decision log. Each entry: id, decision, date, `Affects:`, optional `Forbidden:` 
 - **D3** Set for all never clears piece values; app clears presets and tools, a preset clears its own tools. 2026-12-06. Affects: §5; T06, L06; `src/core/settings` (`setForAll`). Forbidden: `clears[^.\n]*\bpieces\b`
 - **D4** The screen wake lock is held by the shell while a tool tab is shown and released after an inactivity timeout (no pointer/touch/key input; sound or mic activity does not count), default 10 min, min 1, app setting `core.wakeLock.timeoutMinutes`; it cannot be disabled. 2026-12-06. Affects: §8; T14; `src/core/wakelock`, `src/core/tools` (no `setActive`). Forbidden: `while a tool is active`, `setActive`
 - **D5** Follow-ups on a ticket (owner requests, review feedback, fixes) are delegated to that ticket's sub-agent on its `model:*` label; the orchestrator only labels, comments, merges and reports. 2026-12-06. Affects: AGENTS.md ("Changes after a ticket exists", "Decisions propagate").
+- **D6** The default language (`core.language`), additional languages (`core.language.extra`) and the default preset (`core.defaultPreset`) are listed in the generic settings menu, with pickers: language = one of EN/ES/FR at app level, additional languages = multi-select, default preset = none or an existing preset by name. `core.language.setupDone` stays hidden. 2026-12-06. Affects: §3, §4, §5; T06; `src/ui/settings` (pickers), `src/core/settings` (`SettingDef.hidden` comment). Forbidden: `never listed`
+- **D7** Share links: keep the 2000-character cut-off (`MAX_LINK_LENGTH`) for offering a link; longer payloads use the file. Real browser/messenger/mail URL limits and CompressionStream/DecompressionStream support are tested in real browsers later (L19, #59), which decides the final cut-off. 2026-12-06. Affects: §6; T08, L19; `src/core/sharing` (`MAX_LINK_LENGTH`).

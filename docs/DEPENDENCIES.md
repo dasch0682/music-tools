@@ -20,6 +20,7 @@ flowchart LR
     T13["T13 Audio core"]
     T14["T14 Hands-free controls"]
     L17["L17 Voice commands (research)"]
+    L19["L19 Share link limits and compression support (research)"]
   end
   subgraph P1[Phase 1]
     T15["T15 Tuner: Listen mode"]
@@ -132,8 +133,9 @@ flowchart LR
   L10 --> L16
   T14 --> L17
   L14 --> L18
+  T08 --> L19
   classDef later stroke-dasharray: 5 5
-  class L01,L02,L03,L04,L05,L06,L07,L08,L09,L10,L11,L12,L13,L14,L15,L16,L17,L18 later
+  class L01,L02,L03,L04,L05,L06,L07,L08,L09,L10,L11,L12,L13,L14,L15,L16,L17,L18,L19 later
 ```
 
 | Ticket | Issue | Phase | Scope | Blocked by |
@@ -181,3 +183,4 @@ flowchart LR
 | L16 Fingering charts | #41 | 5 | later | L15, L10 |
 | L17 Voice commands (research) | #42 | 0 | later | T14 |
 | L18 Photo to notes / OMR (research) | #43 | 5 | later | L14 |
+| L19 Share link limits and compression support (research) | #59 | 0 | later | T08 |
