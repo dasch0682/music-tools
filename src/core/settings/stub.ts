@@ -98,8 +98,8 @@ export function createStubSettings(): SettingsApi {
       const lower = SETTING_LEVELS.slice(SETTING_LEVELS.indexOf(level) + 1);
       remove((e) => {
         if (e.id !== id || !lower.includes(e.level)) return true;
-        // Pieces sit outside presets: cleared by any "set for all" above them (literal SPEC §5).
-        if (e.level === 'piece') return false;
+        // Piece values are never cleared by "set for all" (SPEC §5).
+        if (e.level === 'piece') return true;
         // Tool values: app clears all; a preset clears only its own tools.
         return level === 'preset' && e.scope.preset !== slot.preset;
       });

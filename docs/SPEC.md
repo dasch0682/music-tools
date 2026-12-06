@@ -42,7 +42,7 @@ This file is the source of truth for all tickets in `/tickets` and GitHub Issues
 
 - Levels: **app → preset → tool → piece** (piece level arrives with Pieces, later).
 - The value used is the **most specific level that is set**.
-- **Set for all** at a level overrides and **clears** the same setting at every level below it (app clears presets, tools, pieces; preset clears its tools…).
+- **Set for all** at a level overrides and **clears** the same setting at the levels below it (app clears presets and tools; preset clears its tools). Piece values are **never** cleared by Set for all.
 - Applies to **every setting that makes sense at several levels**: A4 reference, transposition, note naming, theme, text size, language, sound volume, feature visibility, hands-free availability, "stop on leave" behaviours, etc.
 - **All tools** has no preset layer: app settings, then each tool's remembered values.
 - All settings are also reachable in a detailed settings menu (whole app, or per tool).

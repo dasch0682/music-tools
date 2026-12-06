@@ -52,16 +52,29 @@ describe('stub settings', () => {
     expect(s.get(a4, { preset: '*', tool: 'tuner' })).toBe(440);
   });
 
-  it('setForAll at app clears every lower level', async () => {
+  it('setForAll at app clears presets and tools', async () => {
     const { s, a4 } = setup();
     await s.set(a4, 'tool', 415, { preset: 'p1', tool: 'tuner' });
     await s.set(a4, 'tool', 415, { tool: 'tuner' });
     await s.set(a4, 'preset', 432, { preset: 'p2' });
-    await s.set(a4, 'piece', 430, { piece: 'pc1' });
     await s.setForAll(a4, 'app', 441);
     expect(s.entries({ id: 'core.a4' })).toEqual([
       { id: 'core.a4', level: 'app', scope: {}, value: 441 },
     ]);
+  });
+
+  it('setForAll never clears piece values', async () => {
+    const { s, a4 } = setup();
+    const scope = { preset: 'p1', tool: 'tuner', piece: 'pc1' };
+    await s.set(a4, 'piece', 430, scope);
+    await s.setForAll(a4, 'app', 441);
+    await s.setForAll(a4, 'preset', 442, scope);
+    await s.setForAll(a4, 'tool', 443, scope);
+    expect(s.entries({ level: 'piece' })).toEqual([
+      { id: 'core.a4', level: 'piece', scope: { piece: 'pc1' }, value: 430 },
+    ]);
+    expect(s.get(a4, scope)).toBe(430);
+    expect(s.get(a4, { preset: 'p1', tool: 'tuner' })).toBe(443);
   });
 
   it('setForAll at a preset clears only its own tools', async () => {
