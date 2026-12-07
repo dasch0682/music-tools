@@ -4,6 +4,7 @@ import { allTables, createTranslate } from '../../core/i18n';
 import { createPresets, toolMode } from '../../core/presets';
 import { createSettingsEngine, type SettingDef } from '../../core/settings';
 import { buildPayload, makeLink, payloadToFileText } from '../../core/sharing';
+import { SETTINGS_SCHEMA_VERSION } from '../../core/schema';
 import PresetManager from '../presets/PresetManager.svelte';
 import { defaultPreset } from '../shell/settings';
 import ImportDialog from './ImportDialog.svelte';
@@ -208,5 +209,77 @@ describe('PresetManager sharing', () => {
     expect(q('share-dialog')).toBeNull();
     await click(q('import-open'));
     expect(q('import-dialog')).not.toBeNull();
+  });
+});
+
+describe('ImportDialog: settings schema version (T27)', () => {
+  const raw = (extra: Record<string, unknown> = {}) =>
+    JSON.stringify({
+      app: 'mustrain',
+      v: 1,
+      name: 'Old',
+      tools: ['metronome'],
+      entries: [{ id: 'metronome.bpm', level: 'tool', tool: 'metronome', value: 120 }],
+      ...extra,
+    });
+
+  it('shows "Upgraded from vX to vY" for a link made before versioning', async () => {
+    const { settings, presets } = env();
+    mountIn(ImportDialog, {
+      presets,
+      settings,
+      tools,
+      t,
+      initialText: raw(),
+      onClose: () => undefined,
+    });
+    await tick();
+    flushSync();
+    expect(q('import-upgraded')?.textContent).toBe(
+      `Upgraded from v0 to v${SETTINGS_SCHEMA_VERSION}.`,
+    );
+    expect(q('import-newer-warning')).toBeNull();
+  });
+
+  it('refuses a newer link, then loads it on "Load anyway, at my own risk" with a warning', async () => {
+    const { settings, presets } = env();
+    mountIn(ImportDialog, {
+      presets,
+      settings,
+      tools,
+      t,
+      initialText: raw({ schemaVersion: SETTINGS_SCHEMA_VERSION + 1 }),
+      onClose: () => undefined,
+    });
+    await tick();
+    flushSync();
+    expect(q('import-error')?.textContent).toMatch(/newer version of the app/);
+    expect(q('import-preview-box')).toBeNull();
+    expect(q('import-load-anyway')?.textContent).toBe('Load anyway, at my own risk');
+    await click(q('import-load-anyway'));
+    expect(q('import-newer-warning')).not.toBeNull();
+    expect(q('import-load-anyway')).toBeNull();
+    await click(q('import-confirm'));
+    expect(presets.list()).toHaveLength(1);
+  });
+
+  it('takes a safety snapshot of the settings and presets before the import', async () => {
+    const { settings, presets } = env();
+    const snapshot = vi.fn().mockResolvedValue({});
+    mountIn(ImportDialog, {
+      presets,
+      settings,
+      tools,
+      t,
+      initialText: raw({ schemaVersion: SETTINGS_SCHEMA_VERSION }),
+      history: { snapshot },
+      onClose: () => undefined,
+    });
+    await tick();
+    flushSync();
+    expect(snapshot).not.toHaveBeenCalled();
+    await click(q('import-confirm'));
+    expect(snapshot).toHaveBeenCalledWith('import');
+    expect(presets.list()).toHaveLength(1);
   });
 });

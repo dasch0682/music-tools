@@ -53,7 +53,7 @@ export interface SettingScope {
   piece?: string;
 }
 
-/** One value stored at one level (used by presets, sharing and backup: T07, T08, T09). */
+/** One value stored at one level (used by presets, sharing, the settings file and history: T07, T08, T27). */
 export interface SettingEntry {
   id: string;
   level: SettingLevel;
@@ -110,6 +110,12 @@ export interface SettingsApi {
   clear(ref: SettingRef, level: SettingLevel, scope?: SettingScope): Promise<void>;
   /** Stored values, optionally filtered (e.g. `{ preset: 'p1' }` = everything of preset p1). */
   entries(filter?: { id?: string; level?: SettingLevel } & SettingScope): SettingEntry[];
+  /**
+   * Replace every stored value in memory with `entries` (nothing is written: the caller has
+   * already stored them, e.g. the settings history going back, T27). Entries that do not fit a
+   * registered setting are ignored when read, like stored ones. Watchers are told.
+   */
+  reload(entries: readonly SettingEntry[]): void;
   /**
    * Watch the resolved value for one scope. Called at once with the current value, then
    * whenever the value or its source changes (Svelte-store-like).

@@ -1,4 +1,4 @@
-import type { StorageApi, StorageOp, StoredItem, StoreName } from '../storage';
+import type { StorageApi, StorageOp, StoredItem } from '../storage';
 import {
   BACKUP_APP,
   BACKUP_FILE_EXTENSION,
@@ -12,7 +12,8 @@ import {
 } from './types';
 
 /**
- * Backup and restore (SPEC §7). One file holds every item store and all audio.
+ * Data backup and restore (SPEC §7). One file holds the data item stores (takes, tracks) and all
+ * audio; never settings or presets (T27).
  *
  * Layout: 8 bytes magic, 4 bytes (big endian) header length, the header as UTF-8 JSON, then the
  * audio bytes one after the other. The header lists each recording with its offset and length, so
@@ -47,7 +48,7 @@ async function bytesOf(blob: Blob): Promise<Uint8Array> {
   });
 }
 
-/** Everything in storage, as one file. */
+/** All data (takes, tracks, audio), as one file. Never settings or presets. */
 export async function createBackup(storage: StorageApi, now: Date = new Date()): Promise<Blob> {
   const items: Record<string, StoredItem[]> = {};
   for (const store of BACKUP_STORES) items[store] = await storage.list<StoredItem>(store);
@@ -156,8 +157,6 @@ export async function readBackup(file: Blob): Promise<Backup> {
       createdAt: header.createdAt,
       schemaVersion: header.schemaVersion,
       counts: {
-        settings: items.settings.length,
-        presets: items.presets.length,
         takes: items.takes.length,
         tracks: items.tracks.length,
         audio: audio.length,
@@ -198,7 +197,7 @@ export async function restoreBackup(
       if (!chosen.has(store)) continue;
       const keep = new Set(backup.items[store].map((i) => i.id));
       for (const old of await storage.list<StoredItem>(store)) {
-        if (!keep.has(old.id)) ops.push({ op: 'delete', store: store as StoreName, id: old.id });
+        if (!keep.has(old.id)) ops.push({ op: 'delete', store, id: old.id });
       }
       for (const item of backup.items[store]) ops.push({ op: 'put', store, item });
     }

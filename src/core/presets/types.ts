@@ -51,6 +51,11 @@ export interface PresetsApi {
   remove(id: string): Promise<void>;
   /** Move to `index` in the list (clamped). */
   move(id: string, index: number): Promise<void>;
+  /**
+   * Replace the list in memory with `presets` (nothing is written: the caller has already
+   * stored them, e.g. the settings history going back, T27). Listeners are told.
+   */
+  reload(presets: readonly Preset[]): void;
   /** Called at once and after every change. */
   subscribe(listener: (presets: Preset[]) => void): () => void;
 }

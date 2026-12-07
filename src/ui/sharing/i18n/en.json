@@ -28,5 +28,9 @@
   "sharing.import.error.version": "This preset was made with a newer version. Update the app and try again.",
   "sharing.import.error.size": "This preset is too big to import.",
   "sharing.import.error.empty": "None of this preset's tools exist in this app.",
-  "sharing.import.error.save": "Could not save the preset. Try again."
+  "sharing.import.error.save": "Could not save the preset. Try again.",
+  "sharing.import.error.newer": "This preset was made by a newer version of the app (newer settings version). Update the app, or load it anyway.",
+  "sharing.import.loadAnyway": "Load anyway, at my own risk",
+  "sharing.import.upgraded": "Upgraded from v{from} to v{to}.",
+  "sharing.import.newerWarning": "Made by a newer version. Settings this app does not know are left out, and the result may not be what you expect."
 }

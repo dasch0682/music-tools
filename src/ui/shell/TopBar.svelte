@@ -18,6 +18,8 @@
     onPresets?: (() => void) | undefined;
     /** Opens backup and restore; no button when omitted. */
     onBackup?: (() => void) | undefined;
+    /** Opens the settings file and history (T27); no button when omitted. */
+    onSettingsFile?: (() => void) | undefined;
     /** Opens the hands-free help of the shown tool (T14); no button when omitted. */
     onHandsFree?: (() => void) | undefined;
   }
@@ -32,6 +34,7 @@
     onSettings,
     onPresets,
     onBackup,
+    onSettingsFile,
     onHandsFree,
   }: Props = $props();
 </script>
@@ -56,6 +59,11 @@
   {#if onBackup}
     <button type="button" class="manage" data-testid="open-backup" onclick={onBackup}
       >{t('backup.open')}</button
+    >
+  {/if}
+  {#if onSettingsFile}
+    <button type="button" class="manage" data-testid="open-settings-file" onclick={onSettingsFile}
+      >{t('history.open')}</button
     >
   {/if}
   {#if onHandsFree}
@@ -106,6 +114,7 @@
     gap: 0.75rem;
     padding: 0.5rem 1rem;
     padding-top: calc(0.5rem + env(safe-area-inset-top));
+    flex-wrap: wrap;
     border-bottom: 1px solid var(--shell-border);
     background: var(--shell-surface);
   }

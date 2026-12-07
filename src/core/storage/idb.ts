@@ -7,7 +7,11 @@ import type { StorageApi, StorageEstimate, StoredItem, StoreName } from './types
 export const DB_NAME = 'mustrain';
 /** T05 layout only: audio blobs (`{ id, blob, meta }`); moved to the data stores by v2. */
 const LEGACY_BLOB_STORE = 'blobs';
-const ITEM_STORES: readonly StoreName[] = ['settings', 'presets', 'takes', 'tracks'];
+/** Item stores created by the v1 migration. Frozen: later stores get their own migration. */
+const V1_ITEM_STORES: readonly StoreName[] = ['settings', 'presets', 'takes', 'tracks'];
+/** Settings history (v3, T27). */
+const HISTORY: StoreName = 'history';
+const ITEM_STORES: readonly StoreName[] = [...V1_ITEM_STORES, HISTORY];
 /** Data stores (v2): records, bytes, pointers, temporary-id aliases. */
 const DATA = 'data';
 const BYTES = 'dataBytes';
@@ -39,7 +43,7 @@ interface LegacyBlob {
 export const MIGRATIONS: readonly Migration[] = [
   // v1: item stores keyed by `id`, with a `pieceId` index (reserved for Pieces); blob store.
   (db) => {
-    for (const name of ITEM_STORES) {
+    for (const name of V1_ITEM_STORES) {
       db.createObjectStore(name, { keyPath: 'id' }).createIndex('pieceId', 'pieceId');
     }
     db.createObjectStore(LEGACY_BLOB_STORE, { keyPath: 'id' }).createIndex(
@@ -76,6 +80,11 @@ export const MIGRATIONS: readonly Migration[] = [
       }
       db.deleteObjectStore(LEGACY_BLOB_STORE);
     };
+  },
+  // v3 (T27, SPEC §13 D8/D11): settings history (safety snapshots and named entries). Settings,
+  // not data: never counted in the data space.
+  (db) => {
+    db.createObjectStore(HISTORY, { keyPath: 'id' }).createIndex('pieceId', 'pieceId');
   },
 ];
 

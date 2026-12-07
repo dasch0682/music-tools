@@ -10,17 +10,16 @@
     language as languageSetting,
     languageSetupDone,
   } from './core/i18n';
-  import { toolMode, type Preset, type PresetsApi } from './core/presets';
+  import type { Preset, PresetsApi } from './core/presets';
+  import type { SettingsHistoryApi } from './core/history';
   import type { SettingScope, SettingsApi } from './core/settings';
   import { connectDataLimits, type StorageApi } from './core/storage';
   import { registerServiceWorker, type UpdateControls } from './core/pwa';
-  import { createToolRegistry, registerToolFeatures } from './core/tools';
   import {
     createBrowserWakeLockPort,
     createWakeLockController,
     wakeLockTimeoutMinutes,
   } from './core/wakelock';
-  import { handsFreeSettings } from './core/handsfree';
   import {
     applyAppearance,
     textSize,
@@ -30,6 +29,8 @@
   } from './core/theme';
   import { FirstLaunch } from './ui/language';
   import { Shell, defaultPreset } from './ui/shell';
+  import { createAppToolRegistry } from './appTools';
+  import { registerAppSettings } from './appSettings';
   import UpdatePrompt from './ui/UpdatePrompt.svelte';
   import './app.css';
 
@@ -42,6 +43,8 @@
     storage?: StorageApi | undefined;
     /** Quota the browser reported at start (bytes), for the data space default (SPEC §13 D12). */
     storageQuota?: number | undefined;
+    /** Settings file and history (T27); omitted when storage could not be opened. */
+    history?: SettingsHistoryApi | undefined;
   }
   const props: Props = $props();
   // One settings engine for the app's lifetime.
@@ -49,25 +52,20 @@
   const presetsApi = untrack(() => props.presets);
   const storage = untrack(() => props.storage);
 
-  // No tools are registered yet; the tool tickets register theirs in the registry.
-  const registry = createToolRegistry();
-  settings.register(defaultPreset);
-  settings.register(toolMode);
-  settings.register(languageSetting);
-  settings.register(extraLanguages);
-  settings.register(languageSetupDone);
-  settings.register(theme);
-  settings.register(textSize);
-  settings.register(wakeLockTimeoutMinutes);
-  for (const def of handsFreeSettings) settings.register(def);
+  // Tool tickets register their tools in `appTools.ts`; every setting is registered in
+  // `appSettings.ts` (checked by the settings schema test, T27).
+  const registry = createAppToolRegistry();
+  registerAppSettings(
+    settings,
+    registry,
+    untrack(() => props.storageQuota),
+  );
   // Data space and per-file limits (T26); they drive the storage limits for the app's lifetime.
   connectDataLimits(
     settings,
     storage,
     untrack(() => props.storageQuota),
   );
-  // Feature visibility settings of every registered tool (T11); tool tickets register their tools above this line.
-  for (const tool of registry.list()) registerToolFeatures(settings, tool);
   const audio = createAudioCore();
   const wakeLock = createWakeLockController(
     createBrowserWakeLockPort(),
@@ -120,6 +118,12 @@
   let update: UpdateControls | undefined = $state();
 
   onMount(() => {
+    // Going back in the settings history or loading a settings file changes values under us.
+    const stopLanguage = settings.subscribe(languageSetting, {}, (v) => {
+      if (isLanguage(v)) language = v;
+    });
+    const stopExtra = settings.subscribe(extraLanguages, {}, (v) => (extra = v));
+    const stopSetup = settings.subscribe(languageSetupDone, {}, (v) => (setupDone = v));
     const stopPresets = presetsApi.subscribe((list) => (presetList = list));
     // Tests and dev server run without a service worker.
     if (import.meta.env.PROD) registerServiceWorker({ onUpdateReady: (c) => (update = c) });
@@ -132,6 +136,9 @@
     for (const e of events) window.addEventListener(e, onInput, { passive: true });
     const stopResume = resumeOnGesture(audio);
     return () => {
+      stopLanguage();
+      stopExtra();
+      stopSetup();
       stopPresets();
       stopTimeout();
       stopResume();
@@ -159,6 +166,7 @@
     onToolLeft={(id) => audio.stop(id)}
     {settings}
     {storage}
+    settingsHistory={props.history}
   />
 {/if}
 

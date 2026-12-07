@@ -8,9 +8,10 @@ export interface AudioMeta {
   pieceId?: string;
 }
 
-// To be split by SPEC §13 D8: settings and presets move to a versioned settings file with
-// history (T27, #62); pieces, takes, tracks and audio to a data backup file restored by adding
-// missing ids only (T28, #63). This one-file backup is the T09 state until then.
+// Split by SPEC §13 D8: settings and presets are no longer in this file; they travel in the
+// settings file (T27, #62, `core/schema`, `core/history`). This file is the data channel:
+// takes, tracks and audio. T28 (#63) makes its restore add missing ids only. Files made before
+// T27 may still hold settings and presets; they are ignored on reading.
 
 /** Marker so a file of another app is rejected early. */
 export const BACKUP_APP = 'mustrain-backup';
@@ -21,11 +22,12 @@ export const BACKUP_VERSION = 1;
 /** File extension of a backup file. */
 export const BACKUP_FILE_EXTENSION = '.mustrain-backup';
 
-/** Item stores that go into a backup, in display order. Audio blobs are a separate part. */
-export const BACKUP_STORES: readonly StoreName[] = ['settings', 'presets', 'takes', 'tracks'];
+/** Item stores that go into a backup (data only), in display order. Audio is a separate part. */
+export type BackupStore = Extract<StoreName, 'takes' | 'tracks'>;
+export const BACKUP_STORES: readonly BackupStore[] = ['takes', 'tracks'];
 
 /** A part of a backup that can be restored on its own. */
-export type BackupPart = StoreName | 'audio';
+export type BackupPart = BackupStore | 'audio';
 
 export const BACKUP_PARTS: readonly BackupPart[] = [...BACKUP_STORES, 'audio'];
 
@@ -44,7 +46,7 @@ export interface BackupInfo {
 /** A backup file read and checked, not yet restored. */
 export interface Backup {
   info: BackupInfo;
-  items: Record<StoreName, StoredItem[]>;
+  items: Record<BackupStore, StoredItem[]>;
   audio: Array<{ id: string; meta: AudioMeta; blob: Blob }>;
 }
 

@@ -13,4 +13,4 @@ export {
   previewShare,
   readShareText,
 } from './share';
-export type { CheckedShare } from './share';
+export type { CheckOptions, CheckedShare } from './share';
