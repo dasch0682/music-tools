@@ -1,6 +1,9 @@
 import type { SettingLevel, SettingValue } from '../settings';
 
-/** Current payload version. Bump when the shape changes; older versions stay readable. */
+/**
+ * Current payload version. Bump when the shape changes; older versions stay readable.
+ * T27 (#62) adds the settings schema version + app version check of SPEC §13 D8.
+ */
 export const SHARE_VERSION = 1;
 
 /** Marker so a file or link of another app is rejected early. */

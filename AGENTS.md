@@ -64,6 +64,15 @@
 - If a ticket's wording conflicts with SPEC §13 and nobody can be asked, SPEC §13 wins; flag the conflict in the PR.
 - `npm run lint` runs `tools/check-decisions.mjs`: it fails when §13 `Forbidden:` wording appears in `tickets/` or `docs/SPEC.md`.
 
+## Settings and data rules (SPEC §13 D8, D9)
+- Settings and data are separate channels. Settings (app settings, presets, piece overrides by id) travel as link, settings file or history; data (pieces' content, takes, tracks, audio) only as a data backup file. Never put data in a settings payload or settings in a data file.
+- Any setting added, renamed, removed or reinterpreted: bump the settings schema version, add a migration step (with the default for new settings) and a test that loads an old sample file. A PR without these is incomplete. Share links use the same version check.
+- Data is immutable and addressed by its content id. Edits store new content (new id); never overwrite or delete data in place. Items hold pointers (ids), not bytes.
+- Never delete data automatically. Data is deleted only from the cleanup helper after the user confirms, and never while something points to it. At the space limit, refuse new data and offer the cleanup helper.
+- Data restore only adds missing ids; it never deletes, replaces or changes settings.
+- Data gets a temporary id at once, reconciled to its content id after background hashing (D13). Limits: data space (D12) and per file (D14).
+- "Unused" age counts from when the last pointer was removed (D10). Settings snapshots and history are settings: never in the data storage bar or the data space limit (D11).
+
 ## Folders
 - `src/core/<area>/` — shared, tool-independent code (e.g. `audio`, `music`, `storage`, `settings`, `i18n`, `pwa`). Plain TypeScript where possible; no UI in `audio` or `music`.
 - `src/tools/<tool>/` — one folder per tool (`tuner`, `metronome`, `drone`, …), holding its components, logic, i18n files and tests. A tool imports from `src/core`, never from another tool; shared pieces move to `src/core` (e.g. the shared Player).
@@ -87,4 +96,6 @@
 - Unit/component tests sit next to the code: `foo.ts` → `foo.test.ts` (Vitest, jsdom).
 - Each acceptance item of a ticket gets at least one test (unit, or e2e when it is about the running app).
 - E2E specs (`e2e/*.spec.ts`) stay few and fast: smoke and main user flows.
+- Data and storage code (T26 and later): thorough unit tests plus automatic Playwright browser tests of CRUD, temporary-id reconciliation, pointers and limits, so no human review is needed for it.
+- Never assert browser support or performance (codecs, hashing speed, quotas) without measuring; report measurements in the PR.
 - Audio and microphone code: test the pure logic (timing, pitch maths) with unit tests; do not rely on real audio devices in CI.

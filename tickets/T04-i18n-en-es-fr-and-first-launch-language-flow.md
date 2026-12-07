@@ -6,7 +6,7 @@ Issue: #4 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 
 **Blocked by:** T02 (#2)
 
-**Blocks:** T12 (#12)
+**Blocks:** T12 (#12), T29 (#64)
 
 ## Acceptance
 - [x] Pick default language screen shown in English; switches language on tap

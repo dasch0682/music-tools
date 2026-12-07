@@ -6,7 +6,7 @@ Issue: #7 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 
 **Blocked by:** T06 (#6), T02 (#2)
 
-**Blocks:** T08 (#8), T09 (#9), L06 (#31)
+**Blocks:** T08 (#8), T09 (#9), L06 (#31), T27 (#62)
 
 ## Acceptance
 - [x] Preset = name, tools, modes, settings

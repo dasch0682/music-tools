@@ -20,6 +20,12 @@ flowchart LR
     T13["T13 Audio core"]
     T14["T14 Hands-free controls"]
     L17["L17 Voice commands (research)"]
+    T26["T26 Immutable data store: content ids, pointers and space limit"]
+    T27["T27 Settings versioning, migrations and history"]
+    T28["T28 Data backup file and add-only restore"]
+    T29["T29 Cleanup helper"]
+    L20["L20 Settings merge"]
+    L21["L21 Automated browser audio tests"]
   end
   subgraph P1[Phase 1]
     T15["T15 Tuner: Listen mode"]
@@ -92,10 +98,14 @@ flowchart LR
   T20 --> T21
   T13 --> T22
   T05 --> T22
+  T26 --> T22
   T22 --> T23
   T11 --> T23
+  T26 --> T23
+  T29 --> T23
   T22 --> T24
   T11 --> T24
+  T26 --> T24
   T03 --> T25
   T08 --> T25
   T09 --> T25
@@ -106,6 +116,10 @@ flowchart LR
   T21 --> T25
   T23 --> T25
   T24 --> T25
+  T26 --> T25
+  T27 --> T25
+  T28 --> T25
+  T29 --> T25
   T17 --> L01
   T19 --> L02
   T20 --> L03
@@ -132,8 +146,21 @@ flowchart LR
   L10 --> L16
   T14 --> L17
   L14 --> L18
+  T05 --> T26
+  T06 --> T27
+  T07 --> T27
+  T08 --> T27
+  T09 --> T27
+  T26 --> T28
+  T09 --> T28
+  T26 --> T29
+  T02 --> T29
+  T04 --> T29
+  T27 --> L20
+  T13 --> L21
+  T23 --> L21
   classDef later stroke-dasharray: 5 5
-  class L01,L02,L03,L04,L05,L06,L07,L08,L09,L10,L11,L12,L13,L14,L15,L16,L17,L18 later
+  class L01,L02,L03,L04,L05,L06,L07,L08,L09,L10,L11,L12,L13,L14,L15,L16,L17,L18,L20,L21 later
 ```
 
 | Ticket | Issue | Phase | Scope | Blocked by |
@@ -159,10 +186,10 @@ flowchart LR
 | T19 Metronome: subdivisions, sounds, silent mode | #19 | 1 | mvp | T18 |
 | T20 Drone | #20 | 1 | mvp | T12, T13, T11 |
 | T21 Mini controls: click in Drone, drone in Metronome | #21 | 1 | mvp | T19, T20 |
-| T22 Shared audio player | #22 | 2 | mvp | T13, T05 |
-| T23 Recorder | #23 | 2 | mvp | T22, T11 |
-| T24 Looper | #24 | 2 | mvp | T22, T11 |
-| T25 MVP QA and release | #25 | 2 | mvp | T03, T08, T09, T10, T14, T16, T17, T21, T23, T24 |
+| T22 Shared audio player | #22 | 2 | mvp | T13, T05, T26 |
+| T23 Recorder | #23 | 2 | mvp | T22, T11, T26, T29 |
+| T24 Looper | #24 | 2 | mvp | T22, T11, T26 |
+| T25 MVP QA and release | #25 | 2 | mvp | T03, T08, T09, T10, T14, T16, T17, T21, T23, T24, T26, T27, T28, T29 |
 | L01 Tuner extras | #26 | 1 | later | T17 |
 | L02 Metronome extras | #27 | 1 | later | T19 |
 | L03 Drone extras | #28 | 1 | later | T20 |
@@ -181,3 +208,9 @@ flowchart LR
 | L16 Fingering charts | #41 | 5 | later | L15, L10 |
 | L17 Voice commands (research) | #42 | 0 | later | T14 |
 | L18 Photo to notes / OMR (research) | #43 | 5 | later | L14 |
+| T26 Immutable data store: content ids, pointers and space limit | #61 | 0 | mvp | T05 |
+| T27 Settings versioning, migrations and history | #62 | 0 | mvp | T06, T07, T08, T09 |
+| T28 Data backup file and add-only restore | #63 | 0 | mvp | T26, T09 |
+| T29 Cleanup helper | #64 | 0 | mvp | T26, T02, T04 |
+| L20 Settings merge | #65 | 0 | later | T27 |
+| L21 Automated browser audio tests | #67 | 0 | later | T13, T23 |

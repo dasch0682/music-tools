@@ -2,11 +2,11 @@
 
 Issue: #8 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 
-**Goal:** Share a preset or current configuration.
+**Goal:** Share a preset or current configuration. Version check follows the settings channel rules (SPEC §13 D8, T27).
 
 **Blocked by:** T07 (#7)
 
-**Blocks:** T25 (#25)
+**Blocks:** T25 (#25), T27 (#62)
 
 ## Acceptance
 - [x] Compressed versioned payload in URL fragment; nothing sent to a server

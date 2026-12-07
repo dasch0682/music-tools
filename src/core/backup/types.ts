@@ -1,5 +1,9 @@
 import type { BlobMeta, StoredItem, StoreName } from '../storage';
 
+// To be split by SPEC §13 D8: settings and presets move to a versioned settings file with
+// history (T27, #62); pieces, takes, tracks and audio to a data backup file restored by adding
+// missing ids only (T28, #63). This one-file backup is the T09 state until then.
+
 /** Marker so a file of another app is rejected early. */
 export const BACKUP_APP = 'mustrain-backup';
 
