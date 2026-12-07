@@ -6,7 +6,7 @@ Issue: #2 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 
 **Blocked by:** T01 (#1)
 
-**Blocks:** T04 (#4), T07 (#7), T11 (#11), T14 (#14), T29 (#64)
+**Blocks:** T04 (#4), T07 (#7), T11 (#11), T14 (#14), T29 (#64), T30 (#86)
 
 ## Acceptance
 - [x] Launch screen lists All tools + presets; optional default preset skips it

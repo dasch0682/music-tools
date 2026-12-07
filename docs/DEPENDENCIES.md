@@ -47,6 +47,8 @@ flowchart LR
     T25["T25 MVP QA and release"]
     L04["L04 Recorder extras"]
     L05["L05 Looper extras"]
+    T30["T30 In-app feedback with context"]
+    T31["T31 Feedback loop: triage and fix"]
   end
   subgraph P3[Phase 3]
     L06["L06 Pieces: active piece and piece page"]
@@ -121,6 +123,8 @@ flowchart LR
   T27 --> T25
   T28 --> T25
   T29 --> T25
+  T30 --> T25
+  T31 --> T25
   T17 --> L01
   T19 --> L02
   T20 --> L03
@@ -158,6 +162,10 @@ flowchart LR
   T26 --> T29
   T02 --> T29
   T04 --> T29
+  T02 --> T30
+  T04 --> T30
+  T27 --> T30
+  T30 --> T31
   T27 --> L20
   T13 --> L21
   T23 --> L21
@@ -191,7 +199,7 @@ flowchart LR
 | T22 Shared audio player | #22 | 2 | mvp | T13, T05, T26 |
 | T23 Recorder | #23 | 2 | mvp | T22, T11, T26, T29 |
 | T24 Looper | #24 | 2 | mvp | T22, T11, T26 |
-| T25 MVP QA and release | #25 | 2 | mvp | T03, T08, T09, T10, T14, T16, T17, T21, T23, T24, T26, T27, T28, T29 |
+| T25 MVP QA and release | #25 | 2 | mvp | T03, T08, T09, T10, T14, T16, T17, T21, T23, T24, T26, T27, T28, T29, T30, T31 |
 | L01 Tuner extras | #26 | 1 | later | T17 |
 | L02 Metronome extras | #27 | 1 | later | T19 |
 | L03 Drone extras | #28 | 1 | later | T20 |
@@ -215,5 +223,7 @@ flowchart LR
 | T27 Settings versioning, migrations and history | #62 | 0 | mvp | T06, T07, T08, T09 |
 | T28 Data backup file and add-only restore | #63 | 0 | mvp | T26, T09 |
 | T29 Cleanup helper | #64 | 0 | mvp | T26, T02, T04 |
+| T30 In-app feedback with context | #86 | 2 | mvp | T02, T04, T27 |
+| T31 Feedback loop: triage and fix | #87 | 2 | mvp | T30 |
 | L20 Settings merge | #65 | 0 | later | T27 |
 | L21 Automated browser audio tests | #67 | 0 | later | T13, T23 |
