@@ -69,6 +69,34 @@ const click = (el: HTMLElement | null) => {
   flushSync();
 };
 
+describe('Shell feedback (T30)', () => {
+  it('is reachable from the launch screen, and from the settings menu', () => {
+    const settings = createSettingsEngine();
+    const { target } = render({ settings });
+    expect(q(document.body, '[data-testid="feedback-dialog"]')).toBeNull();
+    click(q(target, '[data-testid="open-feedback"]'));
+    expect(q(document.body, '[data-testid="feedback-dialog"]')).not.toBeNull();
+    expect(q(document.body, '[data-testid="feedback-preview"]')?.textContent).toContain(
+      'Screen: launch screen',
+    );
+    click(q(document.body, '[data-testid="feedback-close"]'));
+    expect(q(document.body, '[data-testid="feedback-dialog"]')).toBeNull();
+    click(q(target, '[data-testid="open-settings"]'));
+    click(q(document.body, '[data-testid="settings-feedback"]'));
+    expect(q(document.body, '[data-testid="feedback-dialog"]')).not.toBeNull();
+  });
+
+  it('records the tool tab and the scope (never the preset name) of the screen it came from', () => {
+    const settings = createSettingsEngine();
+    const { target } = render({ settings, defaultPresetId: 'p1' });
+    click(q(target, '[data-tool-id="tuner"]'));
+    click(q(target, '[data-testid="open-feedback"]'));
+    const text = q(document.body, '[data-testid="feedback-preview"]')?.textContent ?? '';
+    expect(text).toContain('Screen: a preset, tab: tuner');
+    expect(text).not.toContain('Guitar');
+  });
+});
+
 describe('Shell', () => {
   it("gives a tab another tool's mini strip, in that tool's scope of the same preset (T21)", () => {
     const withMini = tools.map((x) =>

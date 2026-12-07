@@ -16,6 +16,14 @@
   import { HistoryManager, SettingsFileDialog } from '../history';
   import type { SettingsHistoryApi } from '../../core/history';
   import { HandsFreeHelp, TapZone } from '../handsfree';
+  import { FeedbackDialog } from '../feedback';
+  import {
+    buildContext,
+    buildSnapshot,
+    readEnvironment,
+    type FeedbackContext,
+    type FeedbackSnapshot,
+  } from '../../core/feedback';
   import {
     TOGGLE_ACTION,
     isTypingTarget,
@@ -108,6 +116,30 @@
   let settingsFileOpen = $state(false);
   let historyOpen = $state(false);
   let handsFreeOpen = $state(false);
+  // Feedback form (T30): the context and the settings snapshot are captured from the screen the
+  // user came from, at the moment the form opens. Nothing is stored.
+  let feedback: { context: FeedbackContext; snapshot: FeedbackSnapshot | undefined } | undefined =
+    $state.raw();
+  function openFeedback() {
+    const tool = activeTool;
+    const mode = tool ? contextFor(tool).mode : undefined;
+    const context = buildContext(
+      {
+        view: view.kind === 'launch' ? 'launch' : view.kind === 'all' ? 'all-tools' : 'preset',
+        tool: tool?.id,
+        mode,
+      },
+      language,
+      readEnvironment(window),
+    );
+    const snapshot = settings
+      ? buildSnapshot({
+          entries: settings.entries(),
+          presets: presetsApi ? presetsApi.list() : [],
+        })
+      : undefined;
+    feedback = { context, snapshot };
+  }
   const currentPreset = $derived.by(() => {
     const v = view;
     return v.kind === 'preset' ? presets.find((p) => p.id === v.id) : undefined;
@@ -207,6 +239,7 @@
         settingsFileOpen ||
         historyOpen ||
         handsFreeOpen ||
+        feedback ||
         incoming
       )
         return;
@@ -349,6 +382,7 @@
     onBackup={storage ? () => (backupOpen = true) : undefined}
     onSettingsFile={settingsHistory ? () => (settingsFileOpen = true) : undefined}
     onHandsFree={settings && activeTool ? () => (handsFreeOpen = true) : undefined}
+    onFeedback={openFeedback}
   />
   <main class="content">
     {#if view.kind === 'launch'}
@@ -448,6 +482,7 @@
     initialTool={activeTool?.id}
     {storage}
     onCleanup={storage ? () => (cleanupOpen = true) : undefined}
+    onFeedback={openFeedback}
     {t}
     pickers={corePickers({ presets, t })}
     onClose={() => (settingsOpen = false)}
@@ -456,6 +491,15 @@
 
 {#if storage && cleanupOpen}
   <CleanupHelper {storage} {t} onClose={() => (cleanupOpen = false)} />
+{/if}
+
+{#if feedback}
+  <FeedbackDialog
+    {t}
+    context={feedback.context}
+    snapshot={feedback.snapshot}
+    onClose={() => (feedback = undefined)}
+  />
 {/if}
 
 <style>
