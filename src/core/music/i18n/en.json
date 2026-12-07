@@ -8,5 +8,7 @@
   "core.music.settings.noteNaming": "Note names",
   "core.music.noteNaming.auto": "Follow the language",
   "core.music.noteNaming.letters": "Letters (C D E)",
-  "core.music.noteNaming.solfege": "Solfège (Do Re Mi)"
+  "core.music.noteNaming.solfege": "Solfège (Do Re Mi)",
+  "core.music.settings.temperament": "Temperament",
+  "core.music.temperament.equal": "Equal temperament"
 }

@@ -28,4 +28,10 @@ export {
   writtenToConcert,
 } from './transposition';
 export type { Transposition } from './transposition';
-export { a4Setting, musicSettings, noteNamingSetting, transpositionSetting } from './settings';
+export {
+  a4Setting,
+  musicSettings,
+  noteNamingSetting,
+  temperamentSetting,
+  transpositionSetting,
+} from './settings';
