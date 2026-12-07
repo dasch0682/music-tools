@@ -1,4 +1,5 @@
 import type { SettingDef } from '../../core/settings';
+import { CHROMATIC, TUNINGS } from './tunings';
 
 /**
  * Microphone sensitivity of the Tuner (SPEC §9 "Mic sensitivity / noise threshold"), 0–100.
@@ -25,4 +26,23 @@ export function thresholdDbFor(sensitivity: number): number {
   return THRESHOLD_DB_AT_0 + ((THRESHOLD_DB_AT_100 - THRESHOLD_DB_AT_0) * s) / 100;
 }
 
-export const tunerSettings: readonly SettingDef[] = [sensitivitySetting] as readonly SettingDef[];
+/**
+ * String preset of the Tuner (T16): `chromatic` (no preset, the default) or one of `TUNINGS`.
+ * Set by the Tuner's own picker at the tool level; cascades like any setting.
+ */
+export const tuningSetting: SettingDef<string> = {
+  id: 'tuner.tuning',
+  type: 'enum',
+  default: CHROMATIC,
+  levels: ['app', 'preset', 'tool', 'piece'],
+  labelKey: 'tuner.settings.tuning',
+  options: [
+    { value: CHROMATIC, labelKey: 'tuner.tuning.chromatic' },
+    ...TUNINGS.map((t) => ({ value: t.id, labelKey: t.labelKey })),
+  ],
+};
+
+export const tunerSettings: readonly SettingDef[] = [
+  sensitivitySetting,
+  tuningSetting,
+] as readonly SettingDef[];

@@ -61,3 +61,16 @@ test('tuner listens to the microphone and shows note, needle and cents', async (
   await page.getByTestId('tuner-toggle').click();
   await expect(page.getByTestId('tuner-note')).toHaveText('–');
 });
+
+test('tuner string preset shows the target strings and the detected one', async ({ page }) => {
+  await startApp(page);
+  await page.getByTestId('launch-all').click();
+  await page.getByTestId('tuner-tuning').selectOption('cello');
+  const strings = page.getByTestId('tuner-string');
+  await expect(strings).toHaveText(['C2', 'G2', 'D3', 'A3']);
+  await page.getByTestId('tuner-toggle').click();
+  await expect(page.locator('[data-testid="tuner-string"][aria-current="true"]')).toHaveText('A3', {
+    timeout: 10_000,
+  });
+  await expect(page.getByTestId('tuner-detected')).toHaveText('Nearest string: A3');
+});

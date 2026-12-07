@@ -4,8 +4,9 @@ import TunerIcon from './TunerIcon.svelte';
 import { tunerSettings } from './settings';
 
 /**
- * Tuner tool (SPEC §9). T15: Listen mode, chromatic tuner from the microphone. Play mode (T17)
- * and string presets (T16) come later. Basic: note and needle; the rest is under More (T11).
+ * Tuner tool (SPEC §9). T15: Listen mode, chromatic tuner from the microphone. T16: string
+ * presets (target strings, detected string). Play mode (T17) comes later. Basic: note, needle and
+ * strings; the rest is under More (T11).
  */
 export const tunerTool: ToolDefinition = {
   id: 'tuner',
@@ -14,6 +15,7 @@ export const tunerTool: ToolDefinition = {
   features: [
     { id: 'note', labelKey: 'tuner.feature.note', level: 'basic' },
     { id: 'needle', labelKey: 'tuner.feature.needle', level: 'basic' },
+    { id: 'strings', labelKey: 'tuner.feature.strings', level: 'basic' },
     { id: 'cents', labelKey: 'tuner.feature.cents', level: 'advanced' },
     { id: 'sensitivity', labelKey: 'tuner.feature.sensitivity', level: 'advanced' },
     { id: 'reference', labelKey: 'tuner.feature.reference', level: 'advanced' },
@@ -27,4 +29,5 @@ export const tunerTool: ToolDefinition = {
 export { detectPitch, levelDb, nsdf, rms } from './pitch';
 export { createPitchTracker } from './tracker';
 export { readingFor, IN_TUNE_CENTS } from './reading';
-export { sensitivitySetting, thresholdDbFor } from './settings';
+export { sensitivitySetting, thresholdDbFor, tuningSetting } from './settings';
+export { CHROMATIC, TUNINGS, nearestString, tuningById } from './tunings';

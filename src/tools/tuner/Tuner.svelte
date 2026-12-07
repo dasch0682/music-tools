@@ -4,7 +4,9 @@
   import { DEFAULT_LANGUAGE, isLanguage } from '../../core/i18n';
   import {
     a4Setting,
+    concertToWritten,
     noteNamingSetting,
+    pitchClassName,
     transpositionSetting,
     type NoteNamingSetting,
     type Transposition,
@@ -12,9 +14,10 @@
   import { Feature, More } from '../../ui/features';
   import Needle from './Needle.svelte';
   import { createListener, type ListenStart } from './listener';
-  import { readingFor, type TunerReading } from './reading';
-  import { sensitivitySetting, thresholdDbFor } from './settings';
+  import { IN_TUNE_CENTS, readingFor, type TunerReading } from './reading';
+  import { sensitivitySetting, thresholdDbFor, tuningSetting } from './settings';
   import { createPitchTracker } from './tracker';
+  import { CHROMATIC, TUNINGS, nearestString, tuningById } from './tunings';
 
   let { ctx }: ToolProps = $props();
   // The shell re-creates the tool for every tab, so its context does not change.
@@ -26,6 +29,7 @@
   let transposition = $state<Transposition>(transpositionSetting.default);
   let naming = $state<NoteNamingSetting>(noteNamingSetting.default);
   let sensitivity = $state(sensitivitySetting.default);
+  let tuningId = $state(tuningSetting.default);
   $effect(() => {
     if (!settings) return;
     const offs = [
@@ -33,6 +37,7 @@
       settings.subscribe(transpositionSetting, scope, (v) => (transposition = v)),
       settings.subscribe(noteNamingSetting, scope, (v) => (naming = v)),
       settings.subscribe(sensitivitySetting, scope, (v) => (sensitivity = v)),
+      settings.subscribe(tuningSetting, scope, (v) => (tuningId = v)),
     ];
     return () => offs.forEach((off) => off());
   });
@@ -50,6 +55,20 @@
   const reading: TunerReading | null = $derived(
     frequency === null ? null : readingFor(frequency, { a4, transposition, language, naming }),
   );
+
+  // String preset (T16): target strings, and the one nearest to the measured pitch.
+  const tuning = $derived(tuningById(tuningId));
+  const detected = $derived(
+    tuning && frequency !== null ? nearestString(frequency, tuning, a4) : null,
+  );
+  /** Offset shown by needle, status and cents: from the target string when a preset is chosen. */
+  const offset = $derived(detected ? detected.cents : reading ? reading.cents : null);
+  const offsetInTune = $derived(offset !== null && Math.abs(offset) <= IN_TUNE_CENTS);
+  const stringName = (concertMidi: number) => {
+    const written = concertToWritten(concertMidi, transposition);
+    const name = pitchClassName(written, { language, naming });
+    return `${name}${Math.floor(written / 12) - 1}`;
+  };
 
   const listener = audio
     ? createListener(audio, (samples, rate, time) => {
@@ -100,18 +119,23 @@
     if (settings) void settings.set(sensitivitySetting, 'tool', value, scope);
   }
 
+  function setTuning(value: string) {
+    tuningId = value;
+    if (settings) void settings.set(tuningSetting, 'tool', value, scope);
+  }
+
   const centsText = (c: number) => `${c > 0 ? '+' : c < 0 ? '−' : '±'}${Math.abs(Math.round(c))}`;
   const needleLabel = $derived(
-    reading ? t('tuner.needle.value', { cents: centsText(reading.cents) }) : t('tuner.needle.idle'),
+    offset !== null ? t('tuner.needle.value', { cents: centsText(offset) }) : t('tuner.needle.idle'),
   );
   // Input level as a share of the meter (−90 … 0 dBFS).
   const meter = (db: number) => Math.max(0, Math.min(100, ((db + 90) / 90) * 100));
   const message = $derived(
     status === 'listening'
-      ? reading
-        ? reading.inTune
+      ? offset !== null
+        ? offsetInTune
           ? t('tuner.status.inTune')
-          : reading.cents < 0
+          : offset < 0
             ? t('tuner.status.flat')
             : t('tuner.status.sharp')
         : t('tuner.status.waiting')
@@ -135,7 +159,42 @@
   </Feature>
 
   <Feature {features} id="needle">
-    <Needle cents={reading ? reading.cents : null} label={needleLabel} />
+    <Needle cents={offset} label={needleLabel} />
+  </Feature>
+
+  <Feature {features} id="strings">
+    <label class="detail">
+      <span>{t('tuner.strings.label')}</span>
+      <select
+        value={tuningId}
+        data-testid="tuner-tuning"
+        onchange={(e) => setTuning(e.currentTarget.value)}
+      >
+        <option value={CHROMATIC}>{t('tuner.tuning.chromatic')}</option>
+        {#each TUNINGS as option (option.id)}
+          <option value={option.id}>{t(option.labelKey)}</option>
+        {/each}
+      </select>
+    </label>
+    {#if tuning}
+      <ol class="strings" data-testid="tuner-strings" aria-label={t('tuner.strings.targets')}>
+        {#each tuning.strings as midi, i (i)}
+          <li
+            class="string"
+            class:detected={detected?.index === i}
+            aria-current={detected?.index === i ? 'true' : undefined}
+            data-testid="tuner-string"
+          >
+            {stringName(midi)}
+          </li>
+        {/each}
+      </ol>
+      <p class="hint" data-testid="tuner-detected" aria-live="polite">
+        {detected
+          ? t('tuner.strings.detected', { note: stringName(detected.midi) })
+          : t('tuner.strings.none')}
+      </p>
+    {/if}
   </Feature>
 
   <button
@@ -152,7 +211,7 @@
     <Feature {features} id="cents">
       <p class="detail" data-testid="tuner-cents">
         {#if reading}
-          {t('tuner.cents.value', { cents: centsText(reading.cents) })} ·
+          {t('tuner.cents.value', { cents: centsText(offset ?? reading.cents) })} ·
           {t('tuner.cents.hz', { hz: reading.frequency.toFixed(1) })}
         {:else}
           {t('tuner.cents.none')}
@@ -281,6 +340,27 @@
     bottom: 0;
     width: 2px;
     background: var(--shell-accent);
+  }
+  .strings {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .string {
+    min-width: 2.75rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--shell-border);
+    border-radius: 0.5rem;
+    color: var(--shell-muted);
+  }
+  .string.detected {
+    color: var(--shell-text);
+    font-weight: 700;
+    border: 2px solid var(--shell-accent);
   }
   .hint {
     margin: 0.25rem 0;

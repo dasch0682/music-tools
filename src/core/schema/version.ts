@@ -10,8 +10,9 @@
  * Version 0 is a payload made before settings were versioned (older share links). Version 1
  * covers every setting present when T27 merged, including the T26 data limits. Version 2 adds
  * the shared music settings (A4, transposition, note naming) and the Tuner's settings (T15).
+ * Version 3 adds the Tuner string preset and its feature switch (T16).
  */
-export const SETTINGS_SCHEMA_VERSION = 2;
+export const SETTINGS_SCHEMA_VERSION = 3;
 
 /** Version of this app (`package.json`), recorded in every settings payload. */
 export const APP_VERSION: string = __APP_VERSION__;
