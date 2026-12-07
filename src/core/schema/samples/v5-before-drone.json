@@ -1,0 +1,40 @@
+{
+  "note": "A settings file of schema version 5 (before T20 added the Drone and the shared temperament). Loaded through the 5 -> 6 migration; the new settings read as their defaults.",
+  "schemaVersion": 5,
+  "entries": [
+    {
+      "id": "core.music.a4",
+      "level": "app",
+      "scope": {},
+      "value": 442
+    },
+    {
+      "id": "core.music.transposition",
+      "level": "tool",
+      "scope": {
+        "preset": "p1",
+        "tool": "tuner"
+      },
+      "value": "Bb"
+    },
+    {
+      "id": "metronome.sound",
+      "level": "tool",
+      "scope": {
+        "tool": "metronome"
+      },
+      "value": "wood"
+    }
+  ],
+  "presets": [
+    {
+      "id": "p1",
+      "name": "Trumpet",
+      "toolIds": ["tuner", "metronome"],
+      "order": 0
+    }
+  ],
+  "expect": {
+    "ids": ["core.music.a4", "core.music.transposition", "metronome.sound"]
+  }
+}

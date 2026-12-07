@@ -36,9 +36,9 @@
     "levels": ["app"]
   },
   {
-    "id": "core.language.enabled",
+    "id": "core.language.extra",
     "type": "json",
-    "default": ["en"],
+    "default": [],
     "levels": ["app"]
   },
   {
@@ -61,6 +61,13 @@
     "default": "auto",
     "levels": ["app", "piece", "preset", "tool"],
     "options": ["auto", "letters", "solfege"]
+  },
+  {
+    "id": "core.music.temperament",
+    "type": "enum",
+    "default": "equal",
+    "levels": ["app", "piece", "preset", "tool"],
+    "options": ["equal"]
   },
   {
     "id": "core.music.transposition",
@@ -109,6 +116,83 @@
     "default": 10,
     "levels": ["app"],
     "min": 1
+  },
+  {
+    "id": "drone.fadeIn",
+    "type": "number",
+    "default": 0.5,
+    "levels": ["app", "piece", "preset", "tool"],
+    "min": 0,
+    "max": 10
+  },
+  {
+    "id": "drone.fadeOut",
+    "type": "number",
+    "default": 0.5,
+    "levels": ["app", "piece", "preset", "tool"],
+    "min": 0,
+    "max": 10
+  },
+  {
+    "id": "drone.feature.fade",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "drone.feature.note",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "drone.feature.reference",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "drone.feature.sound",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "drone.feature.volume",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "drone.note",
+    "type": "number",
+    "default": 9,
+    "levels": ["app", "piece", "preset", "tool"],
+    "min": 0,
+    "max": 11
+  },
+  {
+    "id": "drone.octave",
+    "type": "number",
+    "default": 3,
+    "levels": ["app", "piece", "preset", "tool"],
+    "min": 1,
+    "max": 6
+  },
+  {
+    "id": "drone.sound",
+    "type": "enum",
+    "default": "organ",
+    "levels": ["app", "piece", "preset", "tool"],
+    "options": ["sine", "organ", "strings", "reed"]
+  },
+  {
+    "id": "drone.volume",
+    "type": "number",
+    "default": 60,
+    "levels": ["app", "piece", "preset", "tool"],
+    "min": 0,
+    "max": 100
   },
   {
     "id": "metronome.accents",

@@ -8,5 +8,7 @@
   "core.music.settings.noteNaming": "Nombres de notas",
   "core.music.noteNaming.auto": "Según el idioma",
   "core.music.noteNaming.letters": "Letras (C D E)",
-  "core.music.noteNaming.solfege": "Solfeo (Do Re Mi)"
+  "core.music.noteNaming.solfege": "Solfeo (Do Re Mi)",
+  "core.music.settings.temperament": "Temperamento",
+  "core.music.temperament.equal": "Temperamento igual"
 }

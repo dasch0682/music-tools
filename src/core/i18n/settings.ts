@@ -17,7 +17,7 @@ export const language: SettingDef<string> = {
  * The enabled languages, in the order the quick switch shows them (SPEC §4, §13 D16). Always
  * holds at least one language and always includes the default language (`core.language`, the
  * cursor): `keepLanguagesConsistent` restores that if anything breaks it. Replaces the former
- * "additional languages" list (schema v6 migration).
+ * "additional languages" list (schema v7 migration).
  */
 export const enabledLanguagesSetting: SettingDef<string[]> = {
   id: 'core.language.enabled',

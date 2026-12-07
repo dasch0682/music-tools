@@ -104,20 +104,40 @@ export const MIGRATIONS: readonly MigrationStep[] = [
     from: 5,
     to: 6,
     summary:
+      'T20 Drone: shared temperament (default equal), drone note (default A) and octave (default 3), sound (default organ), volume (default 60), fade-in and fade-out (default 0.5 s) and feature visibility (default shown). Nothing is renamed, removed or converted.',
+    added: [
+      'core.music.temperament',
+      'drone.fadeIn',
+      'drone.fadeOut',
+      'drone.feature.fade',
+      'drone.feature.note',
+      'drone.feature.reference',
+      'drone.feature.sound',
+      'drone.feature.volume',
+      'drone.note',
+      'drone.octave',
+      'drone.sound',
+      'drone.volume',
+    ],
+  },
+  {
+    from: 6,
+    to: 7,
+    summary:
       'SPEC §13 D16 languages model: the additional languages (core.language.extra) become the ordered list of enabled languages (core.language.enabled), which always includes the default language (core.language, unchanged). New list = old default first, then the old additional languages in app order; default kept.',
     renamed: { 'core.language.extra': 'core.language.enabled' },
     reinterpreted: ['core.language.enabled'],
-    adjust: languagesV6,
+    adjust: languagesV7,
   },
 ];
 
 /**
- * Step 5 -> 6 (D16): build `core.language.enabled` from the old default (`core.language`, else
+ * Step 6 -> 7 (D16): build `core.language.enabled` from the old default (`core.language`, else
  * `en`) and the old additional languages (already renamed to `core.language.enabled`), in the
  * order the old quick switch showed them: default first, then the others in app order. Frozen
  * with the language list of that version; do not change.
  */
-function languagesV6<E extends HasSetting>(entries: readonly E[]): E[] {
+function languagesV7<E extends HasSetting>(entries: readonly E[]): E[] {
   const CODES = ['en', 'es', 'fr'];
   const slot = (e: E) => JSON.stringify({ ...e, id: 0, value: 0 });
   const slots = new Map<string, { language?: E; enabled?: E }>();

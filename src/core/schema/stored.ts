@@ -13,7 +13,7 @@ import { SETTINGS_SCHEMA_VERSION, isSchemaVersion } from './version';
 /**
  * Id of the item in the `settings` store that records which settings schema version the stored
  * settings follow. It is not a setting (`openSettings` skips it). Missing = stored before this
- * record existed: treated as version 0, which is safe because steps 0 -> 5 only add settings.
+ * record existed: treated as version 0, which is safe because steps 0 -> 6 only add settings.
  */
 export const STORED_SCHEMA_ID = '#schema';
 
@@ -23,7 +23,7 @@ interface SchemaRecord extends StoredItem {
 
 /**
  * Bring the settings stored on this device up to the current schema version (SPEC §13 D8), so
- * renamed or reinterpreted settings (e.g. D16 languages, v6) keep their values after an app
+ * renamed or reinterpreted settings (e.g. D16 languages, v7) keep their values after an app
  * update. Runs once at start, before the settings are opened; one atomic write. Settings stored
  * by a newer app are left untouched. Returns the version the stored settings had.
  */
