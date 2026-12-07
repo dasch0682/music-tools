@@ -20,7 +20,10 @@ afterEach(() => {
 
 const scope = { tool: 'tuner' };
 
-function render(opts: { audio?: FakeAudio; settings?: SettingsApi; language?: string } = {}) {
+function render(
+  opts: { audio?: FakeAudio; settings?: SettingsApi; language?: string; mode?: string } = {},
+) {
+  const modes: string[] = [];
   const settings =
     opts.settings ??
     (() => {
@@ -34,8 +37,8 @@ function render(opts: { audio?: FakeAudio; settings?: SettingsApi; language?: st
   const ctx: ToolContext = {
     toolId: 'tuner',
     scope,
-    mode: 'listen',
-    setMode: () => undefined,
+    mode: opts.mode ?? 'listen',
+    setMode: (id) => void modes.push(id),
     features: createToolFeatures(settings, tunerTool, scope),
     onAction: (h) => {
       handler = h;
@@ -50,7 +53,7 @@ function render(opts: { audio?: FakeAudio; settings?: SettingsApi; language?: st
   document.body.append(target);
   app = mount(Tuner, { target, props: { ctx } });
   flushSync();
-  return { settings, action: (id: string) => handler?.(id) };
+  return { settings, modes, action: (id: string) => handler?.(id) };
 }
 
 const q = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
@@ -229,5 +232,118 @@ describe('Tuner (string presets)', () => {
     flushSync();
     expect(q('tuner-tuning')).toBeNull();
     expect(q('tuner-strings')).toBeNull();
+  });
+});
+
+describe('Tuner (Play mode)', () => {
+  const select = (id: string, value: string) => {
+    const el = must(q(id)) as HTMLSelectElement;
+    el.value = value;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+    flushSync();
+  };
+  const toPlay = () => {
+    must(q('tuner-mode-play')).click();
+    flushSync();
+  };
+
+  it('declares Listen and Play modes, Listen first', () => {
+    expect(tunerTool.modes?.map((m) => m.id)).toEqual(['listen', 'play']);
+  });
+
+  it('switches to Play and reports the mode; Listen controls are gone', () => {
+    const { modes } = render({ audio: fakeAudio(at(440, 0)) });
+    expect(q('tuner-mode-listen')?.getAttribute('aria-pressed')).toBe('true');
+    expect(q('tuner-play')).toBeNull();
+    toPlay();
+    expect(modes).toEqual(['play']);
+    expect(q('tuner-mode-play')?.getAttribute('aria-pressed')).toBe('true');
+    expect(q('tuner-play')).not.toBeNull();
+    for (const id of ['tuner-toggle', 'tuner-note', 'tuner-needle', 'tuner-strings', 'tuner-cents']) {
+      expect(q(id), id).toBeNull();
+    }
+    expect(text('tuner-status')).toBe('Pick a note and tap Play');
+  });
+
+  it('opens in Play when that is the current mode', () => {
+    render({ audio: fakeAudio(at(440, 0)), mode: 'play' });
+    expect(q('tuner-play')).not.toBeNull();
+  });
+
+  it('picks note and octave and plays the target note, without the microphone', async () => {
+    const audio = fakeAudio(at(440, 0));
+    render({ audio, mode: 'play' });
+    expect(text('tuner-play-frequency')).toBe('A4 · 440.0 Hz');
+    select('tuner-play-note', '4'); // E
+    select('tuner-play-octave', '2');
+    expect(text('tuner-play-frequency')).toBe('E2 · 82.4 Hz');
+    must(q('tuner-play-toggle')).click();
+    await vi.waitFor(() => expect(audio.oscillators).toHaveLength(1));
+    expect(audio.oscillators[0]?.frequency).toBeCloseTo(82.407, 2);
+    expect(text('tuner-status')).toBe('Playing E2');
+    expect(q('tuner-play-toggle')?.getAttribute('aria-pressed')).toBe('true');
+    expect(audio.micRequests).toBe(0);
+    // Changing the note while playing changes the sounding pitch.
+    select('tuner-play-octave', '3');
+    expect(audio.oscillators[0]?.frequency).toBeCloseTo(164.814, 2);
+    must(q('tuner-play-toggle')).click();
+    flushSync();
+    expect(audio.oscillators[0]?.stoppedAt).not.toBeNull();
+    expect(text('tuner-status')).toBe('Pick a note and tap Play');
+  });
+
+  it('follows A4 and transposition from the cascade', async () => {
+    const { settings } = render({ audio: fakeAudio(at(440, 0)), mode: 'play' });
+    await settings.set(a4Setting, 'app', 442);
+    await settings.set(transpositionSetting, 'app', 'Bb');
+    flushSync();
+    // Written A4 for a B♭ instrument sounds concert G4 at A4 = 442.
+    expect(text('tuner-play-frequency')).toBe('A4 · 393.8 Hz');
+  });
+
+  it('names the notes in the UI language', () => {
+    render({ audio: fakeAudio(at(440, 0)), mode: 'play', language: 'fr' });
+    expect(text('tuner-play-frequency')).toBe('La4 · 440.0 Hz');
+    const options = [...must(q('tuner-play-note')).querySelectorAll('option')];
+    expect(options.map((o) => o.textContent?.trim())[0]).toBe('Do');
+  });
+
+  it('never measures and plays at once: switching mode stops the other', async () => {
+    const audio = fakeAudio(at(440, 0));
+    render({ audio });
+    await listen();
+    expect(audio.micRequests).toBe(1);
+    toPlay();
+    expect(audio.micReleases).toBe(1);
+    must(q('tuner-play-toggle')).click();
+    await vi.waitFor(() => expect(audio.oscillators).toHaveLength(1));
+    must(q('tuner-mode-listen')).click();
+    flushSync();
+    expect(audio.oscillators[0]?.stoppedAt).not.toBeNull();
+    expect(q('tuner-play')).toBeNull();
+    expect(text('tuner-status')).toBe('Tap Listen and play a note');
+  });
+
+  it('the toggle action plays and stops in Play; audio.stop (leaving the tab) silences it', async () => {
+    const audio = fakeAudio(at(440, 0));
+    const { action } = render({ audio, mode: 'play' });
+    action('toggle');
+    await vi.waitFor(() => expect(audio.oscillators).toHaveLength(1));
+    action('toggle');
+    flushSync();
+    expect(audio.oscillators[0]?.stoppedAt).not.toBeNull();
+    action('toggle');
+    await vi.waitFor(() => expect(audio.oscillators).toHaveLength(2));
+    audio.stop('tuner');
+    flushSync();
+    expect(audio.oscillators[1]?.stoppedAt).not.toBeNull();
+    expect(audio.micRequests).toBe(0);
+  });
+
+  it('explains when no audio is available', async () => {
+    render({ mode: 'play' });
+    must(q('tuner-play-toggle')).click();
+    flushSync();
+    expect(text('tuner-status')).toBe('No audio output is available on this device.');
   });
 });

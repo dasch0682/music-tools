@@ -1,7 +1,7 @@
 {
   "tuner.name": "Afinador",
   "tuner.mode.listen": "Escuchar",
-  "tuner.action.toggle": "Empezar / parar de escuchar",
+  "tuner.action.toggle": "Iniciar / detener (escuchar o tocar)",
   "tuner.action.listen": "Escuchar",
   "tuner.action.stop": "Parar",
   "tuner.feature.note": "Nombre de la nota",
@@ -49,5 +49,15 @@
   "tuner.tuning.violin": "Violín",
   "tuner.tuning.viola": "Viola",
   "tuner.tuning.cello": "Violonchelo",
-  "tuner.tuning.doubleBass": "Contrabajo"
+  "tuner.tuning.doubleBass": "Contrabajo",
+  "tuner.mode.label": "Modo del afinador",
+  "tuner.mode.play": "Tocar",
+  "tuner.action.play": "Tocar",
+  "tuner.play.note": "Nota",
+  "tuner.play.octave": "Octava",
+  "tuner.play.target": "{note} · {hz} Hz",
+  "tuner.play.idle": "Elige una nota y pulsa Tocar",
+  "tuner.play.playing": "Sonando {note}",
+  "tuner.play.error.unavailable": "No hay salida de audio disponible en este dispositivo.",
+  "tuner.play.error.error": "No se pudo tocar la nota."
 }

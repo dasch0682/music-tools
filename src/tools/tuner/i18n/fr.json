@@ -1,7 +1,7 @@
 {
   "tuner.name": "Accordeur",
   "tuner.mode.listen": "Écouter",
-  "tuner.action.toggle": "Démarrer / arrêter l'écoute",
+  "tuner.action.toggle": "Démarrer / arrêter (écouter ou jouer)",
   "tuner.action.listen": "Écouter",
   "tuner.action.stop": "Arrêter",
   "tuner.feature.note": "Nom de la note",
@@ -49,5 +49,15 @@
   "tuner.tuning.violin": "Violon",
   "tuner.tuning.viola": "Alto",
   "tuner.tuning.cello": "Violoncelle",
-  "tuner.tuning.doubleBass": "Contrebasse"
+  "tuner.tuning.doubleBass": "Contrebasse",
+  "tuner.mode.label": "Mode de l'accordeur",
+  "tuner.mode.play": "Jouer",
+  "tuner.action.play": "Jouer",
+  "tuner.play.note": "Note",
+  "tuner.play.octave": "Octave",
+  "tuner.play.target": "{note} · {hz} Hz",
+  "tuner.play.idle": "Choisissez une note et touchez Jouer",
+  "tuner.play.playing": "Lecture de {note}",
+  "tuner.play.error.unavailable": "Aucune sortie audio n'est disponible sur cet appareil.",
+  "tuner.play.error.error": "La note n'a pas pu être jouée."
 }

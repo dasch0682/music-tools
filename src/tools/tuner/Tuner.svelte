@@ -8,12 +8,22 @@
     noteNamingSetting,
     pitchClassName,
     transpositionSetting,
+    writtenToConcert,
     type NoteNamingSetting,
     type Transposition,
   } from '../../core/music';
   import { Feature, More } from '../../ui/features';
   import Needle from './Needle.svelte';
   import { createListener, type ListenStart } from './listener';
+  import {
+    DEFAULT_PLAY_OCTAVE,
+    DEFAULT_PLAY_PITCH_CLASS,
+    PLAY_OCTAVES,
+    createTonePlayer,
+    playFrequency,
+    writtenMidi,
+    type PlayStart,
+  } from './player';
   import { IN_TUNE_CENTS, readingFor, type TunerReading } from './reading';
   import { sensitivitySetting, thresholdDbFor, tuningSetting } from './settings';
   import { createPitchTracker } from './tracker';
@@ -96,21 +106,71 @@
     if (result !== 'ok') status = result;
   }
 
-  function toggle() {
+  function toggleListen() {
     if (status === 'listening') stop();
     else void start();
   }
 
+  // Play mode (T17): sound a reference note. Separate from Listen: never both at once.
+  type Mode = 'listen' | 'play';
+  // svelte-ignore state_referenced_locally
+  let mode = $state<Mode>(ctx.mode === 'play' ? 'play' : 'listen');
+  let pitchClass = $state(DEFAULT_PLAY_PITCH_CLASS);
+  let octave = $state(DEFAULT_PLAY_OCTAVE);
+  type PlayStatus = 'idle' | 'playing' | Exclude<PlayStart, 'ok'>;
+  let playStatus = $state<PlayStatus>('idle');
+  const player = audio ? createTonePlayer(audio) : undefined;
+  const target = $derived(playFrequency(pitchClass, octave, transposition, a4));
+  const targetName = $derived(stringName(writtenToConcert(writtenMidi(pitchClass, octave), transposition)));
+  $effect(() => {
+    if (playStatus === 'playing') player?.setFrequency(target);
+  });
+
+  function stopTone() {
+    player?.stop();
+    playStatus = 'idle';
+  }
+
+  async function play() {
+    if (!player) {
+      playStatus = 'unavailable';
+      return;
+    }
+    playStatus = 'playing';
+    const result = await player.start(target);
+    if (result !== 'ok') playStatus = result;
+  }
+
+  function togglePlay() {
+    if (playStatus === 'playing') stopTone();
+    else void play();
+  }
+
+  function setMode(id: Mode) {
+    if (id === mode) return;
+    stop();
+    stopTone();
+    mode = id;
+    ctx.setMode(id);
+  }
+
+  function stopAll() {
+    stop();
+    stopTone();
+  }
+
   onMount(() => {
     const offAction = ctx.onAction((id) => {
-      if (id === 'toggle') toggle();
+      if (id !== 'toggle') return;
+      if (mode === 'play') togglePlay();
+      else toggleListen();
     });
-    // Leaving the tab (or stopping all sound) also closes the microphone.
-    const offStop = audio?.onStop(toolId, stop);
+    // Leaving the tab (or stopping all sound) also closes the microphone and silences the tone.
+    const offStop = audio?.onStop(toolId, stopAll);
     return () => {
       offAction();
       offStop?.();
-      stop();
+      stopAll();
     };
   });
 
@@ -130,7 +190,14 @@
   );
   // Input level as a share of the meter (−90 … 0 dBFS).
   const meter = (db: number) => Math.max(0, Math.min(100, ((db + 90) / 90) * 100));
-  const message = $derived(
+  const playMessage = $derived(
+    playStatus === 'playing'
+      ? t('tuner.play.playing', { note: targetName })
+      : playStatus === 'idle'
+        ? t('tuner.play.idle')
+        : t(`tuner.play.error.${playStatus}`),
+  );
+  const listenMessage = $derived(
     status === 'listening'
       ? offset !== null
         ? offsetInTune
@@ -143,10 +210,68 @@
         ? t('tuner.status.idle')
         : t(`tuner.error.${status}`),
   );
+  const message = $derived(mode === 'play' ? playMessage : listenMessage);
 </script>
 
 <section class="tuner" data-testid="tuner">
+  <div class="modes" role="group" aria-label={t('tuner.mode.label')}>
+    {#each ['listen', 'play'] as const as id (id)}
+      <button
+        type="button"
+        class="mode"
+        aria-pressed={mode === id}
+        data-testid={`tuner-mode-${id}`}
+        onclick={() => setMode(id)}
+      >
+        {t(`tuner.mode.${id}`)}
+      </button>
+    {/each}
+  </div>
+
   <p class="status" data-testid="tuner-status" aria-live="polite">{message}</p>
+
+  {#if mode === 'play'}
+    <div class="play" data-testid="tuner-play">
+      <div class="pickers">
+        <label class="detail">
+          <span>{t('tuner.play.note')}</span>
+          <select
+            value={pitchClass}
+            data-testid="tuner-play-note"
+            onchange={(e) => (pitchClass = Number(e.currentTarget.value))}
+          >
+            {#each Array.from({ length: 12 }, (_, i) => i) as pc (pc)}
+              <option value={pc}>{pitchClassName(pc, { language, naming })}</option>
+            {/each}
+          </select>
+        </label>
+        <label class="detail">
+          <span>{t('tuner.play.octave')}</span>
+          <select
+            value={octave}
+            data-testid="tuner-play-octave"
+            onchange={(e) => (octave = Number(e.currentTarget.value))}
+          >
+            {#each PLAY_OCTAVES as o (o)}
+              <option value={o}>{o}</option>
+            {/each}
+          </select>
+        </label>
+      </div>
+      <p class="hint" data-testid="tuner-play-frequency">
+        {t('tuner.play.target', { note: targetName, hz: target.toFixed(1) })}
+      </p>
+      <button
+        type="button"
+        class="toggle"
+        aria-pressed={playStatus === 'playing'}
+        data-testid="tuner-play-toggle"
+        onclick={togglePlay}
+      >
+        {playStatus === 'playing' ? t('tuner.action.stop') : t('tuner.action.play')}
+      </button>
+    </div>
+  {:else}
 
   <Feature {features} id="note">
     <p class="note" data-testid="tuner-note" aria-label={t('tuner.note.label')}>
@@ -202,12 +327,14 @@
     class="toggle"
     aria-pressed={status === 'listening'}
     data-testid="tuner-toggle"
-    onclick={toggle}
+    onclick={toggleListen}
   >
     {status === 'listening' ? t('tuner.action.stop') : t('tuner.action.listen')}
   </button>
+  {/if}
 
   <More {features} {t}>
+    {#if mode === 'listen'}
     <Feature {features} id="cents">
       <p class="detail" data-testid="tuner-cents">
         {#if reading}
@@ -246,6 +373,7 @@
       </div>
       <p class="hint">{t('tuner.level.hint')}</p>
     </Feature>
+    {/if}
 
     <Feature {features} id="reference">
       <p class="detail" data-testid="tuner-reference">
@@ -266,6 +394,41 @@
     max-width: 32rem;
     margin: 0 auto;
     text-align: center;
+  }
+  .modes {
+    display: flex;
+    justify-content: center;
+    gap: 0.25rem;
+  }
+  .mode {
+    min-height: 2.75rem;
+    min-width: 6rem;
+    padding: 0.25rem 1rem;
+    font: inherit;
+    color: var(--shell-muted);
+    background: var(--shell-surface);
+    border: 1px solid var(--shell-border);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .mode[aria-pressed='true'] {
+    color: var(--shell-text);
+    font-weight: 600;
+    border: 2px solid var(--shell-accent);
+  }
+  .mode:focus-visible {
+    outline: 2px solid var(--shell-accent);
+    outline-offset: 2px;
+  }
+  .play {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .pickers {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
   }
   .status {
     margin: 0;
