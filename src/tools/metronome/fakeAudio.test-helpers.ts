@@ -3,6 +3,8 @@ import { createStubAudio, type AudioCoreApi } from '../../core/audio';
 /** A click oscillator created on the fake context. */
 export interface FakeClick {
   hz: number;
+  /** Oscillator waveform. */
+  wave: string;
   startedAt: number | null;
   stoppedAt: number | null;
   /** Peak gain set by the envelope. */
@@ -49,10 +51,12 @@ export function manualAudio(): ManualAudio {
       };
     },
     createOscillator: () => {
-      const rec: FakeClick = { hz: 0, startedAt: null, stoppedAt: null, peak: 0 };
+      const rec: FakeClick = { hz: 0, wave: 'sine', startedAt: null, stoppedAt: null, peak: 0 };
       clicks.push(rec);
       return {
-        type: 'sine',
+        set type(v: string) {
+          rec.wave = v;
+        },
         frequency: {
           set value(v: number) {
             rec.hz = v;
