@@ -2,6 +2,7 @@ import { handsFreeSettings } from './core/handsfree';
 import { extraLanguages, language, languageSetupDone } from './core/i18n';
 import { toolMode } from './core/presets';
 import type { SettingsApi } from './core/settings';
+import { musicSettings } from './core/music';
 import { maxDataMbSetting, maxFileMb } from './core/storage';
 import { textSize, theme } from './core/theme';
 import { registerToolFeatures, type ToolRegistry } from './core/tools';
@@ -31,6 +32,12 @@ export function registerAppSettings(
   // Data space and per-file limits (T26, SPEC §13 D12, D14).
   settings.register(maxDataMbSetting(quotaBytes));
   settings.register(maxFileMb);
-  // Feature visibility settings of every registered tool (T11).
-  for (const tool of registry.list()) registerToolFeatures(settings, tool);
+  // Shared A4 reference, transposition and note naming (T15, SPEC §4, §5).
+  for (const def of musicSettings) settings.register(def);
+  for (const tool of registry.list()) {
+    // The tool's own settings (`ToolDefinition.settings`, T15).
+    for (const def of tool.settings) if (!settings.getDef(def.id)) settings.register(def);
+    // Feature visibility settings of every registered tool (T11).
+    registerToolFeatures(settings, tool);
+  }
 }

@@ -5,6 +5,8 @@ import { startApp } from './helpers';
 const ES = 'Todas las herramientas';
 const FR = 'Tous les outils';
 const EN = 'All tools';
+/** Current settings schema version (`SETTINGS_SCHEMA_VERSION` in src/core/schema/version.ts). */
+const SCHEMA = 2;
 
 async function chooseLanguage(page: Page, code: 'es' | 'fr') {
   await page.goto('./');
@@ -60,7 +62,7 @@ test('the settings file holds settings and presets only, with both versions', as
   );
   await dl.saveAs(path);
   const file = JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>;
-  expect(file).toMatchObject({ app: 'mustrain-settings', schemaVersion: 1 });
+  expect(file).toMatchObject({ app: 'mustrain-settings', schemaVersion: SCHEMA });
   expect(typeof file.appVersion).toBe('string');
   expect(Object.keys(file).sort()).toEqual(
     ['app', 'appVersion', 'createdAt', 'entries', 'format', 'presets', 'schemaVersion'].sort(),
@@ -140,7 +142,7 @@ test('Keep in history makes a named entry that survives a reload; going back tak
   await expect(named).toHaveCount(1);
   await expect(named).toContainText('Teacher setup');
   await expect(named).toContainText('from Anna');
-  await expect(page.getByTestId('hm-meta').first()).toContainText('v1');
+  await expect(page.getByTestId('hm-meta').first()).toContainText(`v${SCHEMA}`);
   const snapshotsBefore = await page.locator('[data-testid="hm-item"][data-kind="safety"]').count();
 
   // Go back to it: a safety snapshot of the French state is taken first.
@@ -223,7 +225,7 @@ test('an older file is upgraded with a notice; a newer one is refused until "Loa
 
   await openFileDialog(page);
   await chooseFile(page, older);
-  await expect(page.getByTestId('sf-notices')).toContainText('Upgraded from v0 to v1');
+  await expect(page.getByTestId('sf-notices')).toContainText(`Upgraded from v0 to v${SCHEMA}`);
   await page.getByTestId('sf-apply').click();
   await expect(page.getByTestId('sf-done')).toBeVisible();
   await expect(page.getByTestId('launch-all')).toContainText(ES);

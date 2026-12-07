@@ -1,4 +1,5 @@
 import { createToolRegistry, type ToolRegistry } from './core/tools';
+import { tunerTool } from './tools/tuner';
 
 /**
  * The app's tool registry. Tool tickets register their tools here. It is a separate module so
@@ -6,6 +7,7 @@ import { createToolRegistry, type ToolRegistry } from './core/tools';
  */
 export function createAppToolRegistry(): ToolRegistry {
   const registry = createToolRegistry();
-  // No tools are registered yet; the tool tickets register theirs here.
+  // Tool tickets register their tools here, in "All tools" order.
+  registry.register(tunerTool);
   return registry;
 }

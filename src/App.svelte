@@ -168,6 +168,7 @@
     {settings}
     {storage}
     settingsHistory={props.history}
+    {audio}
   />
 {/if}
 
