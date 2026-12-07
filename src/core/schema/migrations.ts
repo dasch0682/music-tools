@@ -27,6 +27,12 @@ export interface MigrationStep {
   reinterpreted?: readonly string[];
   /** Value converters by NEW setting id. */
   convert?: Readonly<Record<string, (value: SettingValue) => SettingValue | undefined>>;
+  /**
+   * Runs after renames, removals and converters, for changes that need several settings at once
+   * (e.g. a new value built from two old ones). Gets and returns the whole entry list; keep the
+   * entries' other fields (level, scope, tool) as they are.
+   */
+  adjust?: <E extends HasSetting>(entries: readonly E[]) => E[];
 }
 
 export const MIGRATIONS: readonly MigrationStep[] = [
@@ -60,7 +66,46 @@ export const MIGRATIONS: readonly MigrationStep[] = [
       'T16 Tuner string presets: string preset (default chromatic, i.e. no preset) and its feature visibility (default shown). Nothing is renamed, removed or converted.',
     added: ['tuner.feature.strings', 'tuner.tuning'],
   },
+  {
+    from: 3,
+    to: 4,
+    summary:
+      'SPEC §13 D16 languages model: the additional languages (core.language.extra) become the ordered list of enabled languages (core.language.enabled), which always includes the default language (core.language, unchanged). New list = old default first, then the old additional languages in app order; default kept.',
+    renamed: { 'core.language.extra': 'core.language.enabled' },
+    reinterpreted: ['core.language.enabled'],
+    adjust: languagesV4,
+  },
 ];
+
+/**
+ * Step 3 -> 4 (D16): build `core.language.enabled` from the old default (`core.language`, else
+ * `en`) and the old additional languages (already renamed to `core.language.enabled`), in the
+ * order the old quick switch showed them: default first, then the others in app order. Frozen
+ * with the language list of that version; do not change.
+ */
+function languagesV4<E extends HasSetting>(entries: readonly E[]): E[] {
+  const CODES = ['en', 'es', 'fr'];
+  const slot = (e: E) => JSON.stringify({ ...e, id: 0, value: 0 });
+  const slots = new Map<string, { language?: E; enabled?: E }>();
+  for (const e of entries) {
+    if (e.id !== 'core.language' && e.id !== 'core.language.enabled') continue;
+    const s = slots.get(slot(e)) ?? {};
+    if (e.id === 'core.language') s.language = e;
+    else s.enabled = e;
+    slots.set(slot(e), s);
+  }
+  const built = new Map<string, E>();
+  for (const [key, { language, enabled }] of slots) {
+    const base = (enabled ?? language) as E;
+    const first =
+      typeof language?.value === 'string' && CODES.includes(language.value) ? language.value : 'en';
+    const extra = Array.isArray(enabled?.value) ? (enabled.value as unknown[]) : [];
+    const list = [first, ...CODES.filter((c) => c !== first && extra.includes(c))];
+    built.set(key, { ...base, id: 'core.language.enabled', value: list });
+  }
+  const out = entries.filter((e) => e.id !== 'core.language.enabled');
+  return [...out, ...built.values()];
+}
 
 /** Something with a setting id and a value (setting entries, shared entries). */
 export interface HasSetting {
@@ -112,5 +157,6 @@ function applyStep<E extends HasSetting>(list: E[], step: MigrationStep): E[] {
   }
   // A value already stored under the new id wins over one moved from the old id.
   const taken = new Set(out.filter((o) => !o.moved).map((o) => slotKey(o.entry)));
-  return out.filter((o) => !o.moved || !taken.has(slotKey(o.entry))).map((o) => o.entry);
+  const kept = out.filter((o) => !o.moved || !taken.has(slotKey(o.entry))).map((o) => o.entry);
+  return step.adjust ? step.adjust(kept) : kept;
 }

@@ -20,5 +20,6 @@
   "settings.setForAll": "Appliquer à tout (remplace {count} valeurs propres)",
   "settings.invalid": "Cette valeur n’est pas autorisée.",
   "settings.saveFailed": "Impossible d’enregistrer la modification. Elle reste active jusqu’à la fermeture de l’application.",
-  "settings.picker.noPreset": "Aucun (afficher l’écran d’accueil)"
+  "settings.picker.noPreset": "Aucun (afficher l’écran d’accueil)",
+  "settings.picker.markerFor": "{marker} : {option}"
 }

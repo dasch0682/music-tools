@@ -81,7 +81,7 @@ describe('App', () => {
     expect(q(target, 'settings-screen')).toBeNull();
   });
 
-  it('language changed in the settings menu applies at once (SPEC §13 D6)', () => {
+  it('marking another default language in the settings menu applies at once (SPEC §13 D6, D16)', () => {
     const target = document.createElement('div');
     document.body.append(target);
     app = mount(App, { target, props: stubProps() });
@@ -89,13 +89,18 @@ describe('App', () => {
     click(q(target, 'first-next'));
     click(q(target, 'first-done'));
     click(q(target, 'open-settings'));
-    const select = target.querySelector<HTMLSelectElement>('[data-setting="core.language"] select');
-    if (!select) throw new Error('no language row');
-    select.value = 'es';
-    select.dispatchEvent(new Event('change', { bubbles: true }));
+    const radio = target.querySelector<HTMLInputElement>(
+      '[data-setting="core.language.enabled"] input[type="radio"][value="es"]',
+    );
+    if (!radio) throw new Error('no language row');
+    radio.checked = true;
+    radio.dispatchEvent(new Event('change', { bubbles: true }));
     flushSync();
     click(q(target, 'settings-close'));
     expect(q(target, 'launch-all')?.textContent).toContain('Todas las herramientas');
+    // es was not enabled: marking it enabled it, English stays enabled.
+    expect(q(target, 'lang-en')).not.toBeNull();
+    expect(q(target, 'lang-es')).not.toBeNull();
   });
 
   it('follows the settings when they are replaced from the history (language, first-launch flag)', () => {
@@ -120,34 +125,52 @@ describe('App', () => {
     expect(q(target, 'launch-all')?.textContent).toContain('Tous les outils');
   });
 
-  it('picking an additional language as default removes it from the additional ones (SPEC §13 D15)', async () => {
+  it('quick switch moves the default and keeps every other language enabled (SPEC §13 D16)', () => {
     const target = document.createElement('div');
     document.body.append(target);
     const settings = createSettingsEngine({
       entries: [
-        { id: 'core.language', level: 'app', scope: {}, value: 'en' },
-        { id: 'core.language.extra', level: 'app', scope: {}, value: ['es', 'fr'] },
+        { id: 'core.language', level: 'app', scope: {}, value: 'es' },
+        { id: 'core.language.enabled', level: 'app', scope: {}, value: ['es', 'fr'] },
         { id: 'core.language.setupDone', level: 'app', scope: {}, value: true },
       ],
     });
     app = mount(App, { target, props: { settings, presets: createPresets({ settings }) } });
     flushSync();
-    click(q(target, 'open-settings'));
-    const select = target.querySelector<HTMLSelectElement>('[data-setting="core.language"] select');
-    if (!select) throw new Error('no language row');
-    select.value = 'fr';
-    select.dispatchEvent(new Event('change', { bubbles: true }));
-    flushSync();
-    expect(settings.get('core.language')).toBe('fr');
-    expect(settings.get('core.language.extra')).toEqual(['es']);
-    const boxes = [
-      ...target.querySelectorAll<HTMLInputElement>(
-        '[data-setting="core.language.extra"] input[type="checkbox"]',
-      ),
-    ];
-    expect(boxes.map((b) => [b.value, b.checked])).toEqual([
-      ['en', false],
-      ['es', true],
+    const buttons = () =>
+      [...target.querySelectorAll<HTMLElement>('[data-testid^="lang-"]')].map((b) => [
+        b.dataset.testid,
+        b.getAttribute('aria-pressed'),
+      ]);
+    expect(buttons()).toEqual([
+      ['lang-es', 'true'],
+      ['lang-fr', 'false'],
     ]);
+    click(q(target, 'lang-fr'));
+    expect(settings.get('core.language')).toBe('fr');
+    expect(settings.get('core.language.enabled')).toEqual(['es', 'fr']);
+    expect(q(target, 'launch-all')?.textContent).toContain('Tous les outils');
+    // Same order, only the cursor moved.
+    expect(buttons()).toEqual([
+      ['lang-es', 'false'],
+      ['lang-fr', 'true'],
+    ]);
+    click(q(target, 'lang-es'));
+    expect(settings.get('core.language')).toBe('es');
+    expect(settings.get('core.language.enabled')).toEqual(['es', 'fr']);
+  });
+
+  it('first launch stores the default plus the picked languages as one list', () => {
+    const target = document.createElement('div');
+    document.body.append(target);
+    const settings = createStubSettings();
+    app = mount(App, { target, props: { settings, presets: createPresets({ settings }) } });
+    flushSync();
+    click(q(target, 'first-lang-fr'));
+    click(q(target, 'first-next'));
+    click(q(target, 'extra-lang-en'));
+    click(q(target, 'first-done'));
+    expect(settings.get('core.language')).toBe('fr');
+    expect(settings.get('core.language.enabled')).toEqual(['en', 'fr']);
   });
 });

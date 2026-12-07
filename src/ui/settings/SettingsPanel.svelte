@@ -22,7 +22,13 @@
   // Bumped whenever a shown setting changes, so the rows re-read the cascade.
   let version = $state(0);
   $effect(() => {
-    const offs = defs.map((d) => settings.subscribe(d, scope, () => untrack(() => version++)));
+    const bump = () => untrack(() => version++);
+    const offs = defs.map((d) => settings.subscribe(d, scope, bump));
+    // A marker (e.g. the default language) lives in another setting: follow it too.
+    for (const d of defs) {
+      const marker = pickers[d.id]?.marker;
+      if (marker) offs.push(settings.subscribe(marker.setting, scope, bump));
+    }
     return () => offs.forEach((off) => off());
   });
 
@@ -54,13 +60,30 @@
     invalid = undefined;
     saved(settings.set(def, level, value, scope));
   }
-  /** Toggle one value of a multiple picker, keeping the picker's order. */
+  /** Tick or untick one value of a multiple picker: added at the end, others keep their order. */
   function toggle(def: SettingDef, picker: Picker, current: unknown, value: string, on: boolean) {
-    const had = Array.isArray(current) ? current : [];
-    const next = picker.options
-      .map((o) => o.value)
-      .filter((v) => (v === value ? on : had.includes(v)));
+    const had = Array.isArray(current) ? (current as unknown[]) : [];
+    if (!on && picker.marker && markedValue(picker) === value) return;
+    const next = on
+      ? had.includes(value)
+        ? had
+        : [...had, value]
+      : had.filter((v) => v !== value);
     write(def, next);
+  }
+  /** Value marked in the marker setting (e.g. the default language). */
+  const markedValue = (picker: Picker) => {
+    void version;
+    return picker.marker ? settings.get(picker.marker.setting, scope) : undefined;
+  };
+  /** Mark `value` (ticking it first if needed). */
+  function mark(def: SettingDef, picker: Picker, current: unknown, value: string) {
+    const marker = picker.marker;
+    if (!marker) return;
+    const had = Array.isArray(current) ? (current as unknown[]) : [];
+    if (!had.includes(value)) write(def, [...had, value]);
+    if (!isValidValue(marker.setting as SettingDef, value)) return;
+    saved(settings.set(marker.setting, level, value, scope));
   }
   /** Current value of a single picker; an unknown value (e.g. deleted preset) shows the first. */
   const pickedValue = (picker: Picker, value: unknown) =>
@@ -86,16 +109,36 @@
           <fieldset class="multi">
             <legend>{t(def.labelKey)}</legend>
             {#each picker.options as option (option.value)}
-              <label class="check">
-                <input
-                  type="checkbox"
-                  value={option.value}
-                  checked={Array.isArray(row.value) && row.value.includes(option.value)}
-                  onchange={(e) =>
-                    toggle(def, picker, row.value, option.value, e.currentTarget.checked)}
-                />
-                <span>{option.label}</span>
-              </label>
+              {@const marked = picker.marker && markedValue(picker) === option.value}
+              <span class="option">
+                <label class="check">
+                  <input
+                    type="checkbox"
+                    value={option.value}
+                    checked={Array.isArray(row.value) && row.value.includes(option.value)}
+                    disabled={marked}
+                    onchange={(e) =>
+                      toggle(def, picker, row.value, option.value, e.currentTarget.checked)}
+                  />
+                  <span>{option.label}</span>
+                </label>
+                {#if picker.marker}
+                  <label class="check marker">
+                    <input
+                      type="radio"
+                      name={`${id}-marker`}
+                      value={option.value}
+                      checked={marked}
+                      aria-label={t('settings.picker.markerFor', {
+                        marker: t(picker.marker.labelKey),
+                        option: option.label,
+                      })}
+                      onchange={() => mark(def, picker, row.value, option.value)}
+                    />
+                    <span aria-hidden="true">{t(picker.marker.labelKey)}</span>
+                  </label>
+                {/if}
+              </span>
             {/each}
           </fieldset>
         {:else if picker}
@@ -206,6 +249,19 @@
     margin: 0;
     padding: 0;
     border: 0;
+  }
+  .option {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--shell-border);
+    border-radius: 0.5rem;
+  }
+  .marker {
+    font-size: 0.875rem;
+    color: var(--shell-muted);
   }
   .multi legend {
     padding: 0;

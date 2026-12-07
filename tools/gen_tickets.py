@@ -24,7 +24,7 @@ T = [
  ["Versioned schema with migrations","Request persistent storage; expose quota/usage for storage meter","Blob storage for audio","Data model reserves optional pieceId on items (Pieces later)"],[]),
 ("T06","Settings cascade engine",0,"core","mvp",["T05"],
  "Generic app → preset → tool (→ piece later) resolution.",
- ["Typed settings registry; each setting declares allowed levels","Resolve = most specific level set","Set for all clears lower levels, except piece values (never cleared, SPEC §13 D3)","All tools: app → tool memory, no preset layer","Generic detailed settings UI (app-wide and per tool)","Unit tests covering every rule in SPEC §5","Language, additional languages and default preset listed in the settings menu with pickers (SPEC §13 D6)"],[]),
+ ["Typed settings registry; each setting declares allowed levels","Resolve = most specific level set","Set for all clears lower levels, except piece values (never cleared, SPEC §13 D3)","All tools: app → tool memory, no preset layer","Generic detailed settings UI (app-wide and per tool)","Unit tests covering every rule in SPEC §5","Languages (one enabled list with the default marked) and default preset listed in the settings menu with pickers (SPEC §13 D6, D16)"],[]),
 ("T07","Presets and All tools",0,"core","mvp",["T06","T02"],
  "Create, use and manage presets.",
  ["Preset = name, tools, modes, settings","Save as preset from current config, incl. All tools","Rename, duplicate, delete, reorder","Default preset setting for launch","All tools: locked tool list, per-tool last values remembered"],[]),
