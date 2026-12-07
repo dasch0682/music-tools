@@ -9,7 +9,8 @@ Issue: #39 · Labels: `scope:later`, `phase:5`, `tool:score`
 **Blocks:** L18 (#43)
 
 ## Acceptance
-- [ ] Core: PDF + photos, page turns (tap/swipe/pedal)
-- [ ] Extras: half-page turn, two pages, annotations, crop/reorder, dark score, auto-scroll
+Levels (SPEC §13 D17): L1 unit/component test, L2 browser test with screenshots, L3 human check.
+- [ ] [L2] Core: PDF + photos, page turns (tap/swipe/pedal)
+- [ ] [L2] Extras: half-page turn, two pages, annotations, crop/reorder, dark score, auto-scroll
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

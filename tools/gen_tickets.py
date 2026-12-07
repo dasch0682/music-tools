@@ -1,6 +1,9 @@
 """Generate tickets/*.md and docs/DEPENDENCIES.md from TICKETS.
 Issue number = position in TICKETS (issues are created in this order), except tickets
-added later, whose numbers are in ISSUE_NO."""
+added later, whose numbers are in ISSUE_NO.
+Acceptance items of open tickets start with a validation level tag (SPEC section 13, D17):
+[L1] unit/component test, [L2] browser test (Playwright) with screenshots, [L3] human check
+(only what automation cannot prove). Tickets whose items are tagged get a one-line legend."""
 import json, os, re
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -81,64 +84,64 @@ T = [
  ["Import audio or video file (audio used)","Simple track list","A–B loop","Slow down, pitch kept","Data rules (SPEC §13 D9): tracks hold pointers (content ids), not bytes; imports are stored once by content id; edits are non-destructive (new id); respects the data space limit; imports above the per-file limit are refused with a notice (SPEC §13 D14)"],[]),
 ("T25","MVP QA and release",2,"core","mvp",["T03","T08","T09","T10","T14","T16","T17","T21","T23","T24","T26","T27","T28","T29"],
  "Ship the first release.",
- ["Test matrix: Android Chrome, iOS Safari, desktop Chrome/Firefox/Safari","Offline test, install test","Basic accessibility pass","Release notes"],[]),
+ ["[L3] Test matrix: Android Chrome, iOS Safari, desktop Chrome/Firefox/Safari","[L2] Offline test, install test","[L2] Basic accessibility pass","[L3] Release notes"],[]),
 ("L01","Tuner extras",1,"tuner","later",["T17"],
  "Advanced tuner features.",
- ["Temperaments","Strobe display","Pitch-over-time graph","Play then check setting (off by default; take turns / both with headphones)"],[]),
+ ["[L1] Temperaments","[L2] Strobe display","[L2] Pitch-over-time graph","[L2] Play then check setting (off by default; take turns / both with headphones)"],[]),
 ("L02","Metronome extras",1,"metronome","later",["T19"],
  "Training features.",
- ["Tempo trainer","Gap training","Polyrhythms","Auto-stop after bars/minutes","Tempo bookmarks"],[]),
+ ["[L2] Tempo trainer","[L2] Gap training","[L2] Polyrhythms","[L2] Auto-stop after bars/minutes","[L2] Tempo bookmarks"],[]),
 ("L03","Drone extras",1,"drone","later",["T20"],
  "Richer drone.",
- ["Fifth or chord (root+5th, major, minor)","Auto key change (cycle of fifths, chromatic, custom; every N s/bars)"],[]),
+ ["[L2] Fifth or chord (root+5th, major, minor)","[L2] Auto key change (cycle of fifths, chromatic, custom; every N s/bars)"],[]),
 ("L04","Recorder extras",2,"recorder","later",["T23","T21"],
  "Deeper review of takes.",
- ["Trim (non-destructive: creates a new data id, SPEC §13 D9)","Compare two takes A/B","Record with click/drone (headphones hint)","Pitch analysis of a take","Auto-start on sound"],[]),
+ ["[L2] Trim (non-destructive: creates a new data id, SPEC §13 D9)","[L2] Compare two takes A/B","[L3] Record with click/drone (headphones hint)","[L1] Pitch analysis of a take","[L2] Auto-start on sound"],[]),
 ("L05","Looper extras",2,"looper","later",["T24"],
  "Advanced looping.",
- ["Pitch shift, speed kept","Named markers","Speed-up per loop","Pause/count-in between loops","Track library with tags","Centre-channel reduction (quality varies)"],[]),
+ ["[L2] Pitch shift, speed kept","[L2] Named markers","[L2] Speed-up per loop","[L2] Pause/count-in between loops","[L2] Track library with tags","[L3] Centre-channel reduction (quality varies)"],[]),
 ("L06","Pieces: active piece and piece page",3,"pieces","later",["T07","T23","T24"],
  "Link content across tools by piece.",
- ["Piece switch next to preset switch","Items stored once with pieceId; tools filter by active piece","Piece page lists items per tool with Open","Piece = last cascade layer; piece values are never cleared by Set for all (SPEC §13 D3)","Usual preset + setting switch/stay/ask (default ask)"],[]),
+ ["[L2] Piece switch next to preset switch","[L1] Items stored once with pieceId; tools filter by active piece","[L2] Piece page lists items per tool with Open","[L1] Piece = last cascade layer; piece values are never cleared by Set for all (SPEC §13 D3)","[L2] Usual preset + setting switch/stay/ask (default ask)"],[]),
 ("L07","Practice log",3,"practice-log","later",["L06"],
  "Track practice time.",
- ["Core: session timer, auto-log time per tool, history","Extras: planned blocks, notes, goals, streaks, piece progress, export CSV/PDF"],[]),
+ ["[L2] Core: session timer, auto-log time per tool, history","[L2] Extras: planned blocks, notes, goals, streaks, piece progress, export CSV/PDF"],[]),
 ("L08","Practice reminders (research)",3,"practice-log","later",["L07"],
  "Local notifications for an installed PWA.",
- ["Document support per browser/OS (iOS most limited)","Implement where supported; hide elsewhere"],["type:research"]),
+ ["[L3] Document support per browser/OS (iOS most limited)","[L2] Implement where supported; hide elsewhere"],["type:research"]),
 ("L09","Setlist and rehearsal planner",3,"setlist","later",["L06"],
  "Plan rehearsals and performances.",
- ["Core: ordered list from pieces, durations","Extras: entry notes, performance mode, rehearsal plan, event details, print/share"],[]),
+ ["[L2] Core: ordered list from pieces, durations","[L2] Extras: entry notes, performance mode, rehearsal plan, event details, print/share"],[]),
 ("L10","Shared note input component",4,"core","later",["T12"],
  "One way to enter notes everywhere.",
- ["Tap on staff","Piano keyboard","Note-name buttons (naming setting)","Play on instrument (mic)"],[]),
+ ["[L2] Tap on staff","[L2] Piano keyboard","[L2] Note-name buttons (naming setting)","[L3] Play on instrument (mic)"],[]),
 ("L11","Ear training",4,"ear","later",["L10","T13"],
  "Train the ear.",
- ["Core: intervals, chord types, name the note, scores + adaptive levels","Extras: scales/modes, melodic dictation, progressions, answer by playing, fine pitch"],[]),
+ ["[L2] Core: intervals, chord types, name the note, scores + adaptive levels","[L2] Extras: scales/modes, melodic dictation, progressions, answer by playing, fine pitch"],[]),
 ("L12","Rhythm trainer",4,"rhythm","later",["T18","L10"],
  "Train timing.",
- ["Core: tap along with early/late ms, latency calibration","Extras: read + tap, rhythm dictation, echo, answer by playing (onsets), levels, scores"],[]),
+ ["[L2] Core: tap along with early/late ms, latency calibration","[L2] Extras: read + tap, rhythm dictation, echo, answer by playing (onsets), levels, scores"],[]),
 ("L13","Scales and chords",4,"scales","later",["L10","T12"],
  "Reference and practice.",
- ["Core: scales on staff any key (transposition-aware), hear it","Extras: chords, fretboard/keyboard, patterns within range, circle of fifths, tracker, random scale"],[]),
+ ["[L2] Core: scales on staff any key (transposition-aware), hear it","[L2] Extras: chords, fretboard/keyboard, patterns within range, circle of fifths, tracker, random scale"],[]),
 ("L14","Score viewer",5,"score","later",["T05","T14"],
  "Read scores on screen.",
- ["Core: PDF + photos, page turns (tap/swipe/pedal)","Extras: half-page turn, two pages, annotations, crop/reorder, dark score, auto-scroll"],[]),
+ ["[L2] Core: PDF + photos, page turns (tap/swipe/pedal)","[L2] Extras: half-page turn, two pages, annotations, crop/reorder, dark score, auto-scroll"],[]),
 ("L15","Fingering data research and drafts",5,"fingering","later",["T01"],
  "Draft fingering data from open-licence sources.",
- ["Instruments: flute, oboe, trumpet, trombone, violin family, guitar/bass/ukulele","Record source + licence per entry","Open data format (documented schema)","All entries flagged draft until verified"],["type:research"]),
+ ["[L1] Instruments: flute, oboe, trumpet, trombone, violin family, guitar/bass/ukulele","[L1] Record source + licence per entry","[L1] Open data format (documented schema)","[L1] All entries flagged draft until verified"],["type:research"]),
 ("L16","Fingering charts",5,"fingering","later",["L15","L10"],
  "Show fingerings.",
- ["Core: look up a note; Draft label on unverified data","Extras: alternates, trills, melody + print, play → fingering, quiz, system variants, editable data"],[]),
+ ["[L2] Core: look up a note; Draft label on unverified data","[L2] Extras: alternates, trills, melody + print, play → fingering, quiz, system variants, editable data"],[]),
 ("L17","Voice commands (research)",0,"core","later",["T14"],
  "Hands-free by voice, offline.",
- ["Evaluate on-device SpeechRecognition (processLocally) support per browser","EN/ES/FR packs","Implement behind cascade setting where supported"],["type:research"]),
+ ["[L3] Evaluate on-device SpeechRecognition (processLocally) support per browser","[L1] EN/ES/FR packs","[L2] Implement behind cascade setting where supported"],["type:research"]),
 ("L18","Photo to notes / OMR (research)",5,"score","later",["L14"],
  "Turn a score photo into notes.",
- ["Survey offline-capable OMR options","Feasibility + size/performance report"],["type:research"]),
+ ["[L3] Survey offline-capable OMR options","[L3] Feasibility + size/performance report"],["type:research"]),
 ("L19","Share link limits and compression support (research)",0,"core","later",["T08"],
  "Check share links in real browsers and apps; settle the link cut-off.",
- ["Test opening share links of several lengths in Chrome, Firefox, Safari (desktop and mobile), a messenger and a mail client","Decide the final link cut-off (2000 characters until then, SPEC §13 D7) and set `MAX_LINK_LENGTH`","Verify CompressionStream/DecompressionStream deflate-raw support per browser and the plain-JSON fallback behaviour"],["type:research"]),
+ ["[L3] Test opening share links of several lengths in Chrome, Firefox, Safari (desktop and mobile), a messenger and a mail client","[L1] Decide the final link cut-off (2000 characters until then, SPEC §13 D7) and set `MAX_LINK_LENGTH`","[L3] Verify CompressionStream/DecompressionStream deflate-raw support per browser and the plain-JSON fallback behaviour"],["type:research"]),
 ("T26","Immutable data store: content ids, pointers and space limit",0,"core","mvp",["T05"],
  "Store data once, immutable, by content id; track pointers; enforce the space and per-file limits (SPEC §13 D9, D12, D13, D14).",
  ["Data (audio and other content) stored by a final content id derived from the file size plus cryptographic hashes of its parts: same bytes = same id, stored once; final ids never change (SPEC §13 D13)","Hashing is chunked and memory-bounded, runs in a background worker and never blocks the UI; no weak hash (SPEC §13 D13)","Temporary id assigned at once when data is stored; when the final content id is known the item is reconciled: if that id already exists the duplicate is dropped and all pointers are re-pointed to it, otherwise the temporary id is replaced by the final one; pointers are updated atomically with the storage bulk write; pointers and items tolerate temporary ids (defined precisely here). A random id kept for good (no dedup) needs owner approval (SPEC §13 D13)","Non-destructive edits: storing edited content creates a new id; the old id is kept while anything points to it","Pointer tracking: takes, tracks, pieces (later) and presets that point to data register their pointers; the API reports each data id as used or unused; the date the last pointer to it was removed is recorded per data item (used by T29, SPEC §13 D10)","Nothing is deleted automatically; deletion only through an explicit, user-confirmed call that refuses used ids","App setting for the maximum space for data (MB, id owned here): default = the smaller of 1 GB and 50% of the quota the browser reports, computed at app start; editable; the settings screen shows the real room left; a notice at about 80% used; at the limit new data writes are refused with a typed error so the UI can block recording and offer the cleanup helper, never deleting anything; settings snapshots and history are not counted (SPEC §13 D11, D12)","App setting for the maximum size per stored file and per import (MB, id owned here), default 5 MB, editable; larger writes are refused with a typed error (SPEC §13 D14)","Benchmark plain vs chunked hashing at about 5 MB, 50 MB and 500 MB in desktop Chromium; report timing and peak memory; confirm or propose new values for 1 GB / 50% / 80% (D12); browser support and performance stay unknown until measured","Short manual checklist the owner can run on a real phone (hashing time, memory, limits), since phone browsers cannot be driven from CI","Testing: thorough unit tests plus automatic Playwright browser tests of the CRUD operations, reconciliation, pointers and both limits; no human review needed","Existing audio blobs from T05 upgraded to content ids through the browser store's layout version","Storage API in src/core/storage updated (types, stub, tests) for T22–T24 and T29"],[]),
@@ -153,10 +156,10 @@ T = [
  ["Storage bar covers data only: used / unused / free before the space limit, with the limit and the real room left shown (SPEC §13 D11, D12)","Tab 'Unused for over a month': data not pointed to by anything for over a month, counted from when the last pointer was removed (date recorded by T26, SPEC §13 D10), with size, age and listen","Tab 'Largest 10 files': sorted by size; used ones shown but not deletable there","Tick items and confirm 'Delete selected (N MB)'; used data is never offered for deletion","Reachable from settings and when the space limit blocks a recording","All strings via i18n keys (EN/ES/FR)"],[]),
 ("L20","Settings merge",0,"core","later",["T27"],
  "Merge imported settings, or a history entry, into the current ones instead of replacing them, from the settings history manager (T27; SPEC §7, §13 D11).",
- ["'Merge' option in the history manager (T27), next to 'Accept as is' / 'Keep in history'","Shows differences per setting and preset; the user picks per item","Safety snapshot before merging, as for any settings import"],[]),
+ ["[L2] 'Merge' option in the history manager (T27), next to 'Accept as is' / 'Keep in history'","[L2] Shows differences per setting and preset; the user picks per item","[L1] Safety snapshot before merging, as for any settings import"],[]),
 ("L21","Automated browser audio tests",0,"core","later",["T13","T23"],
  "Test the mic, recording and audio scheduling automatically in a real browser.",
- ["Playwright Chromium project with fake media flags (--use-fake-ui-for-media-stream, --use-fake-device-for-media-stream, --use-file-for-fake-audio-capture, --autoplay-policy); flag behaviour to verify","Automated tests of mic permission and the recording flow (record, save take, play back) using a known audio file","Deterministic scheduling tests of src/core/audio (T13) with OfflineAudioContext","Real audible and hardware latency checks stay manual; checklist documented"],[]),
+ ["[L2] Playwright Chromium project with fake media flags (--use-fake-ui-for-media-stream, --use-fake-device-for-media-stream, --use-file-for-fake-audio-capture, --autoplay-policy); flag behaviour to verify","[L2] Automated tests of mic permission and the recording flow (record, save take, play back) using a known audio file","[L1] Deterministic scheduling tests of src/core/audio (T13) with OfflineAudioContext","[L3] Real audible and hardware latency checks stay manual; checklist documented"],[]),
 ]
 
 # Tickets added after the first batch: their issue numbers (PRs share the numbering).
@@ -168,17 +171,19 @@ for t in T:
     tid, title, ph, tool, scope, deps, goal, acc, extra = t
     labels = [f"scope:{scope}", f"phase:{ph}", f"tool:{tool}"] + extra
     blocks = [x[0] for x in T if tid in x[5]]
+    legend = ("Levels (SPEC §13 D17): L1 unit/component test, L2 browser test with screenshots, L3 human check.\n"
+              if any(a.startswith("[L") for a in acc) else "")
     dep = ", ".join(f"{d} (#{num[d]})" for d in deps) or "none"
     blk = ", ".join(f"{b} (#{num[b]})" for b in blocks) or "none"
     md = (f"# {tid} — {title}\n\nIssue: #{num[tid]} · Labels: {', '.join('`'+l+'`' for l in labels)}\n\n"
-          f"**Goal:** {goal}\n\n**Blocked by:** {dep}\n\n**Blocks:** {blk}\n\n## Acceptance\n"
+          f"**Goal:** {goal}\n\n**Blocked by:** {dep}\n\n**Blocks:** {blk}\n\n## Acceptance\n" + legend
           + "".join(f"- [ ] {a}\n" for a in acc)
           + "\nSpec: [docs/SPEC.md](../docs/SPEC.md)\n")
     slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
     fn = f"tickets/{tid}-{slug}.md"
     open(f"{R}/{fn}", "w").write(md)
     body = (f"**Goal:** {goal}\n\n**Blocked by:** " + (", ".join(f"#{num[d]}" for d in deps) or "none")
-            + "\n\n## Acceptance\n" + "".join(f"- [ ] {a}\n" for a in acc)
+            + "\n\n## Acceptance\n" + legend + "".join(f"- [ ] {a}\n" for a in acc)
             + f"\nTicket file: `{fn}` · Spec: `docs/SPEC.md`")
     issues.append({"n": num[tid], "title": f"{tid} {title}", "labels": labels, "body": body})
 
