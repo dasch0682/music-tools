@@ -15,8 +15,11 @@ import type { DataId } from './contentId';
 
 export type { DataId };
 
-/** Object stores of items. Later tickets add stores. */
-export type StoreName = 'settings' | 'presets' | 'takes' | 'tracks';
+/**
+ * Object stores of items. Later tickets add stores. `history` (T27) holds the settings history
+ * (safety snapshots and named entries): settings, not data (SPEC §13 D11).
+ */
+export type StoreName = 'settings' | 'presets' | 'takes' | 'tracks' | 'history';
 
 /**
  * Pointers from an item to data: slot name → data id (e.g. `{ audio: 'c1-…' }`).

@@ -28,5 +28,9 @@
   "sharing.import.error.version": "Este ajuste se creó con una versión más nueva. Actualiza la app e inténtalo de nuevo.",
   "sharing.import.error.size": "Este ajuste es demasiado grande para importarlo.",
   "sharing.import.error.empty": "Ninguna de las herramientas de este ajuste existe en esta app.",
-  "sharing.import.error.save": "No se pudo guardar el ajuste. Inténtalo de nuevo."
+  "sharing.import.error.save": "No se pudo guardar el ajuste. Inténtalo de nuevo.",
+  "sharing.import.error.newer": "Este ajuste guardado se hizo con una versión más nueva de la app (versión de configuración más nueva). Actualiza la app o cárgalo de todos modos.",
+  "sharing.import.loadAnyway": "Cargar de todos modos, bajo mi responsabilidad",
+  "sharing.import.upgraded": "Actualizado de v{from} a v{to}.",
+  "sharing.import.newerWarning": "Hecho con una versión más nueva. Los ajustes que esta app no conoce se omiten y el resultado puede no ser el esperado."
 }

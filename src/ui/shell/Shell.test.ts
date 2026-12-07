@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
+import { createSettingsHistory } from '../../core/history';
 import { createPresets, toolMode } from '../../core/presets';
+import { createStubStorage } from '../../core/storage';
 import { encodePayload } from '../../core/sharing';
 import { createSettingsEngine } from '../../core/settings';
 import type { ToolDefinition } from '../../core/tools';
@@ -237,5 +239,27 @@ describe('Shell', () => {
     click(q(target.ownerDocument.body, '[data-testid="import-cancel"]'));
     expect(window.location.hash).toBe('');
     expect(q(target.ownerDocument.body, '[data-testid="import-dialog"]')).toBeNull();
+  });
+
+  it('shows the settings file button only with a settings history, and opens its dialogs', async () => {
+    const body = document.body;
+    const none = render();
+    expect(q(none.target, '[data-testid="open-settings-file"]')).toBeNull();
+    unmount(app as ReturnType<typeof mount>);
+    app = undefined;
+
+    const storage = createStubStorage();
+    const settings = createSettingsEngine();
+    const presetsApi = createPresets({ settings });
+    const settingsHistory = createSettingsHistory({ settings, presets: presetsApi, storage });
+    const { target } = render({ settings, presetsApi, settingsHistory });
+    click(q(target, '[data-testid="open-settings-file"]'));
+    expect(q(body, '[data-testid="sf-dialog"]')).not.toBeNull();
+    click(q(body, '[data-testid="sf-history"]'));
+    expect(q(body, '[data-testid="hm-dialog"]')).not.toBeNull();
+    click(q(body, '[data-testid="hm-close"]'));
+    expect(q(body, '[data-testid="hm-dialog"]')).toBeNull();
+    click(q(body, '[data-testid="sf-close"]'));
+    expect(q(body, '[data-testid="sf-dialog"]')).toBeNull();
   });
 });

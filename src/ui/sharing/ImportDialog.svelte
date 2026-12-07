@@ -3,6 +3,7 @@
   import type { Translate } from '../../core/i18n';
   import type { PresetsApi } from '../../core/presets';
   import type { SettingsApi } from '../../core/settings';
+  import type { SettingsHistoryApi } from '../../core/history';
   import { ShareError, applyShare, previewShare, type CheckedShare } from '../../core/sharing';
 
   interface Props {
@@ -14,16 +15,23 @@
     /** Link, fragment or file text to preview at once (e.g. the page's `#share=…`). */
     initialText?: string | undefined;
     onClose: () => void;
+    /**
+     * Settings history (T27): a safety snapshot of the settings and presets is taken before the
+     * preset is added. Omitted when storage is not available.
+     */
+    history?: SettingsHistoryApi | undefined;
     /** Called with the new preset's id after a successful import. */
     onImported?: (id: string) => void;
   }
-  let { presets, settings, tools, t, initialText, onClose, onImported }: Props = $props();
+  let { presets, settings, tools, t, initialText, onClose, history, onImported }: Props = $props();
 
   let text = $state('');
   let checked: CheckedShare | undefined = $state();
   let name = $state('');
   let error = $state('');
   let done = $state(false);
+  // A preset made by a newer settings version is loaded only when the user insists (T27).
+  let newerInput: string | undefined = $state();
 
   const toolIds = $derived(tools.map((x) => x.id));
   const nameOf = (id: string) => {
@@ -31,14 +39,17 @@
     return tool ? t(tool.nameKey) : id;
   };
 
-  async function preview(input: string) {
+  async function preview(input: string, allowNewer = false) {
     error = '';
     checked = undefined;
+    newerInput = undefined;
     try {
-      checked = await previewShare(input, settings, toolIds);
+      checked = await previewShare(input, settings, toolIds, { allowNewer });
       name = checked.preview.name;
     } catch (e) {
-      error = t(`sharing.import.error.${e instanceof ShareError ? e.code : 'format'}`);
+      const code = e instanceof ShareError ? e.code : 'format';
+      if (code === 'newer') newerInput = input;
+      error = t(`sharing.import.error.${code}`);
     }
   }
   async function onFile(e: Event) {
@@ -53,6 +64,7 @@
   async function confirm() {
     if (!checked || name.trim() === '') return;
     try {
+      await history?.snapshot('import');
       const p = await applyShare(presets, checked, name);
       checked = undefined;
       done = true;
@@ -120,6 +132,15 @@
       {#if error}
         <p class="error" role="alert" data-testid="import-error">{error}</p>
       {/if}
+      {#if newerInput !== undefined}
+        <button
+          type="button"
+          data-testid="import-load-anyway"
+          onclick={() => void preview(newerInput ?? '', true)}
+        >
+          {t('sharing.import.loadAnyway')}
+        </button>
+      {/if}
 
       {#if checked}
         {@const pv = checked.preview}
@@ -133,6 +154,16 @@
             {t('sharing.import.tools')}:
             <span data-testid="import-tools">{pv.tools.map(nameOf).join(', ')}</span>
           </p>
+          {#if pv.upgradedFrom !== undefined}
+            <p class="hint" data-testid="import-upgraded">
+              {t('sharing.import.upgraded', { from: pv.upgradedFrom, to: pv.schemaVersion })}
+            </p>
+          {/if}
+          {#if pv.newer}
+            <p class="hint" data-testid="import-newer-warning">
+              {t('sharing.import.newerWarning')}
+            </p>
+          {/if}
           <p class="hint" data-testid="import-values">
             {t('sharing.import.values', { count: pv.entryCount })}
           </p>

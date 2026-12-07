@@ -401,3 +401,49 @@ describe('persistence', () => {
     expect(s.get(a4)).toBe(441);
   });
 });
+
+describe('stored values are plain copies', () => {
+  const list: SettingDef<string[]> = {
+    id: 'core.list',
+    type: 'json',
+    default: [],
+    levels: ['app'],
+    labelKey: 'core.list',
+  };
+
+  it('copies a reactive-proxy value, so it can be stored and does not change later', async () => {
+    const ops: StorageOp[] = [];
+    const s = createSettingsEngine({ persist: async (o) => void ops.push(...o) });
+    s.register(list);
+    const live = ['fr'];
+    // Like a Svelte `$state` array: structuredClone (IndexedDB) refuses a Proxy.
+    const proxy = new Proxy(live, {});
+    expect(() => structuredClone(proxy)).toThrow();
+    await s.set(list, 'app', proxy);
+    live.push('es');
+    expect(s.get(list)).toEqual(['fr']);
+    expect(() => structuredClone(ops)).not.toThrow();
+    expect(() => structuredClone(s.entries())).not.toThrow();
+  });
+
+  it('reload replaces everything in memory, tells watchers and writes nothing', async () => {
+    const ops: StorageOp[] = [];
+    const s = createSettingsEngine({ persist: async (o) => void ops.push(...o) });
+    s.register(a4);
+    await s.set(a4, 'app', 441);
+    ops.length = 0;
+    const seen: number[] = [];
+    s.subscribe(a4, {}, (v) => seen.push(v));
+    s.reload([
+      { id: 'core.a4', level: 'app', scope: {}, value: 450 },
+      { id: 'core.a4', level: 'piece', scope: {}, value: 1 } as never,
+      { nonsense: true } as never,
+    ]);
+    expect(s.get(a4)).toBe(450);
+    expect(s.entries()).toHaveLength(1);
+    expect(seen).toEqual([441, 450]);
+    expect(ops).toEqual([]);
+    s.reload([]);
+    expect(s.get(a4)).toBe(440);
+  });
+});

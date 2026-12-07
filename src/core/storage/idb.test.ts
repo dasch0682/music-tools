@@ -33,7 +33,7 @@ async function v1WithBlobs(factory: IDBFactory, blobs: Array<{ id: string; blob:
 describe('IndexedDB storage (fake-indexeddb)', () => {
   it('creates the schema at the latest version', async () => {
     const st = await openStorage(fresh());
-    expect(st.schemaVersion).toBe(2);
+    expect(st.schemaVersion).toBe(3);
   });
 
   it('upgrades T05 audio blobs to content ids through the layout version (v1 → v2)', async () => {
@@ -46,7 +46,7 @@ describe('IndexedDB storage (fake-indexeddb)', () => {
     setMigrationClock(() => 42);
     const st = await openStorage({ indexedDB: factory });
     setMigrationClock(Date.now);
-    expect(st.schemaVersion).toBe(2);
+    expect(st.schemaVersion).toBe(3);
     await st.whenSettled();
     const all = await st.listData();
     expect(all).toHaveLength(2);
@@ -144,6 +144,34 @@ describe('IndexedDB storage (fake-indexeddb)', () => {
     expect(second.schemaVersion).toBe(2);
     expect(seen).toEqual([2]);
     expect((await second.list('settings')).map((i) => i.id).sort()).toEqual(['migrated', 'old']);
+  });
+
+  it('adds the settings history store without touching what is stored (v2 → v3, T27)', async () => {
+    const factory = new IDBFactory();
+    const v2 = await openStorage({ indexedDB: factory, migrations: MIGRATIONS.slice(0, 2) });
+    expect(v2.schemaVersion).toBe(2);
+    await v2.put('settings', { id: 's1' });
+    await v2.put('presets', { id: 'p1' });
+    await v2.put('takes', { id: 't1' });
+    // Opening with the history store missing cannot work: it does not exist yet at v2.
+    await expect(v2.put('history', { id: 'h1' })).rejects.toBeDefined();
+
+    const v3 = await openStorage({ indexedDB: factory });
+    expect(v3.schemaVersion).toBe(3);
+    expect((await v3.list('settings')).map((i) => i.id)).toEqual(['s1']);
+    expect((await v3.list('presets')).map((i) => i.id)).toEqual(['p1']);
+    expect((await v3.list('takes')).map((i) => i.id)).toEqual(['t1']);
+    expect(await v3.list('history')).toEqual([]);
+    await v3.put('history', { id: 'h1' });
+    expect((await v3.list('history')).map((i) => i.id)).toEqual(['h1']);
+  });
+
+  it('keeps history out of the data space (SPEC §13 D11)', async () => {
+    const st = await openStorage(fresh());
+    const before = await st.dataSpace();
+    await st.put('history', { id: 'h1', entries: new Array(500).fill({ id: 'x' }) } as never);
+    expect(await st.dataSpace()).toEqual(before);
+    expect(await st.listData()).toEqual([]);
   });
 
   it('requests persistent storage and reports quota/usage', async () => {

@@ -20,7 +20,7 @@ export interface PresetsOptions {
 
 const copy = (p: Preset): Preset => ({ ...p, toolIds: [...p.toolIds] });
 
-function isPreset(v: unknown): v is Preset {
+export function isPreset(v: unknown): v is Preset {
   if (v === null || typeof v !== 'object') return false;
   const p = v as Record<string, unknown>;
   return (
@@ -156,6 +156,13 @@ export function createPresets(options: PresetsOptions): PresetsApi {
       items = items.filter((x) => x !== p);
       items.splice(to, 0, p);
       await store(renumber());
+    },
+    reload: (presets) => {
+      items = presets
+        .filter(isPreset)
+        .map(copy)
+        .sort((a, b) => a.order - b.order);
+      emit();
     },
     subscribe: (listener) => {
       listeners.add(listener);

@@ -267,7 +267,7 @@ test('T05 audio blobs are upgraded to content ids through the layout version', a
     };
   });
   expect(r.version).toBe(1);
-  expect(r.upgraded).toBe(2);
+  expect(r.upgraded).toBe(3);
   const fin = contentId(Buffer.from('old take'));
   expect(r.all.map((d) => d.id)).toEqual([fin]);
   expect(r.a).toBe(fin);

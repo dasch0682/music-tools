@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createPresets, toolMode } from '../presets';
 import { createSettingsEngine, type SettingDef } from '../settings';
+import { SETTINGS_SCHEMA_VERSION } from '../schema';
 import { decodePayload, encodePayload, extractShareText, FRAGMENT_KEY } from './codec';
 import {
   MAX_LINK_LENGTH,
@@ -159,6 +160,7 @@ describe('share: build and import', () => {
     const b = setup();
     const checked = await previewShare(link, b.settings, TOOLS);
     expect(checked.preview).toEqual({
+      schemaVersion: SETTINGS_SCHEMA_VERSION,
       name: 'Guitar',
       tools: ['tuner', 'metronome'],
       unknownTools: [],
@@ -281,5 +283,89 @@ describe('share link length', () => {
       TOOLS,
     );
     expect(file.preview.entryCount).toBeGreaterThan(3);
+  });
+});
+
+describe('share: settings schema version (T27, SPEC §13 D8)', () => {
+  const ok = (extra: Record<string, unknown> = {}) => ({
+    app: SHARE_APP,
+    v: 1,
+    name: 'N',
+    tools: ['metronome'],
+    entries: [{ id: 'metronome.bpm', level: 'tool', tool: 'metronome', value: 100 }],
+    ...extra,
+  });
+
+  it('stamps every payload with the settings schema version and the app version', () => {
+    const { settings } = setup();
+    const p = buildPayload(settings, {
+      name: 'F',
+      toolIds: ['metronome'],
+      source: { kind: 'all' },
+    });
+    expect(p.schemaVersion).toBe(SETTINGS_SCHEMA_VERSION);
+    expect(p.appVersion).toMatch(/^\d+\.\d+\.\d+/);
+    expect(JSON.parse(payloadToFileText(p))).toMatchObject({
+      schemaVersion: SETTINGS_SCHEMA_VERSION,
+    });
+  });
+
+  it('loads the same version as is, with no upgrade note', async () => {
+    const { settings } = setup();
+    const { preview, payload } = await previewShare(
+      JSON.stringify(ok({ schemaVersion: SETTINGS_SCHEMA_VERSION, appVersion: '1.2.3' })),
+      settings,
+      TOOLS,
+    );
+    expect(preview.upgradedFrom).toBeUndefined();
+    expect(preview.newer).toBeUndefined();
+    expect(payload).toMatchObject({ schemaVersion: SETTINGS_SCHEMA_VERSION, appVersion: '1.2.3' });
+  });
+
+  it('treats a link made before versioning as version 0 and migrates it', async () => {
+    const { settings } = setup();
+    const { preview, payload } = await previewShare(JSON.stringify(ok()), settings, TOOLS);
+    expect(preview).toMatchObject({ upgradedFrom: 0, schemaVersion: SETTINGS_SCHEMA_VERSION });
+    expect(payload.schemaVersion).toBe(SETTINGS_SCHEMA_VERSION);
+    expect(preview.entryCount).toBe(1);
+  });
+
+  it('refuses a newer version by default and loads it only when told to (unknown settings ignored)', async () => {
+    const { settings } = setup();
+    const newer = JSON.stringify(
+      ok({
+        schemaVersion: SETTINGS_SCHEMA_VERSION + 1,
+        appVersion: '9.0.0',
+        entries: [
+          { id: 'metronome.bpm', level: 'tool', tool: 'metronome', value: 100 },
+          { id: 'future.setting', level: 'tool', tool: 'metronome', value: 1 },
+        ],
+      }),
+    );
+    await expect(previewShare(newer, settings, TOOLS)).rejects.toMatchObject({ code: 'newer' });
+    const { preview } = await previewShare(newer, settings, TOOLS, { allowNewer: true });
+    expect(preview).toMatchObject({ newer: true, entryCount: 1, skippedCount: 1 });
+  });
+
+  it('rejects a version that is not a whole number', async () => {
+    const { settings } = setup();
+    for (const bad of ['x', -1, 1.5, null]) {
+      await expect(
+        previewShare(JSON.stringify(ok({ schemaVersion: bad })), settings, TOOLS),
+      ).rejects.toMatchObject({ code: 'format' });
+    }
+  });
+
+  it('a link built here round-trips through the same check', async () => {
+    const a = setup();
+    await a.settings.set(bpm, 'tool', 120, { tool: 'metronome' });
+    const { link } = await makeLink(
+      buildPayload(a.settings, { name: 'F', toolIds: ['metronome'], source: { kind: 'all' } }),
+      'https://x.test/mustrain/',
+    );
+    const b = setup();
+    const { preview } = await previewShare(link, b.settings, TOOLS);
+    expect(preview.upgradedFrom).toBeUndefined();
+    expect(preview.entryCount).toBe(1);
   });
 });

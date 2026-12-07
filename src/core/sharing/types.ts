@@ -1,8 +1,9 @@
 import type { SettingLevel, SettingValue } from '../settings';
 
 /**
- * Current payload version. Bump when the shape changes; older versions stay readable.
- * T27 (#62) adds the settings schema version + app version check of SPEC §13 D8.
+ * Current payload version (the layout of the payload). Bump when the shape changes; older
+ * versions stay readable. The settings schema version and app version (SPEC §13 D8, T27) are
+ * separate fields of the payload.
  */
 export const SHARE_VERSION = 1;
 
@@ -24,6 +25,12 @@ export interface SharedEntry {
 export interface SharePayload {
   app: typeof SHARE_APP;
   v: number;
+  /**
+   * Settings schema version and app version that made the payload (T27, SPEC §13 D8). Links made
+   * before T27 have neither: they count as schema version 0 and are migrated.
+   */
+  schemaVersion?: number;
+  appVersion?: string;
   name: string;
   tools: string[];
   entries: SharedEntry[];
@@ -40,11 +47,17 @@ export interface SharePreview {
   entryCount: number;
   /** Values dropped: unknown setting, level not allowed, invalid value, or unknown tool. */
   skippedCount: number;
+  /** Set when the payload was older and was migrated: the schema version it came from. */
+  upgradedFrom?: number;
+  /** The payload was made by a newer version and is loaded at the user's own risk. */
+  newer?: boolean;
+  /** Schema version of this app (what an upgrade went to). */
+  schemaVersion: number;
 }
 
 export class ShareError extends Error {
   constructor(
-    readonly code: 'format' | 'version' | 'size' | 'empty',
+    readonly code: 'format' | 'version' | 'newer' | 'size' | 'empty',
     message: string,
   ) {
     super(message);

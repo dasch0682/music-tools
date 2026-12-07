@@ -1,13 +1,13 @@
 {
   "backup.open": "Copia",
   "backup.title": "Copia de seguridad y restauración",
-  "backup.warning": "Tus datos solo se guardan en este navegador. Si borras los datos del sitio en el navegador o quitas la app, se borran tus ajustes guardados, configuración y grabaciones. Guarda un archivo de copia y consérvalo en un lugar seguro.",
+  "backup.warning": "Tus datos solo se guardan en este navegador. Si borras los datos del sitio en el navegador o quitas la app, se borran tus grabaciones, tomas y pistas, y tu configuración y ajustes guardados. Guarda un archivo de copia y un archivo de configuración y consérvalos en un lugar seguro.",
   "backup.save.title": "Guardar una copia",
-  "backup.save.hint": "Un solo archivo con tu configuración, ajustes guardados, tomas, pistas y todo el audio. Úsalo para pasar a otro dispositivo.",
+  "backup.save.hint": "Un solo archivo con tus tomas, pistas y todo el audio. No incluye la configuración ni los ajustes guardados: para eso usa el archivo de configuración. Usa los dos para pasar a otro dispositivo.",
   "backup.save.button": "Guardar archivo de copia",
   "backup.save.done": "Guardado {name}.",
   "backup.restore.title": "Restaurar desde una copia",
-  "backup.restore.hint": "Elige un archivo de copia creado por esta app, en este dispositivo o en otro.",
+  "backup.restore.hint": "Elige un archivo de copia de datos creado por esta app, en este dispositivo o en otro. No incluye la configuración ni los ajustes guardados.",
   "backup.restore.file": "Archivo de copia",
   "backup.restore.made": "Copia hecha el {date}.",
   "backup.restore.parts": "Qué restaurar",
@@ -16,8 +16,6 @@
   "backup.restore.confirm": "Restaurar lo seleccionado",
   "backup.restore.done": "Restaurado. Recarga la app para usar los datos restaurados.",
   "backup.restore.reload": "Recargar ahora",
-  "backup.part.settings": "Configuración",
-  "backup.part.presets": "Ajustes guardados",
   "backup.part.takes": "Tomas",
   "backup.part.tracks": "Pistas",
   "backup.part.audio": "Audio",
@@ -25,5 +23,5 @@
   "backup.error.format": "Este no es un archivo de copia de Music Training, o está dañado.",
   "backup.error.version": "Esta copia se hizo con una versión más nueva. Actualiza la app e inténtalo de nuevo.",
   "backup.error.create": "No se pudo crear la copia. Inténtalo de nuevo.",
-  "backup.error.save": "No se pudieron restaurar los datos. No se cambió nada en la configuración, los ajustes guardados, las tomas ni las pistas. Inténtalo de nuevo."
+  "backup.error.save": "No se pudieron restaurar los datos. No se cambió nada en las tomas ni las pistas. Inténtalo de nuevo."
 }

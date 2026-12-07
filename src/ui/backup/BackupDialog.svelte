@@ -39,8 +39,6 @@
   let error = $state('');
   let backup: Backup | undefined = $state.raw();
   let chosen: Record<BackupPart, boolean> = $state({
-    settings: true,
-    presets: true,
     takes: true,
     tracks: true,
     audio: true,

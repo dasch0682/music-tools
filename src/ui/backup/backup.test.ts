@@ -36,7 +36,7 @@ function open(storage: StorageApi, props: Record<string, unknown> = {}) {
 }
 async function filled() {
   const st = createStubStorage();
-  await st.put('presets', { id: 'p1', name: 'A', order: 0, toolIds: [] } as never);
+  await st.put('tracks', { id: 'k1' });
   await st.put('takes', { id: 't1' });
   await st.putData(new Blob(['abc'], { type: 'audio/webm' }));
   await st.whenSettled();
@@ -58,7 +58,7 @@ describe('BackupDialog', () => {
     const [file, name] = saveFile.mock.calls[0] as [Blob, string];
     expect(name).toMatch(/^mustrain-\d{4}-\d{2}-\d{2}\.mustrain-backup$/);
     const backup = await readBackup(file);
-    expect(backup.info.counts).toMatchObject({ presets: 1, takes: 1, audio: 1 });
+    expect(backup.info.counts).toMatchObject({ tracks: 1, takes: 1, audio: 1 });
     expect(q('backup-saved')).not.toBeNull();
   });
 
@@ -83,7 +83,7 @@ describe('BackupDialog', () => {
     await click(q('restore-confirm'));
     expect(q('backup-error')?.textContent ?? '').toBe('');
     expect(q('restore-done')).not.toBeNull();
-    expect((await target.list('presets')).map((p) => p.id)).toEqual(['p1']);
+    expect((await target.list('tracks')).map((p) => p.id)).toEqual(['k1']);
     expect((await target.list('takes')).map((p) => p.id)).toEqual(['mine']);
     expect(await target.listData()).toEqual([]);
     await click(q('restore-reload'));
