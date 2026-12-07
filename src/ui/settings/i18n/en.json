@@ -20,5 +20,6 @@
   "settings.setForAll": "Set for all (replaces {count} own values)",
   "settings.invalid": "This value is not allowed.",
   "settings.saveFailed": "Could not save the change. It stays until the app is closed.",
-  "settings.picker.noPreset": "None (show the launch screen)"
+  "settings.picker.noPreset": "None (show the launch screen)",
+  "settings.picker.markerFor": "{marker}: {option}"
 }

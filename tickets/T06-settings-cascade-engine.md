@@ -15,6 +15,6 @@ Issue: #6 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 - [x] All tools: app → tool memory, no preset layer
 - [x] Generic detailed settings UI (app-wide and per tool)
 - [x] Unit tests covering every rule in SPEC §5
-- [x] Language, additional languages and default preset listed in the settings menu with pickers (SPEC §13 D6)
+- [x] Languages (one enabled list with the default marked) and default preset listed in the settings menu with pickers (SPEC §13 D6, D16)
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

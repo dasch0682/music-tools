@@ -33,7 +33,7 @@ export interface SettingDef<T extends SettingValue = SettingValue> {
   /**
    * Not listed in the generic detailed settings UI (internal state, or a setting edited only by
    * its own control). A `json` or free-text setting is listed only when the UI is given a picker
-   * for it (SPEC §13 D6: language, additional languages, default preset).
+   * for it (SPEC §13 D6, D16: enabled languages with the default marked, default preset).
    */
   hidden?: boolean;
 }

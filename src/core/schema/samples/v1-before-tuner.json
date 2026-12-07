@@ -19,6 +19,12 @@
   ],
   "presets": [{ "id": "p1", "name": "Strings", "toolIds": ["tuner"], "order": 0 }],
   "expect": {
-    "ids": ["core.theme", "core.language", "core.handsfree.tapZone", "core.toolMode"]
+    "ids": [
+      "core.theme",
+      "core.language",
+      "core.language.enabled",
+      "core.handsfree.tapZone",
+      "core.toolMode"
+    ]
   }
 }

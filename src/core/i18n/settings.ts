@@ -1,6 +1,10 @@
 import type { SettingDef } from '../settings';
 
-/** The default language; the UI is shown in it (SPEC §4). Overridable per level later (SPEC §5). */
+/**
+ * The default language: the UI is shown in it (SPEC §4). It is the cursor in the enabled
+ * languages (`core.language.enabled`): the quick switch moves it to another enabled language and
+ * keeps the others (SPEC §13 D16).
+ */
 export const language: SettingDef<string> = {
   id: 'core.language',
   type: 'string',
@@ -10,15 +14,17 @@ export const language: SettingDef<string> = {
 };
 
 /**
- * Additional languages for the quick switch (the default language is always enabled). Never
- * contains the default language: `keepDefaultOutOfExtra` removes it (SPEC §13 D15).
+ * The enabled languages, in the order the quick switch shows them (SPEC §4, §13 D16). Always
+ * holds at least one language and always includes the default language (`core.language`, the
+ * cursor): `keepLanguagesConsistent` restores that if anything breaks it. Replaces the former
+ * "additional languages" list (schema v9 migration).
  */
-export const extraLanguages: SettingDef<string[]> = {
-  id: 'core.language.extra',
+export const enabledLanguagesSetting: SettingDef<string[]> = {
+  id: 'core.language.enabled',
   type: 'json',
-  default: [],
+  default: ['en'],
   levels: ['app'],
-  labelKey: 'core.i18n.settings.extraLanguages',
+  labelKey: 'core.i18n.settings.enabledLanguages',
 };
 
 /** Set once the first-launch language screens were completed. */

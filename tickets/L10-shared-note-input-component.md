@@ -9,9 +9,10 @@ Issue: #35 · Labels: `scope:later`, `phase:4`, `tool:core`
 **Blocks:** L11 (#36), L12 (#37), L13 (#38), L16 (#41)
 
 ## Acceptance
-- [ ] Tap on staff
-- [ ] Piano keyboard
-- [ ] Note-name buttons (naming setting)
-- [ ] Play on instrument (mic)
+Levels (SPEC §13 D17): L1 unit/component test, L2 browser test with screenshots, L3 human check.
+- [ ] [L2] Tap on staff
+- [ ] [L2] Piano keyboard
+- [ ] [L2] Note-name buttons (naming setting)
+- [ ] [L3] Play on instrument (mic)
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

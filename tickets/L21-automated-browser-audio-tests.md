@@ -9,9 +9,10 @@ Issue: #67 · Labels: `scope:later`, `phase:0`, `tool:core`
 **Blocks:** none
 
 ## Acceptance
-- [ ] Playwright Chromium project with fake media flags (--use-fake-ui-for-media-stream, --use-fake-device-for-media-stream, --use-file-for-fake-audio-capture, --autoplay-policy); flag behaviour to verify
-- [ ] Automated tests of mic permission and the recording flow (record, save take, play back) using a known audio file
-- [ ] Deterministic scheduling tests of src/core/audio (T13) with OfflineAudioContext
-- [ ] Real audible and hardware latency checks stay manual; checklist documented
+Levels (SPEC §13 D17): L1 unit/component test, L2 browser test with screenshots, L3 human check.
+- [ ] [L2] Playwright Chromium project with fake media flags (--use-fake-ui-for-media-stream, --use-fake-device-for-media-stream, --use-file-for-fake-audio-capture, --autoplay-policy); flag behaviour to verify
+- [ ] [L2] Automated tests of mic permission and the recording flow (record, save take, play back) using a known audio file
+- [ ] [L1] Deterministic scheduling tests of src/core/audio (T13) with OfflineAudioContext
+- [ ] [L3] Real audible and hardware latency checks stay manual; checklist documented
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

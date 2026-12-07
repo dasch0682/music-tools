@@ -4,12 +4,13 @@
   import {
     allTables,
     createTranslate,
+    LANGUAGES,
     enabledLanguages,
-    extraLanguages,
+    enabledLanguagesSetting,
     isLanguage,
+    keepLanguagesConsistent,
     language as languageSetting,
     languageSetupDone,
-    keepDefaultOutOfExtra,
   } from './core/i18n';
   import type { Preset, PresetsApi } from './core/presets';
   import type { SettingsHistoryApi } from './core/history';
@@ -75,20 +76,27 @@
 
   // Language state mirrors the settings (SPEC §4), persisted through the cascade (T06).
   let language = $state(settings.get(languageSetting));
-  let extra = $state(settings.get(extraLanguages));
+  // One ordered list of enabled languages; the default is the cursor in it (SPEC §13 D16).
+  let enabled = $state(settings.get(enabledLanguagesSetting));
   let setupDone = $state(settings.get(languageSetupDone));
-  const languages = $derived(enabledLanguages(language, extra));
+  const languages = $derived(enabledLanguages(language, enabled));
   const t = createTranslate(() => language, allTables);
 
+  /**
+   * First-launch pick and top-bar quick switch: move the default (the cursor) to `code`; the
+   * other enabled languages stay enabled (SPEC §13 D16).
+   */
   function pickLanguage(code: string) {
     if (!isLanguage(code)) return;
     language = code;
     void settings.set(languageSetting, 'app', code);
   }
+  /** End of the first-launch flow: the default plus the picked languages, in app order. */
   function finishSetup(picked: string[]) {
-    extra = picked;
+    const list = LANGUAGES.map((l) => l.code).filter((c) => c === language || picked.includes(c));
+    enabled = list;
     setupDone = true;
-    void settings.set(extraLanguages, 'app', picked);
+    void settings.set(enabledLanguagesSetting, 'app', list);
     void settings.set(languageSetupDone, 'app', true);
   }
 
@@ -124,13 +132,13 @@
 
   onMount(() => {
     // Going back in the settings history, loading a settings file or the settings menu
-    // (SPEC §13 D6) changes values under us.
+    // (SPEC §13 D6, D16) changes values under us.
     const stopLanguage = settings.subscribe(languageSetting, {}, (v) => {
       if (isLanguage(v)) language = v;
     });
-    const stopExtra = settings.subscribe(extraLanguages, {}, (v) => (extra = v));
-    // The default language is never also an additional language (SPEC §13 D15).
-    const stopExtraClean = keepDefaultOutOfExtra(settings);
+    const stopEnabled = settings.subscribe(enabledLanguagesSetting, {}, (v) => (enabled = v));
+    // The enabled list is never empty and always includes the default (SPEC §13 D16).
+    const stopConsistency = keepLanguagesConsistent(settings);
     const stopSetup = settings.subscribe(languageSetupDone, {}, (v) => (setupDone = v));
     const stopPresets = presetsApi.subscribe((list) => (presetList = list));
     // Tests and dev server run without a service worker.
@@ -145,9 +153,9 @@
     const stopResume = resumeOnGesture(audio);
     return () => {
       stopLanguage();
-      stopExtra();
+      stopEnabled();
       stopSetup();
-      stopExtraClean();
+      stopConsistency();
       stopPresets();
       stopTimeout();
       stopResume();

@@ -14,13 +14,17 @@ export function isLanguage(code: unknown): code is LanguageCode {
 }
 
 /**
- * The enabled languages: the default first, then the others in the app's order.
- * Unknown codes and duplicates are dropped; the default is always included.
+ * The enabled languages in their stored order (SPEC §13 D16). Unknown codes and duplicates are
+ * dropped; the default (falls back to `DEFAULT_LANGUAGE` if unknown) is always included: put
+ * first when it is missing. Never empty.
  */
 export function enabledLanguages(
   defaultLanguage: string,
-  extra: readonly unknown[],
+  enabled: readonly unknown[],
 ): LanguageCode[] {
   const first = isLanguage(defaultLanguage) ? defaultLanguage : DEFAULT_LANGUAGE;
-  return [first, ...LANGUAGES.map((l) => l.code).filter((c) => c !== first && extra.includes(c))];
+  const list = enabled.filter(
+    (c, i): c is LanguageCode => isLanguage(c) && enabled.indexOf(c) === i,
+  );
+  return list.includes(first) ? list : [first, ...list];
 }
