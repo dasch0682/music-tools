@@ -18,10 +18,13 @@
     initialTool?: string | undefined;
     /** Shows the data space and the real room left with the app settings (SPEC §13 D12). */
     storage?: Pick<StorageApi, 'dataSpace'> | undefined;
+    /** Opens the cleanup helper (T29) from the data space section. */
+    onCleanup?: (() => void) | undefined;
     t: Translate;
     onClose: () => void;
   }
-  let { settings, tools, toolIds, preset, initialTool, storage, t, onClose }: Props = $props();
+  let { settings, tools, toolIds, preset, initialTool, storage, onCleanup, t, onClose }: Props =
+    $props();
 
   // Picker value: `app`, `preset`, or `tool:<id>`.
   let choice = $state(
@@ -93,7 +96,7 @@
       <SettingsPanel {settings} {defs} {target} {t} />
     {/key}
     {#if storage && target.kind === 'app'}
-      <DataSpace {storage} {settings} {t} />
+      <DataSpace {storage} {settings} {t} {onCleanup} />
     {/if}
   </div>
 </div>
