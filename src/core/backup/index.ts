@@ -1,2 +1,8 @@
 export * from './types';
-export { backupFileName, createBackup, readBackup, restoreBackup } from './backup';
+export {
+  backupFileName,
+  createBackup,
+  readBackup,
+  restoreBackup,
+  type RestoreResult,
+} from './backup';

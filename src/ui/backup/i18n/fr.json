@@ -12,9 +12,10 @@
   "backup.restore.made": "Sauvegarde faite le {date}.",
   "backup.restore.parts": "Quoi restaurer",
   "backup.restore.audioCount": "{count} enregistrements, {size} Mo",
-  "backup.restore.replace": "La restauration remplace les données cochées sur cet appareil par celles du fichier.",
+  "backup.restore.replace": "La restauration ajoute seulement ce qui manque sur cet appareil. Rien de ce qui est ici n'est supprimé, remplacé ou modifié, et ni les réglages ni les préréglages ne sont touchés.",
   "backup.restore.confirm": "Restaurer la sélection",
   "backup.restore.done": "Restauré. Rechargez l'appli pour utiliser les données restaurées.",
+  "backup.restore.summary": "{takes} prises, {tracks} pistes et {audio} enregistrements ajoutés. Les {kept} déjà présents ont été laissés tels quels.",
   "backup.restore.reload": "Recharger maintenant",
   "backup.part.takes": "Prises",
   "backup.part.tracks": "Pistes",
@@ -23,5 +24,5 @@
   "backup.error.format": "Ce n'est pas un fichier de sauvegarde de Music Training, ou il est endommagé.",
   "backup.error.version": "Cette sauvegarde a été faite avec une version plus récente. Mettez l'appli à jour et réessayez.",
   "backup.error.create": "Impossible de créer la sauvegarde. Réessayez.",
-  "backup.error.save": "Impossible de restaurer les données. Rien n'a été modifié dans les prises ou les pistes. Réessayez."
+  "backup.error.save": "Impossible de restaurer les données. Rien n'a changé dans les prises ni les pistes ; les enregistrements déjà ajoutés sont conservés. Réessayez."
 }

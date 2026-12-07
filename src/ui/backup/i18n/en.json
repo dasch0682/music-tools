@@ -12,9 +12,10 @@
   "backup.restore.made": "Backup made {date}.",
   "backup.restore.parts": "What to restore",
   "backup.restore.audioCount": "{count} recordings, {size} MB",
-  "backup.restore.replace": "Restoring replaces the data you tick on this device with the data in the file.",
+  "backup.restore.replace": "Restoring only adds what is missing on this device. Nothing here is deleted, replaced or changed, and no settings or presets are touched.",
   "backup.restore.confirm": "Restore selected",
   "backup.restore.done": "Restored. Reload the app to use the restored data.",
+  "backup.restore.summary": "Added {takes} takes, {tracks} tracks and {audio} recordings. {kept} already here were left as they are.",
   "backup.restore.reload": "Reload now",
   "backup.part.takes": "Takes",
   "backup.part.tracks": "Tracks",
@@ -23,5 +24,5 @@
   "backup.error.format": "This is not a Music Training backup file, or it is damaged.",
   "backup.error.version": "This backup was made with a newer version. Update the app and try again.",
   "backup.error.create": "Could not create the backup. Try again.",
-  "backup.error.save": "Could not restore the data. Nothing was changed in takes or tracks. Try again."
+  "backup.error.save": "Could not restore the data. Nothing was changed in takes or tracks; recordings already added are kept. Try again."
 }

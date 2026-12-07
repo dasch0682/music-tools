@@ -2,7 +2,7 @@ import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
 import { createStubStorage, openStorage, type StorageApi } from '../storage';
 import { backupFileName, createBackup, readBackup, restoreBackup } from './backup';
-import { BackupError, BACKUP_PARTS } from './types';
+import { BackupError, BACKUP_PARTS, BACKUP_VERSION } from './types';
 
 const text = (blob: Blob) =>
   new Promise<string>((resolve, reject) => {
@@ -147,25 +147,105 @@ describe('restore', () => {
     expect(Object.keys(backup.items).sort()).toEqual(['takes', 'tracks']);
   });
 
-  it('restores only the chosen parts; audio is only added, never deleted (D9)', async () => {
+  it('only adds missing ids: never deletes, replaces or changes existing ids (D8, D9)', async () => {
     const file = await createBackup(await filled());
     const target = createStubStorage();
+    // Same ids as in the file but other content, plus items the file does not hold.
+    await target.put('tracks', { id: 'k1', name: 'mine' } as never);
     await target.put('tracks', { id: 'old' });
     await target.put('takes', { id: 'keep-me' });
     const mine = await target.finalId(await target.putData(new Blob(['x'])));
-    await restoreBackup(target, await readBackup(file), ['tracks']);
-    expect((await target.list('tracks')).map((p) => p.id)).toEqual(['k1']);
-    expect((await target.list('takes')).map((p) => p.id)).toEqual(['keep-me']);
-    expect((await target.listData()).map((b) => b.id)).toEqual([mine]);
-
-    await restoreBackup(target, await readBackup(file), ['audio']);
+    const result = await restoreBackup(target, await readBackup(file), BACKUP_PARTS);
+    expect(result.added).toEqual({ takes: 1, tracks: 0, audio: 2 });
+    expect(result.skipped).toEqual({ takes: 0, tracks: 1, audio: 0 });
+    expect(await target.get('tracks', 'k1')).toEqual({ id: 'k1', name: 'mine' });
+    expect((await target.list('tracks')).map((p) => p.id).sort()).toEqual(['k1', 'old']);
+    expect((await target.list('takes')).map((p) => p.id).sort()).toEqual(['keep-me', 't1']);
     expect((await target.listData()).map((b) => b.id).sort()).toEqual(
       [ids.a1, ids.a2, mine].sort(),
     );
+  });
+
+  it('restores only the chosen parts', async () => {
+    const file = await createBackup(await filled());
+    const target = createStubStorage();
+    await target.put('takes', { id: 'keep-me' });
+    await restoreBackup(target, await readBackup(file), ['tracks']);
+    expect((await target.list('tracks')).map((p) => p.id)).toEqual(['k1']);
     expect((await target.list('takes')).map((p) => p.id)).toEqual(['keep-me']);
-    // Restoring the same audio again stores nothing twice.
-    await restoreBackup(target, await readBackup(file), ['audio']);
-    expect(await target.listData()).toHaveLength(3);
+    expect(await target.listData()).toEqual([]);
+
+    const r = await restoreBackup(target, await readBackup(file), ['audio']);
+    expect(r.added.audio).toBe(2);
+    expect((await target.list('takes')).map((p) => p.id)).toEqual(['keep-me']);
+    // Restoring the same file again adds nothing and stores nothing twice.
+    const again = await restoreBackup(target, await readBackup(file), BACKUP_PARTS);
+    expect(again.added).toEqual({ takes: 1, tracks: 0, audio: 0 });
+    expect(again.skipped).toEqual({ takes: 0, tracks: 1, audio: 2 });
+    const third = await restoreBackup(target, await readBackup(file), BACKUP_PARTS);
+    expect(third.added).toEqual({ takes: 0, tracks: 0, audio: 0 });
+    expect(await target.listData()).toHaveLength(2);
+  });
+
+  it('adds nothing twice when the file lists an id twice', async () => {
+    const st = createStubStorage();
+    const header = JSON.stringify({
+      app: 'mustrain-backup',
+      v: 1,
+      createdAt: '2026-12-06T10:00:00.000Z',
+      schemaVersion: 2,
+      items: {
+        takes: [
+          { id: 'a', n: 1 },
+          { id: 'a', n: 2 },
+        ],
+        tracks: [],
+      },
+      audio: [],
+    });
+    const bytes = new TextEncoder().encode(header);
+    const prefix = new Uint8Array(12);
+    prefix.set(new TextEncoder().encode('MUSTBAK\n'));
+    new DataView(prefix.buffer).setUint32(8, bytes.length);
+    const r = await restoreBackup(st, await readBackup(new Blob([prefix, bytes])), ['takes']);
+    expect(r.added.takes).toBe(1);
+    expect(await st.get('takes', 'a')).toEqual({ id: 'a', n: 1 });
+  });
+
+  it('never changes any setting, preset or history entry, and takes no snapshot', async () => {
+    const file = await createBackup(await filled());
+    const target = createStubStorage();
+    await target.put('settings', { id: 'mine', value: 1 } as never);
+    await target.put('presets', { id: 'p9', name: 'Mine' } as never);
+    await target.put('history', { id: 'h1' });
+    const snap = async () =>
+      JSON.stringify(
+        await Promise.all(['settings', 'presets', 'history'].map((s) => target.list(s as never))),
+      );
+    const before = await snap();
+    await restoreBackup(target, await readBackup(file), BACKUP_PARTS);
+    expect(await snap()).toBe(before);
+  });
+
+  it('refuses a file from a newer format outright, writing nothing', async () => {
+    const target = createStubStorage();
+    const header = new TextEncoder().encode(
+      JSON.stringify({ app: 'mustrain-backup', v: BACKUP_VERSION + 1, items: {}, audio: [] }),
+    );
+    const prefix = new Uint8Array(12);
+    prefix.set(new TextEncoder().encode('MUSTBAK\n'));
+    new DataView(prefix.buffer).setUint32(8, header.length);
+    await expect(readBackup(new Blob([prefix, header]))).rejects.toMatchObject({
+      code: 'version',
+    });
+    expect(await target.listData()).toEqual([]);
+  });
+
+  it('the file has a plain format number and is never a link', async () => {
+    const file = await createBackup(await filled());
+    const head = await text(file.slice(0, 200));
+    expect(head).toContain(`"v":${BACKUP_VERSION}`);
+    expect(head).not.toMatch(/https?:|#/);
   });
 
   it('fails with a save error when the data limits refuse the audio', async () => {
