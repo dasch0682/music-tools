@@ -36,6 +36,23 @@ export const MIGRATIONS: readonly MigrationStep[] = [
     summary:
       'Payloads made before settings were versioned. Version 1 covers every setting present at T27, so nothing is renamed, removed or converted.',
   },
+  {
+    from: 1,
+    to: 2,
+    summary:
+      'T15 Tuner Listen mode: shared A4 reference (default 440 Hz), transposition (default concert) and note naming (default: follow the language); Tuner sensitivity (default 50) and feature visibility (default shown). Nothing is renamed, removed or converted.',
+    added: [
+      'core.music.a4',
+      'core.music.noteNaming',
+      'core.music.transposition',
+      'tuner.feature.cents',
+      'tuner.feature.needle',
+      'tuner.feature.note',
+      'tuner.feature.reference',
+      'tuner.feature.sensitivity',
+      'tuner.sensitivity',
+    ],
+  },
 ];
 
 /** Something with a setting id and a value (setting entries, shared entries). */

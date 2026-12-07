@@ -1,0 +1,12 @@
+{
+  "core.music.settings.a4": "Referencia La4 (Hz)",
+  "core.music.settings.transposition": "Transposición",
+  "core.music.transposition.concert": "Tono de concierto (Do)",
+  "core.music.transposition.Bb": "Instrumento en Si♭",
+  "core.music.transposition.Eb": "Instrumento en Mi♭",
+  "core.music.transposition.F": "Instrumento en Fa",
+  "core.music.settings.noteNaming": "Nombres de notas",
+  "core.music.noteNaming.auto": "Según el idioma",
+  "core.music.noteNaming.letters": "Letras (C D E)",
+  "core.music.noteNaming.solfege": "Solfeo (Do Re Mi)"
+}

@@ -9,10 +9,10 @@ Issue: #15 · Labels: `scope:mvp`, `phase:1`, `tool:tuner`
 **Blocks:** T16 (#16), T17 (#17)
 
 ## Acceptance
-- [ ] Pitch detection robust for wind, strings, voice; documented algorithm
-- [ ] Needle + note name + cents
-- [ ] Sensitivity / noise threshold
-- [ ] A4 and transposition from cascade
-- [ ] Basic features: note, needle; rest under More
+- [x] Pitch detection robust for wind, strings, voice; documented algorithm
+- [x] Needle + note name + cents
+- [x] Sensitivity / noise threshold
+- [x] A4 and transposition from cascade
+- [x] Basic features: note, needle; rest under More
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

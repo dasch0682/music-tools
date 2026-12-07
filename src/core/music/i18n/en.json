@@ -1,0 +1,12 @@
+{
+  "core.music.settings.a4": "A4 reference (Hz)",
+  "core.music.settings.transposition": "Transposition",
+  "core.music.transposition.concert": "Concert pitch (C)",
+  "core.music.transposition.Bb": "B♭ instrument",
+  "core.music.transposition.Eb": "E♭ instrument",
+  "core.music.transposition.F": "F instrument",
+  "core.music.settings.noteNaming": "Note names",
+  "core.music.noteNaming.auto": "Follow the language",
+  "core.music.noteNaming.letters": "Letters (C D E)",
+  "core.music.noteNaming.solfege": "Solfège (Do Re Mi)"
+}

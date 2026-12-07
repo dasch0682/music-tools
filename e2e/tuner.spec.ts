@@ -1,0 +1,63 @@
+import { writeFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { expect, test } from '@playwright/test';
+import { startApp } from './helpers';
+
+/**
+ * Tuner Listen mode in a real browser (T15). Chromium's fake microphone plays a generated WAV
+ * file (a 220 Hz string-like tone, A3), so no audio device is needed in CI.
+ */
+function wav(frequency: number, seconds: number, rate = 48000): Buffer {
+  const n = Math.round(seconds * rate);
+  const data = Buffer.alloc(n * 2);
+  for (let i = 0; i < n; i++) {
+    let v = 0;
+    for (let k = 1; k <= 8; k++) v += Math.sin((2 * Math.PI * frequency * k * i) / rate) / k;
+    data.writeInt16LE(Math.round(v * 0.25 * 32767 * 0.5), i * 2);
+  }
+  const header = Buffer.alloc(44);
+  header.write('RIFF', 0);
+  header.writeUInt32LE(36 + data.length, 4);
+  header.write('WAVE', 8);
+  header.write('fmt ', 12);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20); // PCM
+  header.writeUInt16LE(1, 22); // mono
+  header.writeUInt32LE(rate, 24);
+  header.writeUInt32LE(rate * 2, 28);
+  header.writeUInt16LE(2, 32);
+  header.writeUInt16LE(16, 34);
+  header.write('data', 36);
+  header.writeUInt32LE(data.length, 40);
+  return Buffer.concat([header, data]);
+}
+
+const file = join(mkdtempSync(join(tmpdir(), 'mustrain-tuner-')), 'a3.wav');
+writeFileSync(file, wav(220, 3));
+
+test.use({
+  launchOptions: {
+    ...(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {}),
+    args: [
+      '--use-fake-ui-for-media-stream',
+      '--use-fake-device-for-media-stream',
+      `--use-file-for-fake-audio-capture=${file}`,
+      '--autoplay-policy=no-user-gesture-required',
+    ],
+  },
+  permissions: ['microphone'],
+});
+
+test('tuner listens to the microphone and shows note, needle and cents', async ({ page }) => {
+  await startApp(page);
+  await page.getByTestId('launch-all').click();
+  await expect(page.getByRole('tab', { name: 'Tuner' })).toBeVisible();
+  await expect(page.getByTestId('tuner-needle')).toBeVisible();
+  await page.getByTestId('tuner-toggle').click();
+  await expect(page.getByTestId('tuner-note')).toHaveText('A3', { timeout: 10_000 });
+  await page.getByTestId('more').locator('summary').click();
+  await expect(page.getByTestId('tuner-cents')).toContainText(/22\d\.\d Hz/);
+  await page.getByTestId('tuner-toggle').click();
+  await expect(page.getByTestId('tuner-note')).toHaveText('–');
+});
