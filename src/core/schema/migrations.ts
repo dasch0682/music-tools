@@ -136,20 +136,27 @@ export const MIGRATIONS: readonly MigrationStep[] = [
     from: 7,
     to: 8,
     summary:
+      'T24 Looper: feature visibility of the track list (default shown). Nothing is renamed, removed or converted.',
+    added: ['looper.feature.tracks'],
+  },
+  {
+    from: 8,
+    to: 9,
+    summary:
       'SPEC §13 D16 languages model: the additional languages (core.language.extra) become the ordered list of enabled languages (core.language.enabled), which always includes the default language (core.language, unchanged). New list = old default first, then the old additional languages in app order; default kept.',
     renamed: { 'core.language.extra': 'core.language.enabled' },
     reinterpreted: ['core.language.enabled'],
-    adjust: languagesV8,
+    adjust: languagesV9,
   },
 ];
 
 /**
- * Step 7 -> 8 (D16): build `core.language.enabled` from the old default (`core.language`, else
+ * Step 8 -> 9 (D16): build `core.language.enabled` from the old default (`core.language`, else
  * `en`) and the old additional languages (already renamed to `core.language.enabled`), in the
  * order the old quick switch showed them: default first, then the others in app order. Frozen
  * with the language list of that version; do not change.
  */
-function languagesV8<E extends HasSetting>(entries: readonly E[]): E[] {
+function languagesV9<E extends HasSetting>(entries: readonly E[]): E[] {
   const CODES = ['en', 'es', 'fr'];
   const slot = (e: E) => JSON.stringify({ ...e, id: 0, value: 0 });
   const slots = new Map<string, { language?: E; enabled?: E }>();

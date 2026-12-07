@@ -36,9 +36,9 @@
     "levels": ["app"]
   },
   {
-    "id": "core.language.enabled",
+    "id": "core.language.extra",
     "type": "json",
-    "default": ["en"],
+    "default": [],
     "levels": ["app"]
   },
   {
@@ -193,6 +193,12 @@
     "levels": ["app", "piece", "preset", "tool"],
     "min": 0,
     "max": 100
+  },
+  {
+    "id": "looper.feature.tracks",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
   },
   {
     "id": "metronome.accents",

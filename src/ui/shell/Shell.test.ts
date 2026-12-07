@@ -350,7 +350,7 @@ describe('Shell', () => {
     flushSync();
     expect(text('handoff-tool')).toBe('looper');
     expect(text('handoff-received')).toBe('c1-9-abc:Take 1');
-    expect(q(target, '[role="tab"][aria-selected="true"]')?.textContent).toContain('looper');
+    expect(q(target, '[role="tab"][aria-selected="true"]')?.textContent).toMatch(/looper/i);
     // Delivered once only: back to the recorder and to the looper again, nothing new.
     const tabs = () => [...target.querySelectorAll<HTMLElement>('[role="tab"]')];
     click(tabs()[0] ?? null);

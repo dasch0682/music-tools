@@ -1,6 +1,6 @@
 {
-  "note": "A settings file of schema version 7 (before D16 replaced the additional languages with one ordered list of enabled languages). Loaded through the 7 -> 8 migration: default es + additional [fr, en] become enabled [es, en, fr], default kept.",
-  "schemaVersion": 7,
+  "note": "A settings file of schema version 8 (before D16 replaced the additional languages with one ordered list of enabled languages). Loaded through the 8 -> 9 migration: default es + additional [fr, en] become enabled [es, en, fr], default kept.",
+  "schemaVersion": 8,
   "entries": [
     {
       "id": "core.language",
