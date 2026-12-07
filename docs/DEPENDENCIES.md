@@ -25,6 +25,7 @@ flowchart LR
     T28["T28 Data backup file and add-only restore"]
     T29["T29 Cleanup helper"]
     L20["L20 Settings merge"]
+    L21["L21 Automated browser audio tests"]
   end
   subgraph P1[Phase 1]
     T15["T15 Tuner: Listen mode"]
@@ -156,8 +157,10 @@ flowchart LR
   T02 --> T29
   T04 --> T29
   T27 --> L20
+  T13 --> L21
+  T23 --> L21
   classDef later stroke-dasharray: 5 5
-  class L01,L02,L03,L04,L05,L06,L07,L08,L09,L10,L11,L12,L13,L14,L15,L16,L17,L18,L20 later
+  class L01,L02,L03,L04,L05,L06,L07,L08,L09,L10,L11,L12,L13,L14,L15,L16,L17,L18,L20,L21 later
 ```
 
 | Ticket | Issue | Phase | Scope | Blocked by |
@@ -210,3 +213,4 @@ flowchart LR
 | T28 Data backup file and add-only restore | #63 | 0 | mvp | T26, T09 |
 | T29 Cleanup helper | #64 | 0 | mvp | T26, T02, T04 |
 | L20 Settings merge | #65 | 0 | later | T27 |
+| L21 Automated browser audio tests | #67 | 0 | later | T13, T23 |

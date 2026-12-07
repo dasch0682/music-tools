@@ -70,6 +70,7 @@
 - Data is immutable and addressed by its content id. Edits store new content (new id); never overwrite or delete data in place. Items hold pointers (ids), not bytes.
 - Never delete data automatically. Data is deleted only from the cleanup helper after the user confirms, and never while something points to it. At the space limit, refuse new data and offer the cleanup helper.
 - Data restore only adds missing ids; it never deletes, replaces or changes settings.
+- Data gets a temporary id at once, reconciled to its content id after background hashing (D13). Limits: data space (D12) and per file (D14).
 - "Unused" age counts from when the last pointer was removed (D10). Settings snapshots and history are settings: never in the data storage bar or the data space limit (D11).
 
 ## Folders
@@ -95,4 +96,6 @@
 - Unit/component tests sit next to the code: `foo.ts` → `foo.test.ts` (Vitest, jsdom).
 - Each acceptance item of a ticket gets at least one test (unit, or e2e when it is about the running app).
 - E2E specs (`e2e/*.spec.ts`) stay few and fast: smoke and main user flows.
+- Data and storage code (T26 and later): thorough unit tests plus automatic Playwright browser tests of CRUD, temporary-id reconciliation, pointers and limits, so no human review is needed for it.
+- Never assert browser support or performance (codecs, hashing speed, quotas) without measuring; report measurements in the PR.
 - Audio and microphone code: test the pure logic (timing, pitch maths) with unit tests; do not rely on real audio devices in CI.

@@ -3,7 +3,8 @@
  *
  * To be reworked by T26 (#61), SPEC §13 D9: data becomes immutable with content-derived ids,
  * items hold pointers, unused data is deleted only after user confirmation, and a space limit
- * applies. Until then `putBlob`/`deleteBlob` take caller-chosen ids; do not build new
+ * applies (D12), plus a per-file limit (D14); content ids come from background hashing with
+ * temporary ids reconciled afterwards (D13). Until then `putBlob`/`deleteBlob` take caller-chosen ids; do not build new
  * features on overwriting or deleting blobs.
  */
 

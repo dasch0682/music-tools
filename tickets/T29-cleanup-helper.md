@@ -9,7 +9,7 @@ Issue: #64 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 **Blocks:** T23 (#23), T25 (#25)
 
 ## Acceptance
-- [ ] Storage bar covers data only: used / unused / free before the space limit; settings snapshots and history are not shown (SPEC §13 D11)
+- [ ] Storage bar covers data only: used / unused / free before the space limit, with the limit and the real room left shown (SPEC §13 D11, D12)
 - [ ] Tab 'Unused for over a month': data not pointed to by anything for over a month, counted from when the last pointer was removed (date recorded by T26, SPEC §13 D10), with size, age and listen
 - [ ] Tab 'Largest 10 files': sorted by size; used ones shown but not deletable there
 - [ ] Tick items and confirm 'Delete selected (N MB)'; used data is never offered for deletion

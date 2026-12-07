@@ -19,5 +19,6 @@ Issue: #62 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 - [ ] Overrides for a piece the app does not have: ignored, with a notice
 - [ ] Settings file split out of the T09 backup: settings and presets only, no data
 - [ ] CI test fails when a setting is added, renamed, removed or reinterpreted without a settings schema version bump and a migration step; each migration has a test that loads an old sample file
+- [ ] The first settings schema version covers every setting present when T27 merges (incl. the T26 data-space and per-file limits)
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)
