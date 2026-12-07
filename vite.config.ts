@@ -5,8 +5,8 @@ import { readFileSync } from 'node:fs';
 import { BASE_PATH } from './src/core/deploy';
 import { pwaPlugin } from './src/core/pwa/vite-plugin';
 
-// Playwright only (`webServer.env` in playwright.config.ts): also build the test harness page
-// `e2e/harness/data.html`. The deployed build never contains it.
+// Playwright only (`webServer.env` in playwright.config.ts): also build the test harness pages
+// `e2e/harness/data.html` and `e2e/harness/player.html`. The deployed build never contains them.
 const withHarness = process.env.MUSTRAIN_E2E_HARNESS === '1';
 
 // App version for settings payloads (T27): from package.json, replaced at build time.
@@ -28,6 +28,7 @@ export default defineConfig({
           input: {
             main: resolve(import.meta.dirname, 'index.html'),
             harness: resolve(import.meta.dirname, 'e2e/harness/data.html'),
+            player: resolve(import.meta.dirname, 'e2e/harness/player.html'),
           },
         },
       }
