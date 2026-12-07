@@ -70,6 +70,7 @@
 - Data is immutable and addressed by its content id. Edits store new content (new id); never overwrite or delete data in place. Items hold pointers (ids), not bytes.
 - Never delete data automatically. Data is deleted only from the cleanup helper after the user confirms, and never while something points to it. At the space limit, refuse new data and offer the cleanup helper.
 - Data restore only adds missing ids; it never deletes, replaces or changes settings.
+- "Unused" age counts from when the last pointer was removed (D10). Settings snapshots and history are settings: never in the data storage bar or the data space limit (D11).
 
 ## Folders
 - `src/core/<area>/` — shared, tool-independent code (e.g. `audio`, `music`, `storage`, `settings`, `i18n`, `pwa`). Plain TypeScript where possible; no UI in `audio` or `music`.
