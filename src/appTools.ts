@@ -1,5 +1,6 @@
 import { createToolRegistry, type ToolRegistry } from './core/tools';
 import { droneTool } from './tools/drone';
+import { looperTool } from './tools/looper';
 import { metronomeTool } from './tools/metronome';
 import { recorderTool } from './tools/recorder';
 import { tunerTool } from './tools/tuner';
@@ -15,5 +16,6 @@ export function createAppToolRegistry(): ToolRegistry {
   registry.register(metronomeTool);
   registry.register(droneTool);
   registry.register(recorderTool);
+  registry.register(looperTool);
   return registry;
 }

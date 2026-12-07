@@ -126,6 +126,13 @@ export const MIGRATIONS: readonly MigrationStep[] = [
       'recorder.feature.takes',
     ],
   },
+  {
+    from: 7,
+    to: 8,
+    summary:
+      'T24 Looper: feature visibility of the track list (default shown). Nothing is renamed, removed or converted.',
+    added: ['looper.feature.tracks'],
+  },
 ];
 
 /** Something with a setting id and a value (setting entries, shared entries). */
