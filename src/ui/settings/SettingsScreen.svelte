@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { SettingsApi } from '../../core/settings';
   import type { Translate } from '../../core/i18n';
+  import type { StorageApi } from '../../core/storage';
+  import { DataSpace } from '../storage';
   import SettingsPanel from './SettingsPanel.svelte';
   import { defsForTarget, type SettingsTarget } from './select';
 
@@ -14,10 +16,12 @@
     preset?: { id: string; name: string } | undefined;
     /** Tool shown first; else the whole app. */
     initialTool?: string | undefined;
+    /** Shows the data space and the real room left with the app settings (SPEC §13 D12). */
+    storage?: Pick<StorageApi, 'dataSpace'> | undefined;
     t: Translate;
     onClose: () => void;
   }
-  let { settings, tools, toolIds, preset, initialTool, t, onClose }: Props = $props();
+  let { settings, tools, toolIds, preset, initialTool, storage, t, onClose }: Props = $props();
 
   // Picker value: `app`, `preset`, or `tool:<id>`.
   let choice = $state(
@@ -88,6 +92,9 @@
     {#key choice}
       <SettingsPanel {settings} {defs} {target} {t} />
     {/key}
+    {#if storage && target.kind === 'app'}
+      <DataSpace {storage} {settings} {t} />
+    {/if}
   </div>
 </div>
 

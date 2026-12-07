@@ -14,13 +14,16 @@ const text = (blob: Blob) =>
     reader.readAsText(blob);
   });
 
+/** Content ids of the two audio files of `filled`. */
+const ids: { a1: string; a2: string } = { a1: '', a2: '' };
+
 async function filled(st: StorageApi = createStubStorage()) {
   await st.put('settings', { id: 's1', value: 7 } as never);
   await st.put('presets', { id: 'p1', name: 'Warm-up', order: 0, toolIds: ['tuner'] } as never);
   await st.put('takes', { id: 't1', pieceId: 'piece1' });
   await st.put('tracks', { id: 'k1' });
-  await st.putBlob('a1', new Blob(['hello'], { type: 'audio/webm' }), { pieceId: 'piece1' });
-  await st.putBlob('a2', new Blob(['world!'], { type: 'audio/ogg' }));
+  ids.a1 = await st.finalId(await st.putData(new Blob(['hello'], { type: 'audio/webm' })));
+  ids.a2 = await st.finalId(await st.putData(new Blob(['world!'], { type: 'audio/ogg' })));
   return st;
 }
 
@@ -40,10 +43,10 @@ describe('backup file', () => {
       audioBytes: 11,
     });
     expect(backup.items.takes).toEqual([{ id: 't1', pieceId: 'piece1' }]);
-    const a1 = backup.audio.find((a) => a.id === 'a1');
-    expect(a1?.meta).toEqual({ mimeType: 'audio/webm', size: 5, pieceId: 'piece1' });
+    const a1 = backup.audio.find((a) => a.id === ids.a1);
+    expect(a1?.meta).toEqual({ mimeType: 'audio/webm', size: 5 });
     expect(a1 && (await text(a1.blob))).toBe('hello');
-    const a2 = backup.audio.find((a) => a.id === 'a2');
+    const a2 = backup.audio.find((a) => a.id === ids.a2);
     expect(a2 && (await text(a2.blob))).toBe('world!');
   });
 
@@ -87,10 +90,11 @@ describe('restore', () => {
     for (const store of ['settings', 'presets', 'takes', 'tracks'] as const) {
       expect(await tablet.list(store)).toEqual(await phone.list(store));
     }
-    expect((await tablet.listBlobs()).map((b) => b.id).sort()).toEqual(['a1', 'a2']);
-    const got = await tablet.getBlob('a1');
+    // Same bytes give the same content ids on the other device.
+    expect((await tablet.listData()).map((d) => d.id).sort()).toEqual([ids.a1, ids.a2].sort());
+    const got = await tablet.getData(ids.a1);
     expect(got && (await text(got.blob))).toBe('hello');
-    expect((await tablet.getBlob('a1'))?.meta.pieceId).toBe('piece1');
+    expect(got?.info.mimeType).toBe('audio/webm');
   });
 
   it('moves items through IndexedDB databases', async () => {
@@ -114,21 +118,35 @@ describe('restore', () => {
     expect(presetsB.list().map((p) => p.name)).toEqual(['Warm-up']);
   });
 
-  it('restores only the chosen parts and replaces them', async () => {
+  it('restores only the chosen parts; audio is only added, never deleted (D9)', async () => {
     const file = await createBackup(await filled());
     const target = createStubStorage();
     await target.put('presets', { id: 'old', name: 'Old', order: 0, toolIds: [] } as never);
     await target.put('takes', { id: 'keep-me' });
-    await target.putBlob('stale', new Blob(['x']));
+    const mine = await target.finalId(await target.putData(new Blob(['x'])));
     await restoreBackup(target, await readBackup(file), ['presets']);
     expect((await target.list('presets')).map((p) => p.id)).toEqual(['p1']);
     expect((await target.list('takes')).map((p) => p.id)).toEqual(['keep-me']);
     expect(await target.list('settings')).toEqual([]);
-    expect((await target.listBlobs()).map((b) => b.id)).toEqual(['stale']);
+    expect((await target.listData()).map((b) => b.id)).toEqual([mine]);
 
     await restoreBackup(target, await readBackup(file), ['audio']);
-    expect((await target.listBlobs()).map((b) => b.id).sort()).toEqual(['a1', 'a2']);
+    expect((await target.listData()).map((b) => b.id).sort()).toEqual(
+      [ids.a1, ids.a2, mine].sort(),
+    );
     expect((await target.list('takes')).map((p) => p.id)).toEqual(['keep-me']);
+    // Restoring the same audio again stores nothing twice.
+    await restoreBackup(target, await readBackup(file), ['audio']);
+    expect(await target.listData()).toHaveLength(3);
+  });
+
+  it('fails with a save error when the data limits refuse the audio', async () => {
+    const file = await createBackup(await filled());
+    const target = createStubStorage();
+    target.setDataLimits({ maxDataBytes: 6 });
+    await expect(restoreBackup(target, await readBackup(file), ['audio'])).rejects.toMatchObject({
+      code: 'save',
+    });
   });
 
   it('leaves items unchanged when the atomic write fails', async () => {

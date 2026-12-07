@@ -1,0 +1,8 @@
+{
+  "storage.space.title": "Data space",
+  "storage.space.summary": "Data: {total} MB of {limit} MB ({unused} MB unused)",
+  "storage.space.room": "Room left: {room} MB",
+  "storage.space.warn": "Data space is nearly full.",
+  "storage.space.full": "Data space is full. New recordings and imports are refused until you free space or raise the limit. Nothing is deleted automatically.",
+  "storage.space.hint": "Only recordings, tracks and other data count. Settings and presets do not."
+}

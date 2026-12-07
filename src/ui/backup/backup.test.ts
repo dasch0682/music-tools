@@ -38,7 +38,8 @@ async function filled() {
   const st = createStubStorage();
   await st.put('presets', { id: 'p1', name: 'A', order: 0, toolIds: [] } as never);
   await st.put('takes', { id: 't1' });
-  await st.putBlob('a1', new Blob(['abc'], { type: 'audio/webm' }));
+  await st.putData(new Blob(['abc'], { type: 'audio/webm' }));
+  await st.whenSettled();
   return st;
 }
 
@@ -84,7 +85,7 @@ describe('BackupDialog', () => {
     expect(q('restore-done')).not.toBeNull();
     expect((await target.list('presets')).map((p) => p.id)).toEqual(['p1']);
     expect((await target.list('takes')).map((p) => p.id)).toEqual(['mine']);
-    expect(await target.listBlobs()).toEqual([]);
+    expect(await target.listData()).toEqual([]);
     await click(q('restore-reload'));
     expect(onReload).toHaveBeenCalled();
   });

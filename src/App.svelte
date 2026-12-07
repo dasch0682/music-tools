@@ -12,7 +12,7 @@
   } from './core/i18n';
   import { toolMode, type Preset, type PresetsApi } from './core/presets';
   import type { SettingScope, SettingsApi } from './core/settings';
-  import type { StorageApi } from './core/storage';
+  import { connectDataLimits, type StorageApi } from './core/storage';
   import { registerServiceWorker, type UpdateControls } from './core/pwa';
   import { createToolRegistry, registerToolFeatures } from './core/tools';
   import {
@@ -40,6 +40,8 @@
     presets: PresetsApi;
     /** Storage for backup and restore; omitted when it could not be opened (`main.ts`). */
     storage?: StorageApi | undefined;
+    /** Quota the browser reported at start (bytes), for the data space default (SPEC §13 D12). */
+    storageQuota?: number | undefined;
   }
   const props: Props = $props();
   // One settings engine for the app's lifetime.
@@ -58,6 +60,12 @@
   settings.register(textSize);
   settings.register(wakeLockTimeoutMinutes);
   for (const def of handsFreeSettings) settings.register(def);
+  // Data space and per-file limits (T26); they drive the storage limits for the app's lifetime.
+  connectDataLimits(
+    settings,
+    storage,
+    untrack(() => props.storageQuota),
+  );
   // Feature visibility settings of every registered tool (T11); tool tickets register their tools above this line.
   for (const tool of registry.list()) registerToolFeatures(settings, tool);
   const audio = createAudioCore();

@@ -1,0 +1,8 @@
+{
+  "storage.space.title": "Espace pour les données",
+  "storage.space.summary": "Données : {total} Mo sur {limit} Mo ({unused} Mo inutilisés)",
+  "storage.space.room": "Place restante : {room} Mo",
+  "storage.space.warn": "L’espace pour les données est presque plein.",
+  "storage.space.full": "L’espace pour les données est plein. Les nouveaux enregistrements et imports sont refusés tant que vous ne libérez pas de place ou n’augmentez pas la limite. Rien n’est supprimé automatiquement.",
+  "storage.space.hint": "Seuls les enregistrements, pistes et autres données comptent. Les réglages et préréglages ne comptent pas."
+}
