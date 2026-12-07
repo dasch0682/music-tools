@@ -78,6 +78,22 @@ export const MIGRATIONS: readonly MigrationStep[] = [
       'metronome.unit',
     ],
   },
+  {
+    from: 4,
+    to: 5,
+    summary:
+      'T19 Metronome: subdivision (default none), swing (default 50 % = straight), click sound (default beep), silent mode (default off), vibration (default off) and feature visibility of subdivisions, silent mode and click sound (default shown). Nothing is renamed, removed or converted.',
+    added: [
+      'metronome.feature.silent',
+      'metronome.feature.sound',
+      'metronome.feature.subdivisions',
+      'metronome.silent',
+      'metronome.sound',
+      'metronome.subdivision',
+      'metronome.swing',
+      'metronome.vibrate',
+    ],
+  },
 ];
 
 /** Something with a setting id and a value (setting entries, shared entries). */

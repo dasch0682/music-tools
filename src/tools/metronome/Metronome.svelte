@@ -5,14 +5,21 @@
   import { Feature, More } from '../../ui/features';
   import type { Click } from './clock';
   import { MAX_BEATS, MIN_BEATS, accentsFor, nextAccent, type Accent } from './meter';
-  import { createMetronome, type MetronomeStart } from './player';
+  import { SOUNDS, createMetronome, type ClickSound, type MetronomeStart } from './player';
   import {
     accentsSetting,
     beatsSetting,
     countInSetting,
+    silentSetting,
+    soundSetting,
+    subdivisionSetting,
+    swingSetting,
     tempoSetting,
     unitSetting,
+    vibrateSetting,
   } from './settings';
+  import { MAX_SWING, MIN_SWING, SUBDIVISIONS, swings, type Subdivision } from './subdivision';
+  import { canVibrate, vibrate, vibrationFor } from './vibration';
   import { MAX_TEMPO, MIN_TEMPO, clampTempo, createTapTempo } from './tempo';
 
   let { ctx }: ToolProps = $props();
@@ -26,6 +33,11 @@
   let unit = $state(unitSetting.default);
   let stored = $state<readonly Accent[]>(accentsSetting.default);
   let countIn = $state(countInSetting.default);
+  let subdivision = $state<Subdivision>(subdivisionSetting.default);
+  let swing = $state(swingSetting.default);
+  let sound = $state<ClickSound>(soundSetting.default);
+  let silent = $state(silentSetting.default);
+  let vibrateOn = $state(vibrateSetting.default);
   $effect(() => {
     if (!settings) return;
     const offs = [
@@ -34,6 +46,11 @@
       settings.subscribe(unitSetting, scope, (v) => (unit = v)),
       settings.subscribe(accentsSetting, scope, (v) => (stored = v)),
       settings.subscribe(countInSetting, scope, (v) => (countIn = v)),
+      settings.subscribe(subdivisionSetting, scope, (v) => (subdivision = v)),
+      settings.subscribe(swingSetting, scope, (v) => (swing = v)),
+      settings.subscribe(soundSetting, scope, (v) => (sound = v)),
+      settings.subscribe(silentSetting, scope, (v) => (silent = v)),
+      settings.subscribe(vibrateSetting, scope, (v) => (vibrateOn = v)),
     ];
     return () => offs.forEach((off) => off());
   });
@@ -42,20 +59,34 @@
 
   type Status = 'idle' | 'countIn' | 'playing' | Exclude<MetronomeStart, 'ok'>;
   let status = $state<Status>('idle');
+  /** The click just heard (visual beat); `n` counts clicks so each one restarts the pulse. */
+  let shown = $state<{ beat: number; sub: number; loud: boolean; n: number } | undefined>();
+  const vibrationAvailable = canVibrate();
   const metronome = audio
     ? createMetronome(audio, (click: Click) => {
-        if (status === 'countIn' || status === 'playing')
-          status = click.countIn ? 'countIn' : 'playing';
+        if (status !== 'countIn' && status !== 'playing') return;
+        status = click.countIn ? 'countIn' : 'playing';
+        shown = {
+          beat: click.beat,
+          sub: click.sub,
+          loud: click.accent === 'loud',
+          n: (shown?.n ?? 0) + 1,
+        };
+        if (vibrateOn) vibrate(vibrationFor(click));
       })
     : undefined;
 
-  // Changes reach a running metronome at the next beat.
+  // Changes reach a running metronome at the next beat (sound changes at the next click).
   $effect(() => metronome?.setTempo(tempo));
   $effect(() => metronome?.setMeter(beats, accents));
+  $effect(() => metronome?.setSubdivision(subdivision, swing));
+  $effect(() => metronome?.setSound(sound));
+  $effect(() => metronome?.setSilent(silent));
 
   function stop() {
     metronome?.stop();
     status = 'idle';
+    shown = undefined;
   }
 
   async function start() {
@@ -64,7 +95,16 @@
       return;
     }
     status = countIn > 0 ? 'countIn' : 'playing';
-    const result = await metronome.start({ tempo, beats, accents, countInBars: countIn });
+    const result = await metronome.start({
+      tempo,
+      beats,
+      accents,
+      countInBars: countIn,
+      subdivision,
+      swing,
+      sound,
+      silent,
+    });
     if (result !== 'ok') status = result;
   }
 
@@ -95,6 +135,31 @@
   function setCountIn(value: number) {
     countIn = value;
     save(countInSetting, value);
+  }
+  function setSubdivision(value: string) {
+    const option = subdivisionSetting.options?.find((o) => o.value === value);
+    if (!option) return;
+    subdivision = option.value;
+    save(subdivisionSetting, option.value);
+  }
+  function setSwing(value: number) {
+    if (!Number.isFinite(value)) return;
+    swing = Math.min(MAX_SWING, Math.max(MIN_SWING, Math.round(value)));
+    save(swingSetting, swing);
+  }
+  function setSound(value: string) {
+    const option = soundSetting.options?.find((o) => o.value === value);
+    if (!option) return;
+    sound = option.value;
+    save(soundSetting, option.value);
+  }
+  function setSilent(value: boolean) {
+    silent = value;
+    save(silentSetting, value);
+  }
+  function setVibrate(value: boolean) {
+    vibrateOn = value;
+    save(vibrateSetting, value);
   }
   function cycleAccent(i: number) {
     const next = accents.slice();
@@ -138,6 +203,25 @@
 
 <section class="metronome" data-testid="metronome">
   <p class="status" data-testid="metronome-status" aria-live="polite">{message}</p>
+
+  <!-- Visual beat: the beat number pulses on every beat; subdivisions show as a smaller dot. -->
+  <div
+    class="pulse"
+    class:on={shown !== undefined}
+    class:loud={shown?.loud && shown.sub === 0}
+    data-testid="metronome-pulse"
+    data-beat={shown ? shown.beat + 1 : ''}
+    data-sub={shown?.sub ?? ''}
+    aria-hidden="true"
+  >
+    {#key shown?.n}
+      {#if shown}
+        <span class={shown.sub === 0 ? 'mark beat-mark' : 'mark sub-mark'}>
+          {shown.sub === 0 ? shown.beat + 1 : '•'}
+        </span>
+      {/if}
+    {/key}
+  </div>
 
   <Feature {features} id="tempo">
     <div class="tempo">
@@ -225,8 +309,10 @@
           <button
             type="button"
             class="beat {accent}"
+            class:now={shown?.beat === i && running}
             data-testid="metronome-beat"
             data-accent={accent}
+            data-now={shown?.beat === i && running ? 'true' : undefined}
             aria-label={t('metronome.accents.beat', {
               beat: i + 1,
               accent: t(`metronome.accent.${accent}`),
@@ -240,6 +326,66 @@
       {/each}
     </ol>
     <p class="hint">{t('metronome.accents.hint')}</p>
+  </Feature>
+
+  <Feature {features} id="subdivisions">
+    <div class="row">
+      <label class="detail">
+        <span>{t('metronome.subdivision.label')}</span>
+        <select
+          value={subdivision}
+          data-testid="metronome-subdivision"
+          onchange={(e) => setSubdivision(e.currentTarget.value)}
+        >
+          {#each SUBDIVISIONS as v (v)}
+            <option value={v}>{t(`metronome.subdivision.${v}`)}</option>
+          {/each}
+        </select>
+      </label>
+      <label class="detail">
+        <span>{t('metronome.swing.label', { percent: swing })}</span>
+        <input
+          type="range"
+          min={MIN_SWING}
+          max={MAX_SWING}
+          step="1"
+          value={swing}
+          disabled={!swings(subdivision)}
+          data-testid="metronome-swing"
+          oninput={(e) => setSwing(Number(e.currentTarget.value))}
+        />
+      </label>
+    </div>
+    {#if !swings(subdivision)}
+      <p class="hint">{t('metronome.swing.hint')}</p>
+    {/if}
+  </Feature>
+
+  <Feature {features} id="silent">
+    <div class="row">
+      <label class="check">
+        <input
+          type="checkbox"
+          checked={silent}
+          data-testid="metronome-silent"
+          onchange={(e) => setSilent(e.currentTarget.checked)}
+        />
+        <span>{t('metronome.silent.label')}</span>
+      </label>
+      <label class="check">
+        <input
+          type="checkbox"
+          checked={vibrateOn}
+          disabled={!vibrationAvailable}
+          data-testid="metronome-vibrate"
+          onchange={(e) => setVibrate(e.currentTarget.checked)}
+        />
+        <span>{t('metronome.vibrate.label')}</span>
+      </label>
+    </div>
+    {#if !vibrationAvailable}
+      <p class="hint" data-testid="metronome-vibrate-missing">{t('metronome.vibrate.missing')}</p>
+    {/if}
   </Feature>
 
   <button
@@ -269,6 +415,20 @@
         </select>
       </label>
     </Feature>
+    <Feature {features} id="sound">
+      <label class="detail">
+        <span>{t('metronome.sound.label')}</span>
+        <select
+          value={sound}
+          data-testid="metronome-sound"
+          onchange={(e) => setSound(e.currentTarget.value)}
+        >
+          {#each SOUNDS as v (v)}
+            <option value={v}>{t(`metronome.sound.${v}`)}</option>
+          {/each}
+        </select>
+      </label>
+    </Feature>
   </More>
 </section>
 
@@ -286,6 +446,65 @@
     margin: 0;
     min-height: 1.5em;
     color: var(--shell-muted);
+  }
+  .pulse {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    align-self: center;
+    width: 5rem;
+    height: 5rem;
+    border: 2px solid var(--shell-border);
+    border-radius: 50%;
+  }
+  /* The loud beat is told apart by a thicker ring and a bigger number, not by colour alone. */
+  .pulse.loud {
+    border-width: 5px;
+    border-color: var(--shell-accent);
+  }
+  .mark {
+    animation: pulse 0.25s ease-out;
+  }
+  .beat-mark {
+    font-size: 2.5rem;
+    font-weight: 700;
+  }
+  .pulse.loud .beat-mark {
+    font-size: 3rem;
+  }
+  .sub-mark {
+    font-size: 1.5rem;
+    color: var(--shell-muted);
+  }
+  @keyframes pulse {
+    from {
+      transform: scale(1.4);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mark {
+      animation: none;
+    }
+  }
+  .beat.now {
+    outline: 3px solid var(--shell-text);
+    outline-offset: 1px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 1rem;
+  }
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
   }
   .tempo,
   .meter {

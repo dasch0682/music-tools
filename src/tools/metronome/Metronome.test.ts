@@ -6,7 +6,19 @@ import { allTables, createTranslate } from '../../core/i18n';
 import { createSettingsEngine } from '../../core/settings';
 import Metronome from './Metronome.svelte';
 import { metronomeTool } from './index';
-import { accentsSetting, beatsSetting, countInSetting, tempoSetting, unitSetting } from './settings';
+import {
+  accentsSetting,
+  beatsSetting,
+  countInSetting,
+  silentSetting,
+  soundSetting,
+  subdivisionSetting,
+  swingSetting,
+  tempoSetting,
+  unitSetting,
+  vibrateSetting,
+} from './settings';
+import { CLICK_SOUNDS } from './player';
 import { manualAudio, type ManualAudio } from './fakeAudio.test-helpers';
 
 let app: ReturnType<typeof mount> | undefined;
@@ -77,6 +89,11 @@ describe('Metronome', () => {
       expect(more.contains(q(id)), id).toBe(false);
     }
     expect(more.contains(q('metronome-count-in'))).toBe(true);
+    expect(more.contains(q('metronome-sound'))).toBe(true);
+    for (const id of ['metronome-subdivision', 'metronome-swing', 'metronome-silent']) {
+      expect(q(id), id).not.toBeNull();
+      expect(more.contains(q(id)), id).toBe(false);
+    }
     expect(tempoInput().value).toBe('120');
     expect(beatButtons().map((b) => b.dataset.accent)).toEqual(['loud', 'normal', 'normal', 'normal']);
     expect(text('metronome-status')).toBe('Tap Start');
@@ -167,5 +184,92 @@ describe('Metronome', () => {
     action('toggle');
     await settle();
     expect(text('metronome-status')).toBe('No audio is available on this device.');
+  });
+
+  it('subdivisions and swing are saved and played; swing only for eighths and sixteenths', async () => {
+    const audio = manualAudio();
+    const { settings } = render({ audio });
+    const swing = () => must(q('metronome-swing')) as HTMLInputElement;
+    expect(swing().disabled).toBe(true);
+    choose('metronome-subdivision', 'eighths');
+    expect(settings.get(subdivisionSetting, scope)).toBe('eighths');
+    expect(swing().disabled).toBe(false);
+    swing().value = '75';
+    swing().dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+    expect(settings.get(swingSetting, scope)).toBe(75);
+    must(q('metronome-toggle')).click();
+    await settle();
+    audio.advance(1.05);
+    // 120 BPM: beats 0.5 s apart, the swung eighth 75 % into each beat.
+    const starts = audio.clicks.map((c) => c.startedAt ?? 0);
+    [0.1, 0.475, 0.6, 0.975, 1.1].forEach((t, i) => expect(starts[i]).toBeCloseTo(t, 9));
+    choose('metronome-subdivision', 'triplets');
+    expect(swing().disabled).toBe(true);
+  });
+
+  it('the click sound choice is saved and used', async () => {
+    const audio = manualAudio();
+    const { settings } = render({ audio });
+    choose('metronome-sound', 'wood');
+    expect(settings.get(soundSetting, scope)).toBe('wood');
+    must(q('metronome-toggle')).click();
+    await settle();
+    audio.advance(0.2);
+    expect(audio.clicks[0]?.wave).toBe(CLICK_SOUNDS.wood.wave);
+  });
+
+  it('visual beat: the pulse and the beat button follow the clicks', async () => {
+    const audio = manualAudio();
+    render({ audio });
+    const pulse = () => must(q('metronome-pulse'));
+    expect(pulse().dataset.beat).toBe('');
+    must(q('metronome-toggle')).click();
+    await settle();
+    audio.advance(0.15);
+    flushSync();
+    expect(pulse().dataset.beat).toBe('1');
+    expect(pulse().classList.contains('loud')).toBe(true);
+    expect(beatButtons()[0]?.dataset.now).toBe('true');
+    audio.advance(0.5);
+    flushSync();
+    expect(pulse().dataset.beat).toBe('2');
+    expect(pulse().classList.contains('loud')).toBe(false);
+    expect(beatButtons()[1]?.dataset.now).toBe('true');
+    expect(beatButtons()[0]?.dataset.now).toBeUndefined();
+    must(q('metronome-toggle')).click();
+    flushSync();
+    expect(pulse().dataset.beat).toBe('');
+  });
+
+  it('silent mode: no sound, the visual beat and vibration keep time', async () => {
+    const vibrate = vi.fn(() => true);
+    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true });
+    try {
+      const audio = manualAudio();
+      const { settings } = render({ audio });
+      expect(q('metronome-vibrate-missing')).toBeNull();
+      must(q('metronome-silent')).click();
+      must(q('metronome-vibrate')).click();
+      flushSync();
+      expect(settings.get(silentSetting, scope)).toBe(true);
+      expect(settings.get(vibrateSetting, scope)).toBe(true);
+      must(q('metronome-toggle')).click();
+      await settle();
+      audio.advance(1.15);
+      flushSync();
+      expect(audio.clicks).toEqual([]);
+      expect(must(q('metronome-pulse')).dataset.beat).toBe('3');
+      expect(vibrate.mock.calls).toEqual([[60], [30], [30]]);
+    } finally {
+      delete (navigator as { vibrate?: unknown }).vibrate;
+    }
+  });
+
+  it('without the Vibration API the option is disabled and says so', () => {
+    delete (navigator as { vibrate?: unknown }).vibrate;
+    render();
+    expect((must(q('metronome-vibrate')) as HTMLInputElement).disabled).toBe(true);
+    expect(text('metronome-vibrate-missing')).toBe('This device or browser cannot vibrate.');
   });
 });
