@@ -69,12 +69,47 @@ export interface ToolContext {
   settings: SettingsApi | undefined;
   /** Shared audio engine (T13); undefined when the shell has none (tests). */
   audio: AudioCoreApi | undefined;
+  /**
+   * Another tool's mini control strip to embed in this tab (T21, SPEC §9: click in Drone, drone
+   * in Metronome). Undefined result when that tool has no strip; the property itself is absent
+   * when the shell gives none (tests). Tools never import each other; they embed through this.
+   */
+  mini?: (toolId: string) => MiniStrip | undefined;
   // No wake-lock hook: the shell holds the screen wake lock while a tool tab is shown
   // (see src/core/wakelock).
 }
 
 export interface ToolProps {
   ctx: ToolContext;
+}
+
+/** What a mini strip gets: its own tool's settings scope, inside the host tab (T21). */
+export interface MiniContext {
+  /** The strip's own tool (its settings are read and written with `scope`). */
+  toolId: string;
+  /** The tab it is shown in: the strip registers its stop callback with `audio.onStop(hostId, …)`. */
+  hostId: string;
+  /** Same preset as the host tab, the strip's own tool. */
+  scope: SettingScope;
+  t: Translate;
+  readonly language: string;
+  settings: SettingsApi | undefined;
+  audio: AudioCoreApi | undefined;
+}
+
+export interface MiniProps {
+  ctx: MiniContext;
+  /**
+   * Whether the host tab's main sound is playing. A strip switched on sounds while this is true,
+   * so the host's main Play starts both and its Stop stops both.
+   */
+  hostPlaying: boolean;
+}
+
+/** A mini strip resolved for one host tab. */
+export interface MiniStrip {
+  component: Component<MiniProps>;
+  ctx: MiniContext;
 }
 
 export interface ToolDefinition {
@@ -91,6 +126,8 @@ export interface ToolDefinition {
   settings: readonly SettingDef[];
   /** Root component of the tool's tab. */
   component: Component<ToolProps>;
+  /** Compact control strip other tools can embed (T21); optional. */
+  mini?: Component<MiniProps>;
 }
 
 export interface ToolRegistry {

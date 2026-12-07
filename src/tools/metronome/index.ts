@@ -1,12 +1,14 @@
 import type { ToolDefinition } from '../../core/tools';
 import Metronome from './Metronome.svelte';
 import MetronomeIcon from './MetronomeIcon.svelte';
+import MiniClick from './mini/MiniClick.svelte';
 import { metronomeSettings } from './settings';
 
 /**
  * Metronome tool (SPEC §9). T18: look-ahead scheduled clicks, tempo + tap tempo, time
  * signatures incl. odd meters, accent per beat, count-in. T19: subdivisions and swing, click
- * sounds, visual beat, vibration and silent mode.
+ * sounds, visual beat, vibration and silent mode. T21: mini drone strip (Drone's) in this tab;
+ * this tool's mini click strip for others.
  */
 export const metronomeTool: ToolDefinition = {
   id: 'metronome',
@@ -30,6 +32,7 @@ export const metronomeTool: ToolDefinition = {
   ],
   settings: metronomeSettings,
   component: Metronome,
+  mini: MiniClick,
 };
 
 export { createBeatClock, type Click, type ClockPlan } from './clock';

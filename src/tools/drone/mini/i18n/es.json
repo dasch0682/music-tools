@@ -1,0 +1,6 @@
+{
+  "drone.mini.label": "Bordón",
+  "drone.mini.on": "Activado",
+  "drone.mini.off": "Desactivado",
+  "drone.mini.hint": "Si está activado, el botón principal también inicia el bordón."
+}

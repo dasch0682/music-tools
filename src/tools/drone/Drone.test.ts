@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import { registerAppSettings } from '../../appSettings';
-import { createToolFeatures, createToolRegistry, type ToolContext } from '../../core/tools';
+import {
+  createToolFeatures,
+  createToolRegistry,
+  type MiniStrip,
+  type ToolContext,
+} from '../../core/tools';
+import TestMini from '../../core/tools/TestMini.svelte';
 import { allTables, createTranslate } from '../../core/i18n';
 import { a4Setting, transpositionSetting } from '../../core/music';
 import { createSettingsEngine } from '../../core/settings';
@@ -27,7 +33,9 @@ afterEach(() => {
 
 const scope = { tool: 'drone' };
 
-function render(opts: { audio?: DroneAudio; language?: string } = {}) {
+function render(
+  opts: { audio?: DroneAudio; language?: string; mini?: (id: string) => MiniStrip | undefined } = {},
+) {
   const settings = createSettingsEngine();
   const registry = createToolRegistry();
   registry.register(droneTool);
@@ -47,6 +55,7 @@ function render(opts: { audio?: DroneAudio; language?: string } = {}) {
     language: opts.language ?? 'en',
     settings,
     audio: opts.audio,
+    ...(opts.mini ? { mini: opts.mini } : {}),
   };
   const target = document.createElement('div');
   document.body.append(target);
@@ -188,5 +197,51 @@ describe('Drone', () => {
     must(q('drone-toggle')).click();
     await settle();
     expect(text('drone-status')).toBe('No audio output is available on this device.');
+  });
+});
+
+describe('Drone: mini click strip (T21)', () => {
+  const strip = (asked: string[]) => (id: string) => {
+    asked.push(id);
+    return id === 'metronome'
+      ? {
+          component: TestMini,
+          ctx: {
+            toolId: 'metronome',
+            hostId: 'drone',
+            scope: { tool: 'metronome' },
+            t: createTranslate(() => 'en', allTables),
+            language: 'en',
+            settings: undefined,
+            audio: undefined,
+          },
+        }
+      : undefined;
+  };
+  const mini = () => must(q('test-mini'));
+
+  it("shows the Metronome's mini strip, told when the main Play plays", async () => {
+    const asked: string[] = [];
+    const audio = droneAudio();
+    const { action } = render({ audio, mini: strip(asked) });
+    expect(asked).toEqual(['metronome']);
+    expect(mini().dataset.tool).toBe('metronome');
+    expect(mini().dataset.hostPlaying).toBe('false');
+    must(q('drone-toggle')).click();
+    flushSync();
+    expect(mini().dataset.hostPlaying).toBe('true');
+    await settle();
+    action('toggle');
+    expect(mini().dataset.hostPlaying).toBe('false');
+    action('toggle');
+    expect(mini().dataset.hostPlaying).toBe('true');
+    audio.stop('drone');
+    flushSync();
+    expect(mini().dataset.hostPlaying).toBe('false');
+  });
+
+  it('shows no strip when the shell gives none', () => {
+    render();
+    expect(q('test-mini')).toBeNull();
   });
 });

@@ -31,7 +31,7 @@
   let { ctx }: ToolProps = $props();
   // The shell re-creates the tool for every tab, so its context does not change.
   // svelte-ignore state_referenced_locally
-  const { t, settings, audio, scope, features, toolId } = ctx;
+  const { t, settings, audio, scope, features, toolId, mini } = ctx;
 
   // Values from the settings cascade (SPEC §5), for this tab's scope.
   let a4 = $state(a4Setting.default);
@@ -71,6 +71,8 @@
 
   type Status = 'idle' | 'playing' | Exclude<DroneStart, 'ok'>;
   let status = $state<Status>('idle');
+  /** Mini click strip (T21): the Metronome's, through the shell; clicks along with Play. */
+  const clickStrip = mini?.('metronome');
   const player = audio ? createDronePlayer(audio) : undefined;
 
   // Changes reach a sounding drone at once (no effect while silent). Only the value is tracked,
@@ -222,6 +224,11 @@
       />
     </label>
   </Feature>
+
+  {#if clickStrip}
+    {@const Mini = clickStrip.component}
+    <Mini ctx={clickStrip.ctx} hostPlaying={status === 'playing'} />
+  {/if}
 
   <button
     type="button"
