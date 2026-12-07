@@ -69,4 +69,21 @@ describe('DataSpace', () => {
     expect(text).toContain('Maximum space for data (MB)');
     expect(text).toContain('Maximum size per file and per import (MB)');
   });
+  it('shows used, unused and free in the bar and offers the cleanup helper when it can open it', async () => {
+    const st = await storageWith([MB], 10 * MB);
+    let opened = 0;
+    app = mount(DataSpace, {
+      target: document.body,
+      props: { storage: st, t, onCleanup: () => opened++ },
+    });
+    await settle();
+    expect(q('legend-unused')?.textContent).toBe('Unused: 1.0 MB');
+    expect(q('legend-free')?.textContent).toBe('Free before the limit: 9.0 MB');
+    (q('open-cleanup') as HTMLElement).click();
+    expect(opened).toBe(1);
+    unmount(app);
+    app = mount(DataSpace, { target: document.body, props: { storage: st, t } });
+    await settle();
+    expect(q('open-cleanup')).toBeNull();
+  });
 });

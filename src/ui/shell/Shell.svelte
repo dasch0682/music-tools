@@ -7,6 +7,7 @@
   import { FRAGMENT_KEY, extractShareText } from '../../core/sharing';
   import { ImportDialog } from '../sharing';
   import { BackupDialog } from '../backup';
+  import { CleanupHelper, provideCleanup } from '../cleanup';
   import { HistoryManager, SettingsFileDialog } from '../history';
   import type { SettingsHistoryApi } from '../../core/history';
   import { HandsFreeHelp, TapZone } from '../handsfree';
@@ -91,6 +92,10 @@
   let settingsOpen = $state(false);
   let presetsOpen = $state(false);
   let backupOpen = $state(false);
+  let cleanupOpen = $state(false);
+  // Anything below (a tool whose recording the space limit blocked) can open the helper.
+  // svelte-ignore state_referenced_locally
+  if (storage) provideCleanup(() => (cleanupOpen = true));
   let settingsFileOpen = $state(false);
   let historyOpen = $state(false);
   let handsFreeOpen = $state(false);
@@ -189,6 +194,7 @@
         settingsOpen ||
         presetsOpen ||
         backupOpen ||
+        cleanupOpen ||
         settingsFileOpen ||
         historyOpen ||
         handsFreeOpen ||
@@ -378,9 +384,14 @@
     preset={currentPreset}
     initialTool={activeTool?.id}
     {storage}
+    onCleanup={storage ? () => (cleanupOpen = true) : undefined}
     {t}
     onClose={() => (settingsOpen = false)}
   />
+{/if}
+
+{#if storage && cleanupOpen}
+  <CleanupHelper {storage} {t} onClose={() => (cleanupOpen = false)} />
 {/if}
 
 <style>

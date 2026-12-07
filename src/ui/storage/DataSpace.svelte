@@ -2,6 +2,7 @@
   import { untrack } from 'svelte';
   import type { Translate } from '../../core/i18n';
   import type { SettingsApi } from '../../core/settings';
+  import { StorageBar } from '../cleanup';
   import { maxDataMbSetting, maxFileMb, type DataSpace, type StorageApi } from '../../core/storage';
 
   interface Props {
@@ -9,8 +10,10 @@
     /** Refreshes when the data limits change. */
     settings?: SettingsApi | undefined;
     t: Translate;
+    /** Opens the cleanup helper (T29); no button when omitted. */
+    onCleanup?: (() => void) | undefined;
   }
-  let { storage, settings, t }: Props = $props();
+  let { storage, settings, t, onCleanup }: Props = $props();
 
   let space: DataSpace | undefined = $state();
   let version = $state(0);
@@ -49,21 +52,18 @@
     <p data-testid="data-space-room">
       {t('storage.space.room', { room: mb(space.roomLeftBytes) })}
     </p>
-    <meter
-      min="0"
-      max={space.limits.maxDataBytes}
-      low={space.limits.maxDataBytes * 0.8}
-      high={space.limits.maxDataBytes * 0.8}
-      optimum="0"
-      value={Math.min(space.totalBytes, space.limits.maxDataBytes)}
-      aria-label={t('storage.space.title')}
-    ></meter>
+    <StorageBar {space} {t} compact />
     {#if space.status !== 'ok'}
       <p class="notice" role="status" data-testid="data-space-notice" data-status={space.status}>
         {t(space.status === 'full' ? 'storage.space.full' : 'storage.space.warn')}
       </p>
     {/if}
     <p class="hint">{t('storage.space.hint')}</p>
+    {#if onCleanup}
+      <button type="button" class="cleanup" data-testid="open-cleanup" onclick={onCleanup}
+        >{t('cleanup.open')}</button
+      >
+    {/if}
   {/if}
 </section>
 
@@ -83,8 +83,20 @@
   p {
     margin: 0;
   }
-  meter {
-    width: 100%;
+  .cleanup {
+    align-self: flex-start;
+    min-height: 2.5rem;
+    font: inherit;
+    color: inherit;
+    background: var(--shell-bg);
+    border: 1px solid var(--shell-border);
+    border-radius: 0.5rem;
+    padding: 0 0.75rem;
+    cursor: pointer;
+  }
+  .cleanup:focus-visible {
+    outline: 2px solid var(--shell-accent);
+    outline-offset: 1px;
   }
   .notice {
     font-weight: 600;
