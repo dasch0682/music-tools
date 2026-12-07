@@ -18,7 +18,9 @@ async function start() {
   const presets = await openAppPresets(open, settings, warn);
   // Backup needs the storage itself; without it the backup button is not shown.
   const backupStorage = await open().catch(() => undefined);
-  mount(App, { target: root, props: { settings, presets, storage: backupStorage } });
+  // The data space default depends on the quota the browser reports at start (SPEC §13 D12).
+  const storageQuota = (await backupStorage?.estimate())?.quota;
+  mount(App, { target: root, props: { settings, presets, storage: backupStorage, storageQuota } });
 }
 
 void start();

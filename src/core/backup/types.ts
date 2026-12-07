@@ -1,4 +1,12 @@
-import type { BlobMeta, StoredItem, StoreName } from '../storage';
+import type { StoredItem, StoreName } from '../storage';
+
+/** Audio entry metadata in a backup file. `pieceId` only appears in files made before T26. */
+export interface AudioMeta {
+  mimeType: string;
+  /** Size in bytes. */
+  size: number;
+  pieceId?: string;
+}
 
 // To be split by SPEC §13 D8: settings and presets move to a versioned settings file with
 // history (T27, #62); pieces, takes, tracks and audio to a data backup file restored by adding
@@ -37,7 +45,7 @@ export interface BackupInfo {
 export interface Backup {
   info: BackupInfo;
   items: Record<StoreName, StoredItem[]>;
-  audio: Array<{ id: string; meta: BlobMeta; blob: Blob }>;
+  audio: Array<{ id: string; meta: AudioMeta; blob: Blob }>;
 }
 
 export class BackupError extends Error {

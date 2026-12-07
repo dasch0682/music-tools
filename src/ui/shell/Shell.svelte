@@ -346,6 +346,7 @@
     toolIds={tools.map((tool) => tool.id)}
     preset={currentPreset}
     initialTool={activeTool?.id}
+    {storage}
     {t}
     onClose={() => (settingsOpen = false)}
   />

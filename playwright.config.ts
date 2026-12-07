@@ -23,6 +23,8 @@ export default defineConfig({
   ],
   webServer: {
     command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
+    // Adds the test harness page (e2e/harness/data.html) to this build only (vite.config.ts).
+    env: { MUSTRAIN_E2E_HARNESS: '1' },
     url: `http://localhost:${PORT}/mustrain/`,
     reuseExistingServer: !process.env.CI,
   },

@@ -1,0 +1,4 @@
+{
+  "core.storage.maxDataMb": "Espacio máximo para datos (MB)",
+  "core.storage.maxFileMb": "Tamaño máximo por archivo y por importación (MB)"
+}

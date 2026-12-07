@@ -26,11 +26,24 @@ describe('stub storage', () => {
     expect((await st.get('takes', 't1'))?.pieceId).toBe('p1');
   });
 
-  it('stores blobs and reports usage', async () => {
+  it('stores data and reports usage (data rules: data.test.ts)', async () => {
     const st = createStubStorage();
-    await st.putBlob('b1', new Blob(['abcd'], { type: 'audio/webm' }));
-    expect((await st.getBlob('b1'))?.meta).toMatchObject({ mimeType: 'audio/webm', size: 4 });
+    const id = await st.putData(new Blob(['abcd'], { type: 'audio/webm' }));
+    expect((await st.dataInfo(id))?.mimeType).toBe('audio/webm');
     expect((await st.estimate()).usage).toBe(4);
     expect(await st.requestPersistent()).toBe(false);
+    await st.whenSettled();
+  });
+
+  it('serialises writes and rolls back a failed one', async () => {
+    const st = createStubStorage();
+    const writes = [st.put('takes', { id: 'a' }), st.put('takes', { id: 'b' })];
+    const bad = st.bulk([
+      { op: 'put', store: 'takes', item: { id: 'c' } },
+      { op: 'put', store: 'takes', item: { id: 'd', f: () => 1 } as never },
+    ]);
+    await Promise.all(writes);
+    await expect(bad).rejects.toThrow();
+    expect((await st.list('takes')).map((i) => i.id).sort()).toEqual(['a', 'b']);
   });
 });
