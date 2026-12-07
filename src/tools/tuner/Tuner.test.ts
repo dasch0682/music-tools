@@ -78,6 +78,14 @@ describe('Tuner (Listen mode)', () => {
     expect(text('tuner-status')).toBe('Tap Listen and play a note');
   });
 
+  it('gives the note display a role, so its label is read out (T25 accessibility pass)', () => {
+    render({ audio: fakeAudio(at(440, 0)) });
+    const note = must(q('tuner-note'));
+    // aria-label is not allowed on a plain <p> (no role): screen readers would drop it.
+    expect(note.getAttribute('role')).toBe('group');
+    expect(note.getAttribute('aria-label')).toBeTruthy();
+  });
+
   it('listens to the microphone and shows note name, needle and cents', async () => {
     render({ audio: fakeAudio(at(440, 12)) });
     await listen();

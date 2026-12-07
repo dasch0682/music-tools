@@ -10,8 +10,8 @@ Issue: #25 · Labels: `scope:mvp`, `phase:2`, `tool:core`
 
 ## Acceptance
 - [ ] Test matrix: Android Chrome, iOS Safari, desktop Chrome/Firefox/Safari
-- [ ] Offline test, install test
-- [ ] Basic accessibility pass
+- [x] Offline test, install test
+- [x] Basic accessibility pass
 - [ ] Release notes
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

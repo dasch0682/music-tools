@@ -41,6 +41,21 @@ describe('App', () => {
     expect(q(target, 'launch-all')?.textContent).toContain('Tous les outils');
   });
 
+  it('sets the page language (<html lang>) to the language shown', () => {
+    const target = document.createElement('div');
+    document.body.append(target);
+    app = mount(App, { target, props: stubProps() });
+    flushSync();
+    expect(document.documentElement.lang).toBe('en');
+    click(q(target, 'first-lang-es'));
+    expect(document.documentElement.lang).toBe('es');
+    click(q(target, 'first-next'));
+    click(q(target, 'extra-lang-fr'));
+    click(q(target, 'first-done'));
+    click(q(target, 'lang-fr'));
+    expect(document.documentElement.lang).toBe('fr');
+  });
+
   it('with no additional language there is no quick switch', () => {
     const target = document.createElement('div');
     document.body.append(target);
