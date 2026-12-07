@@ -1,0 +1,6 @@
+{
+  "drone.mini.label": "Bourdon",
+  "drone.mini.on": "Activé",
+  "drone.mini.off": "Désactivé",
+  "drone.mini.hint": "Activé, le bouton principal lance aussi le bourdon."
+}

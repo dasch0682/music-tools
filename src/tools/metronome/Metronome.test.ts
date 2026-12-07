@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import { registerAppSettings } from '../../appSettings';
-import { createToolFeatures, createToolRegistry, type ToolContext } from '../../core/tools';
+import {
+  createToolFeatures,
+  createToolRegistry,
+  type MiniStrip,
+  type ToolContext,
+} from '../../core/tools';
+import TestMini from '../../core/tools/TestMini.svelte';
 import { allTables, createTranslate } from '../../core/i18n';
 import { createSettingsEngine } from '../../core/settings';
 import Metronome from './Metronome.svelte';
@@ -31,7 +37,9 @@ afterEach(() => {
 
 const scope = { tool: 'metronome' };
 
-function render(opts: { audio?: ManualAudio; language?: string } = {}) {
+function render(
+  opts: { audio?: ManualAudio; language?: string; mini?: (id: string) => MiniStrip | undefined } = {},
+) {
   const settings = createSettingsEngine();
   const registry = createToolRegistry();
   registry.register(metronomeTool);
@@ -51,6 +59,7 @@ function render(opts: { audio?: ManualAudio; language?: string } = {}) {
     language: opts.language ?? 'en',
     settings,
     audio: opts.audio,
+    ...(opts.mini ? { mini: opts.mini } : {}),
   };
   const target = document.createElement('div');
   document.body.append(target);
@@ -271,5 +280,48 @@ describe('Metronome', () => {
     render();
     expect((must(q('metronome-vibrate')) as HTMLInputElement).disabled).toBe(true);
     expect(text('metronome-vibrate-missing')).toBe('This device or browser cannot vibrate.');
+  });
+});
+
+describe('Metronome: mini drone strip (T21)', () => {
+  const strip = (asked: string[]) => (id: string) => {
+    asked.push(id);
+    return id === 'drone'
+      ? {
+          component: TestMini,
+          ctx: {
+            toolId: 'drone',
+            hostId: 'metronome',
+            scope: { tool: 'drone' },
+            t: createTranslate(() => 'en', allTables),
+            language: 'en',
+            settings: undefined,
+            audio: undefined,
+          },
+        }
+      : undefined;
+  };
+  const mini = () => must(q('test-mini'));
+
+  it("shows the Drone's mini strip, told when the main Start runs (count-in included)", async () => {
+    const asked: string[] = [];
+    const audio = manualAudio();
+    const { settings, action } = render({ audio, mini: strip(asked) });
+    expect(asked).toEqual(['drone']);
+    expect(mini().dataset.tool).toBe('drone');
+    expect(mini().dataset.hostPlaying).toBe('false');
+    await settings.set(countInSetting, 'tool', 1, scope);
+    must(q('metronome-toggle')).click();
+    flushSync();
+    expect(text('metronome-status')).toBe('Count-in…');
+    expect(mini().dataset.hostPlaying).toBe('true');
+    await settle();
+    action('toggle');
+    expect(mini().dataset.hostPlaying).toBe('false');
+  });
+
+  it('shows no strip when the shell gives none', () => {
+    render();
+    expect(q('test-mini')).toBeNull();
   });
 });

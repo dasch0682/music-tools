@@ -2,6 +2,7 @@ import type { Component } from 'svelte';
 import type { AudioCoreApi } from '../audio/types';
 import type { Translate } from '../i18n/translate';
 import type { SettingDef, SettingScope, SettingsApi } from '../settings/types';
+import type { DataId, StorageApi } from '../storage/types';
 
 /**
  * Tool plug-in contract (real shell is T02, #2). Spec: docs/SPEC.md §2–3, §8.
@@ -69,12 +70,81 @@ export interface ToolContext {
   settings: SettingsApi | undefined;
   /** Shared audio engine (T13); undefined when the shell has none (tests). */
   audio: AudioCoreApi | undefined;
+  /**
+   * Another tool's mini control strip to embed in this tab (T21, SPEC §9: click in Drone, drone
+   * in Metronome). Undefined result when that tool has no strip; the property itself is absent
+   * when the shell gives none (tests). Tools never import each other; they embed through this.
+   */
+  mini?: (toolId: string) => MiniStrip | undefined;
+  /**
+   * Data store for tools that record or import (T23 Recorder, T24 Looper). Items hold pointers
+   * to data (SPEC §13 D9). Absent when the shell has no storage (tests, storage unavailable).
+   */
+  storage?: StorageApi | undefined;
+  /**
+   * Whether `openIn` can open that tool (it is registered and is not this one). Absent when the
+   * shell gives no hand-off (tests).
+   */
+  canOpen?: (toolId: string) => boolean;
+  /**
+   * Open another tool's tab with a hand-off (T23: "Open in looper"): its tab in the current view
+   * when it is there, otherwise in All tools. Returns false when that tool cannot be opened.
+   * Tools never import each other; they hand data over by pointer through the shell.
+   */
+  openIn?: (toolId: string, handoff: ToolHandoff) => boolean;
+  /**
+   * Receive hand-offs sent to this tool with `openIn`: a pending one is delivered at once (and
+   * only once), later ones as they come. Returns an unregister function.
+   */
+  onHandoff?: (handler: (handoff: ToolHandoff) => void) => () => void;
   // No wake-lock hook: the shell holds the screen wake lock while a tool tab is shown
   // (see src/core/wakelock).
 }
 
+/**
+ * What one tool hands to another through the shell (`ToolContext.openIn`). Data goes by pointer
+ * (its id), never as bytes (SPEC §13 D9); the receiving tool makes its own item point to it.
+ */
+export interface ToolHandoff {
+  kind: 'data';
+  /** Data id (a temporary id works too, D13). */
+  id: DataId;
+  /** A name to show for it (e.g. the take's name). */
+  name?: string;
+  mimeType?: string;
+}
+
 export interface ToolProps {
   ctx: ToolContext;
+}
+
+/** What a mini strip gets: its own tool's settings scope, inside the host tab (T21). */
+export interface MiniContext {
+  /** The strip's own tool (its settings are read and written with `scope`). */
+  toolId: string;
+  /** The tab it is shown in: the strip registers its stop callback with `audio.onStop(hostId, …)`. */
+  hostId: string;
+  /** Same preset as the host tab, the strip's own tool. */
+  scope: SettingScope;
+  t: Translate;
+  readonly language: string;
+  settings: SettingsApi | undefined;
+  audio: AudioCoreApi | undefined;
+}
+
+export interface MiniProps {
+  ctx: MiniContext;
+  /**
+   * Whether the host tab's main sound is playing. A strip switched on sounds while this is true,
+   * so the host's main Play starts both and its Stop stops both.
+   */
+  hostPlaying: boolean;
+}
+
+/** A mini strip resolved for one host tab. */
+export interface MiniStrip {
+  component: Component<MiniProps>;
+  ctx: MiniContext;
 }
 
 export interface ToolDefinition {
@@ -91,6 +161,8 @@ export interface ToolDefinition {
   settings: readonly SettingDef[];
   /** Root component of the tool's tab. */
   component: Component<ToolProps>;
+  /** Compact control strip other tools can embed (T21); optional. */
+  mini?: Component<MiniProps>;
 }
 
 export interface ToolRegistry {

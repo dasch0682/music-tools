@@ -36,9 +36,9 @@
     "levels": ["app"]
   },
   {
-    "id": "core.language.enabled",
+    "id": "core.language.extra",
     "type": "json",
-    "default": ["en"],
+    "default": [],
     "levels": ["app"]
   },
   {
@@ -311,6 +311,30 @@
     "id": "metronome.vibrate",
     "type": "boolean",
     "default": false,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "recorder.feature.export",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "recorder.feature.looper",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "recorder.feature.meter",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "recorder.feature.takes",
+    "type": "boolean",
+    "default": true,
     "levels": ["app", "piece", "preset", "tool"]
   },
   {

@@ -1,0 +1,6 @@
+{
+  "metronome.mini.label": "Clic",
+  "metronome.mini.on": "Activado",
+  "metronome.mini.off": "Desactivado",
+  "metronome.mini.hint": "Si está activado, el botón principal también inicia el clic."
+}
