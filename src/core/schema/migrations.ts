@@ -94,6 +94,26 @@ export const MIGRATIONS: readonly MigrationStep[] = [
       'metronome.vibrate',
     ],
   },
+  {
+    from: 5,
+    to: 6,
+    summary:
+      'T20 Drone: shared temperament (default equal), drone note (default A) and octave (default 3), sound (default organ), volume (default 60), fade-in and fade-out (default 0.5 s) and feature visibility (default shown). Nothing is renamed, removed or converted.',
+    added: [
+      'core.music.temperament',
+      'drone.fadeIn',
+      'drone.fadeOut',
+      'drone.feature.fade',
+      'drone.feature.note',
+      'drone.feature.reference',
+      'drone.feature.sound',
+      'drone.feature.volume',
+      'drone.note',
+      'drone.octave',
+      'drone.sound',
+      'drone.volume',
+    ],
+  },
 ];
 
 /** Something with a setting id and a value (setting entries, shared entries). */

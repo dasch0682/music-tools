@@ -1,5 +1,5 @@
 import type { SettingDef } from '../settings/types';
-import { DEFAULT_A4 } from './pitch';
+import { DEFAULT_A4, equalTemperament } from './pitch';
 import type { NoteNamingSetting } from './naming';
 import type { Transposition } from './transposition';
 
@@ -51,8 +51,23 @@ export const noteNamingSetting: SettingDef<NoteNamingSetting> = {
   ],
 };
 
+/**
+ * Temperament (T20, SPEC §9 Drone "shared A4 + temperament from cascade"). Only equal
+ * temperament exists for now (T12 hook); more options come with the Tuner extras (L01). Read the
+ * value through the cascade and resolve it with `getTemperament`.
+ */
+export const temperamentSetting: SettingDef<string> = {
+  id: 'core.music.temperament',
+  type: 'enum',
+  default: equalTemperament.id,
+  levels: LEVELS,
+  labelKey: 'core.music.settings.temperament',
+  options: [{ value: equalTemperament.id, labelKey: 'core.music.temperament.equal' }],
+};
+
 export const musicSettings: readonly SettingDef[] = [
   a4Setting,
   transpositionSetting,
   noteNamingSetting,
+  temperamentSetting,
 ] as readonly SettingDef[];

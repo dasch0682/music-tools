@@ -9,9 +9,9 @@ Issue: #20 · Labels: `scope:mvp`, `phase:1`, `tool:drone`
 **Blocks:** T21 (#21), L03 (#28)
 
 ## Acceptance
-- [ ] Note + octave, transposition-aware picker
-- [ ] Sound types: sine, organ, strings, reed
-- [ ] A4 + temperament from cascade
-- [ ] Volume and fade in/out
+- [x] Note + octave, transposition-aware picker
+- [x] Sound types: sine, organ, strings, reed
+- [x] A4 + temperament from cascade
+- [x] Volume and fade in/out
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)
