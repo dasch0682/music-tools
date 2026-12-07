@@ -28,5 +28,9 @@
   "sharing.import.error.version": "Ce préréglage vient d'une version plus récente. Mettez l'appli à jour et réessayez.",
   "sharing.import.error.size": "Ce préréglage est trop gros pour être importé.",
   "sharing.import.error.empty": "Aucun des outils de ce préréglage n'existe dans cette appli.",
-  "sharing.import.error.save": "Impossible d'enregistrer le préréglage. Réessayez."
+  "sharing.import.error.save": "Impossible d'enregistrer le préréglage. Réessayez.",
+  "sharing.import.error.newer": "Ce préréglage a été fait par une version plus récente de l'appli (version de réglages plus récente). Mettez l'appli à jour ou chargez-le quand même.",
+  "sharing.import.loadAnyway": "Charger quand même, à mes risques",
+  "sharing.import.upgraded": "Mis à niveau de v{from} à v{to}.",
+  "sharing.import.newerWarning": "Fait par une version plus récente. Les réglages que cette appli ne connaît pas sont omis et le résultat peut différer de ce que vous attendez."
 }

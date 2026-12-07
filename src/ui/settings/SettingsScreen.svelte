@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { SettingsApi } from '../../core/settings';
   import type { Translate } from '../../core/i18n';
+  import type { StorageApi } from '../../core/storage';
+  import { DataSpace } from '../storage';
   import SettingsPanel from './SettingsPanel.svelte';
   import { defsForTarget, type SettingsTarget } from './select';
   import type { Pickers } from './pickers';
@@ -15,12 +17,27 @@
     preset?: { id: string; name: string } | undefined;
     /** Tool shown first; else the whole app. */
     initialTool?: string | undefined;
+    /** Shows the data space and the real room left with the app settings (SPEC §13 D12). */
+    storage?: Pick<StorageApi, 'dataSpace'> | undefined;
+    /** Opens the cleanup helper (T29) from the data space section. */
+    onCleanup?: (() => void) | undefined;
     t: Translate;
     onClose: () => void;
     /** Choices for settings whose values are not in their definition (`corePickers`). */
     pickers?: Pickers;
   }
-  let { settings, tools, toolIds, preset, initialTool, t, onClose, pickers = {} }: Props = $props();
+  let {
+    settings,
+    tools,
+    toolIds,
+    preset,
+    initialTool,
+    storage,
+    onCleanup,
+    t,
+    onClose,
+    pickers = {},
+  }: Props = $props();
 
   // Picker value: `app`, `preset`, or `tool:<id>`.
   let choice = $state(
@@ -91,6 +108,9 @@
     {#key choice}
       <SettingsPanel {settings} {defs} {target} {t} {pickers} />
     {/key}
+    {#if storage && target.kind === 'app'}
+      <DataSpace {storage} {settings} {t} {onCleanup} />
+    {/if}
   </div>
 </div>
 

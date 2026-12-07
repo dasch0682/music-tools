@@ -1,5 +1,6 @@
 import { mount } from 'svelte';
 import App from './App.svelte';
+import { openHistory } from './core/history';
 import { openAppPresets } from './core/presets';
 import { openAppSettings } from './core/settings';
 import { openStorage, type StorageApi } from './core/storage';
@@ -18,7 +19,16 @@ async function start() {
   const presets = await openAppPresets(open, settings, warn);
   // Backup needs the storage itself; without it the backup button is not shown.
   const backupStorage = await open().catch(() => undefined);
-  mount(App, { target: root, props: { settings, presets, storage: backupStorage } });
+  // The data space default depends on the quota the browser reports at start (SPEC §13 D12).
+  const storageQuota = (await backupStorage?.estimate())?.quota;
+  // The settings history needs the same storage; without it the settings file button is hidden.
+  const history = backupStorage
+    ? await openHistory(backupStorage, settings, presets).catch(() => undefined)
+    : undefined;
+  mount(App, {
+    target: root,
+    props: { settings, presets, storage: backupStorage, storageQuota, history },
+  });
 }
 
 void start();

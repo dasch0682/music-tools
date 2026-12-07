@@ -1,3 +1,10 @@
+import {
+  SETTINGS_SCHEMA_VERSION,
+  compareSchema,
+  currentStamp,
+  isSchemaVersion,
+  migrateEntries,
+} from '../schema';
 import { isValidValue, type SettingEntry, type SettingsApi } from '../settings';
 import type { PresetsApi, Preset, PresetSource } from '../presets';
 import { buildLink, decodePayload, extractShareText } from './codec';
@@ -52,7 +59,14 @@ export function buildPayload(
     })
     .map(shared)
     .filter((e): e is SharedEntry => e !== undefined);
-  return { app: SHARE_APP, v: SHARE_VERSION, name: input.name, tools: [...toolIds], entries };
+  return {
+    app: SHARE_APP,
+    v: SHARE_VERSION,
+    ...currentStamp(),
+    name: input.name,
+    tools: [...toolIds],
+    entries,
+  };
 }
 
 /** Payload of a saved preset, with its modes read from `settings.entries({ preset })`. */
@@ -95,14 +109,23 @@ export interface CheckedShare {
   preview: SharePreview;
 }
 
+export interface CheckOptions {
+  /** Load a payload made by a newer settings version anyway (T27, SPEC §13 D8). */
+  allowNewer?: boolean;
+}
+
 /**
  * Validate against this app: tool ids must be registered (`knownToolIds`), settings must be
  * registered, allowed at the level and valid. Anything else is dropped and counted.
+ * The settings schema version is checked like for a settings file (T27): an older payload (also
+ * one without a version) is migrated; a newer one throws `ShareError('newer')` unless
+ * `allowNewer` is set, in which case unknown settings are dropped.
  */
 export function checkPayload(
   raw: unknown,
   settings: SettingsApi,
   knownToolIds: readonly string[],
+  options: CheckOptions = {},
 ): CheckedShare {
   if (raw === null || typeof raw !== 'object') throw new ShareError('format', 'Not a preset');
   const r = raw as Record<string, unknown>;
@@ -110,6 +133,12 @@ export function checkPayload(
   if (typeof r.v !== 'number' || !Number.isInteger(r.v) || r.v < 1)
     throw new ShareError('format', 'No version');
   if (r.v > SHARE_VERSION) throw new ShareError('version', 'Newer format');
+  if (r.schemaVersion !== undefined && !isSchemaVersion(r.schemaVersion))
+    throw new ShareError('format', 'Bad settings version');
+  const fileSchema = (r.schemaVersion as number | undefined) ?? 0;
+  const relation = compareSchema(fileSchema);
+  if (relation === 'newer' && !options.allowNewer)
+    throw new ShareError('newer', 'Made by a newer version');
   const name = typeof r.name === 'string' ? r.name.trim() : '';
   if (name === '' || !Array.isArray(r.tools) || !Array.isArray(r.entries))
     throw new ShareError('format', 'Missing fields');
@@ -120,7 +149,14 @@ export function checkPayload(
 
   const entries: SharedEntry[] = [];
   let skippedCount = 0;
-  for (const item of r.entries as unknown[]) {
+  // Older payloads are migrated step by step (renamed, removed, converted values).
+  const shaped = (r.entries as unknown[]).filter(
+    (i): i is SharedEntry =>
+      i !== null && typeof i === 'object' && typeof (i as { id?: unknown }).id === 'string',
+  );
+  skippedCount += (r.entries as unknown[]).length - shaped.length;
+  const items = relation === 'older' ? migrateEntries(shaped, fileSchema) : shaped;
+  for (const item of items) {
     const e = item as Partial<SharedEntry> | null;
     const def = e && typeof e.id === 'string' ? settings.getDef(e.id) : undefined;
     const ok =
@@ -145,8 +181,27 @@ export function checkPayload(
     });
   }
   return {
-    payload: { app: SHARE_APP, v: r.v, name, tools, entries },
-    preview: { name, tools, unknownTools, entryCount: entries.length, skippedCount },
+    payload: {
+      app: SHARE_APP,
+      v: r.v,
+      ...(relation === 'newer'
+        ? { schemaVersion: fileSchema }
+        : { schemaVersion: SETTINGS_SCHEMA_VERSION }),
+      ...(typeof r.appVersion === 'string' && { appVersion: r.appVersion }),
+      name,
+      tools,
+      entries,
+    },
+    preview: {
+      name,
+      tools,
+      unknownTools,
+      entryCount: entries.length,
+      skippedCount,
+      schemaVersion: SETTINGS_SCHEMA_VERSION,
+      ...(relation === 'older' && { upgradedFrom: fileSchema }),
+      ...(relation === 'newer' && { newer: true }),
+    },
   };
 }
 
@@ -155,8 +210,9 @@ export async function previewShare(
   input: string,
   settings: SettingsApi,
   knownToolIds: readonly string[],
+  options: CheckOptions = {},
 ): Promise<CheckedShare> {
-  return checkPayload(await readShareText(input), settings, knownToolIds);
+  return checkPayload(await readShareText(input), settings, knownToolIds, options);
 }
 
 /** Add the checked payload as a new preset (never replaces one). */

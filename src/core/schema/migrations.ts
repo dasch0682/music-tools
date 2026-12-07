@@ -1,0 +1,92 @@
+import type { SettingValue } from '../settings/types';
+import { SETTINGS_SCHEMA_VERSION } from './version';
+
+/**
+ * Migration steps of the settings schema (SPEC §7, §13 D8). A step upgrades a payload from
+ * version `from` to `to` (= `from + 1`). Never edit a released step: append a new one.
+ *
+ * What a step lists is also what the CI check compares with the registry snapshots
+ * (`schema.ci.test.ts`): every renamed, removed, added or reinterpreted setting must be named.
+ */
+export interface MigrationStep {
+  from: number;
+  to: number;
+  /** One line for the changelog and the notice tests. */
+  summary: string;
+  /** Old setting id → new id. Values (all levels, piece overrides included) are moved. */
+  renamed?: Readonly<Record<string, string>>;
+  /** Setting ids that no longer exist: their values (all levels) are dropped. */
+  removed?: readonly string[];
+  /** Setting ids new in `to`. Nothing is written: a missing value reads as the default. */
+  added?: readonly string[];
+  /**
+   * Setting ids whose type, levels, options, range or default changed. A converter in `convert`
+   * maps old values to new ones (return `undefined` to drop the value); without one the value
+   * is kept and checked against the new definition when loaded.
+   */
+  reinterpreted?: readonly string[];
+  /** Value converters by NEW setting id. */
+  convert?: Readonly<Record<string, (value: SettingValue) => SettingValue | undefined>>;
+}
+
+export const MIGRATIONS: readonly MigrationStep[] = [
+  {
+    from: 0,
+    to: 1,
+    summary:
+      'Payloads made before settings were versioned. Version 1 covers every setting present at T27, so nothing is renamed, removed or converted.',
+  },
+];
+
+/** Something with a setting id and a value (setting entries, shared entries). */
+export interface HasSetting {
+  id: string;
+  value: SettingValue;
+}
+
+export class MigrationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'MigrationError';
+  }
+}
+
+/**
+ * Bring entries from schema version `from` up to `to` (default: current), step by step. Renamed
+ * settings are moved, removed ones dropped, converters applied; settings added since get their
+ * default by not being there. Works the same for every level, so piece overrides are mapped like
+ * app values. If both an old and a new id are present, the new one wins.
+ * Throws `MigrationError` when there is no step chain from `from` to `to`.
+ */
+export function migrateEntries<E extends HasSetting>(
+  entries: readonly E[],
+  from: number,
+  to: number = SETTINGS_SCHEMA_VERSION,
+  steps: readonly MigrationStep[] = MIGRATIONS,
+): E[] {
+  let list = entries.map((e) => ({ ...e }));
+  for (let v = from; v < to; v++) {
+    const step = steps.find((s) => s.from === v && s.to === v + 1);
+    if (!step) throw new MigrationError(`No migration from settings version ${v} to ${v + 1}`);
+    list = applyStep(list, step);
+  }
+  return list;
+}
+
+function applyStep<E extends HasSetting>(list: E[], step: MigrationStep): E[] {
+  const removed = new Set(step.removed ?? []);
+  // Same slot = everything but the id and the value (level, scope, tool).
+  const slotKey = (e: E) => JSON.stringify([e.id, { ...e, id: 0, value: 0 }]);
+  const out: { entry: E; moved: boolean }[] = [];
+  for (const e of list) {
+    if (removed.has(e.id)) continue;
+    const id = step.renamed?.[e.id] ?? e.id;
+    const convert = step.convert?.[id];
+    const value = convert ? convert(e.value) : e.value;
+    if (value === undefined) continue;
+    out.push({ entry: { ...e, id, value }, moved: id !== e.id });
+  }
+  // A value already stored under the new id wins over one moved from the old id.
+  const taken = new Set(out.filter((o) => !o.moved).map((o) => slotKey(o.entry)));
+  return out.filter((o) => !o.moved || !taken.has(slotKey(o.entry))).map((o) => o.entry);
+}

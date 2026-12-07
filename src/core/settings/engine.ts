@@ -94,7 +94,7 @@ export function isValidValue(def: SettingDef, value: unknown): value is SettingV
   }
 }
 
-function isEntry(v: unknown): v is SettingEntry {
+export function isEntry(v: unknown): v is SettingEntry {
   if (v === null || typeof v !== 'object') return false;
   const e = v as Record<string, unknown>;
   const scope = e.scope as Record<string, unknown> | null;
@@ -111,6 +111,12 @@ function isEntry(v: unknown): v is SettingEntry {
 }
 
 const copyEntry = (e: SettingEntry): SettingEntry => ({ ...e, scope: { ...e.scope } });
+
+/**
+ * A plain deep copy of a value. Values are JSON-like, and callers may hand over reactive proxies
+ * (e.g. Svelte `$state` arrays) that IndexedDB cannot clone and that must not change later.
+ */
+const plain = (v: SettingValue): SettingValue => JSON.parse(JSON.stringify(v)) as SettingValue;
 
 /** The storage item for an entry. */
 export function toStored(e: SettingEntry): StoredSetting {
@@ -156,6 +162,7 @@ export function createSettingsEngine(options: SettingsEngineOptions = {}): Setti
     return run;
   };
   const put = (entry: SettingEntry): StorageOp => {
+    entry = { ...entry, value: plain(entry.value) };
     cache.set(entryKey(entry), entry);
     return { op: 'put', store: 'settings', item: toStored(entry) };
   };
@@ -225,6 +232,15 @@ export function createSettingsEngine(options: SettingsEngineOptions = {}): Setti
             (filter.piece === undefined || e.scope.piece === filter.piece),
         )
         .map(copyEntry),
+    reload: (entries) => {
+      cache.clear();
+      for (const e of entries) {
+        const slot = slotScope(e.level, e.scope);
+        if (isEntry(e) && slot)
+          cache.set(entryKey({ ...e, scope: slot }), copyEntry({ ...e, scope: slot }));
+      }
+      watchers.forEach((w) => w());
+    },
     subscribe: (ref, scope, listener) => {
       let last = resolve(ref, scope);
       listener(last.value as never, last.source);

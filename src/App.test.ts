@@ -97,4 +97,26 @@ describe('App', () => {
     click(q(target, 'settings-close'));
     expect(q(target, 'launch-all')?.textContent).toContain('Todas las herramientas');
   });
+
+  it('follows the settings when they are replaced from the history (language, first-launch flag)', () => {
+    const target = document.createElement('div');
+    document.body.append(target);
+    const settings = createStubSettings();
+    app = mount(App, { target, props: { settings, presets: createPresets({ settings }) } });
+    flushSync();
+    expect(q(target, 'first-launch')).not.toBeNull();
+    settings.reload([
+      { id: 'core.language', level: 'app', scope: {}, value: 'es' },
+      { id: 'core.language.setupDone', level: 'app', scope: {}, value: true },
+    ]);
+    flushSync();
+    expect(q(target, 'first-launch')).toBeNull();
+    expect(q(target, 'launch-all')?.textContent).toContain('Todas las herramientas');
+    settings.reload([
+      { id: 'core.language', level: 'app', scope: {}, value: 'fr' },
+      { id: 'core.language.setupDone', level: 'app', scope: {}, value: true },
+    ]);
+    flushSync();
+    expect(q(target, 'launch-all')?.textContent).toContain('Tous les outils');
+  });
 });

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Data store harness (e2e only)</title>
+  </head>
+  <body>
+    <p>Test harness for Playwright: data store and hashing benchmark. Not part of the app.</p>
+    <input type="file" id="bench-file" aria-label="Benchmark file" />
+    <button type="button" id="bench-run">Run hashing benchmark on the picked file</button>
+    <pre id="bench-out"></pre>
+    <script type="module" src="./data.ts"></script>
+  </body>
+</html>

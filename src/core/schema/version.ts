@@ -1,0 +1,41 @@
+/**
+ * Settings schema version (SPEC §7, §13 D8). Bump it whenever a setting is added, renamed,
+ * removed or reinterpreted (type, allowed levels, options, range, default or meaning), and in
+ * the same change:
+ *  1. append the step `{ from: <old>, to: <new> }` to `MIGRATIONS` (`migrations.ts`),
+ *  2. save the registry snapshot: `UPDATE_SCHEMA_SNAPSHOT=1 npm test -- src/core/schema`,
+ *  3. add an old sample file `samples/v<old>-*.json` that the migration test loads.
+ * `schema.ci.test.ts` fails when any of these is missing.
+ *
+ * Version 0 is a payload made before settings were versioned (older share links). Version 1
+ * covers every setting present when T27 merged, including the T26 data limits.
+ */
+export const SETTINGS_SCHEMA_VERSION = 1;
+
+/** Version of this app (`package.json`), recorded in every settings payload. */
+export const APP_VERSION: string = __APP_VERSION__;
+
+/** Versions stamped into every settings payload (share link, settings file, history entry). */
+export interface VersionStamp {
+  schemaVersion: number;
+  appVersion: string;
+}
+
+export const currentStamp = (): VersionStamp => ({
+  schemaVersion: SETTINGS_SCHEMA_VERSION,
+  appVersion: APP_VERSION,
+});
+
+export type VersionRelation = 'older' | 'same' | 'newer';
+
+/** How a payload's schema version relates to this app's. */
+export function compareSchema(
+  version: number,
+  current: number = SETTINGS_SCHEMA_VERSION,
+): VersionRelation {
+  return version < current ? 'older' : version > current ? 'newer' : 'same';
+}
+
+/** A usable schema version: a whole number, 0 or more. */
+export const isSchemaVersion = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;

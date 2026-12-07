@@ -3,6 +3,7 @@ export { createStubSettings } from './stub';
 export {
   createSettingsEngine,
   entryKey,
+  isEntry,
   isValidValue,
   openAppSettings,
   openSettings,

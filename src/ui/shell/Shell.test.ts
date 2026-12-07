@@ -1,11 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
+import { createSettingsHistory } from '../../core/history';
 import { createPresets, toolMode } from '../../core/presets';
+import { createStubStorage } from '../../core/storage';
 import { encodePayload } from '../../core/sharing';
 import { createSettingsEngine } from '../../core/settings';
 import type { ToolDefinition } from '../../core/tools';
 import Shell from './Shell.svelte';
 import Probe from './TestTool.svelte';
+import BlockedTool from '../cleanup/BlockedTool.svelte';
 import { allTables, createTranslate } from '../../core/i18n';
 import { defaultPreset } from './settings';
 import type { PresetSummary } from './types';
@@ -237,5 +240,68 @@ describe('Shell', () => {
     click(q(target.ownerDocument.body, '[data-testid="import-cancel"]'));
     expect(window.location.hash).toBe('');
     expect(q(target.ownerDocument.body, '[data-testid="import-dialog"]')).toBeNull();
+  });
+
+  it('shows the settings file button only with a settings history, and opens its dialogs', async () => {
+    const body = document.body;
+    const none = render();
+    expect(q(none.target, '[data-testid="open-settings-file"]')).toBeNull();
+    unmount(app as ReturnType<typeof mount>);
+    app = undefined;
+
+    const storage = createStubStorage();
+    const settings = createSettingsEngine();
+    const presetsApi = createPresets({ settings });
+    const settingsHistory = createSettingsHistory({ settings, presets: presetsApi, storage });
+    const { target } = render({ settings, presetsApi, settingsHistory });
+    click(q(target, '[data-testid="open-settings-file"]'));
+    expect(q(body, '[data-testid="sf-dialog"]')).not.toBeNull();
+    click(q(body, '[data-testid="sf-history"]'));
+    expect(q(body, '[data-testid="hm-dialog"]')).not.toBeNull();
+    click(q(body, '[data-testid="hm-close"]'));
+    expect(q(body, '[data-testid="hm-dialog"]')).toBeNull();
+    click(q(body, '[data-testid="sf-close"]'));
+    expect(q(body, '[data-testid="sf-dialog"]')).toBeNull();
+  });
+  it('opens the cleanup helper from the settings data space, and only with storage', async () => {
+    const body = document.body;
+    const settings = createSettingsEngine();
+    const none = render({ settings });
+    click(q(none.target, '[data-testid="open-settings"]'));
+    expect(q(body, '[data-testid="open-cleanup"]')).toBeNull();
+    unmount(app as ReturnType<typeof mount>);
+    app = undefined;
+    body.innerHTML = '';
+
+    const storage = createStubStorage();
+    const { target } = render({ settings: createSettingsEngine(), storage });
+    click(q(target, '[data-testid="open-settings"]'));
+    await new Promise((r) => setTimeout(r, 20));
+    flushSync();
+    click(q(body, '[data-testid="open-cleanup"]'));
+    expect(q(body, '[data-testid="cleanup-helper"]')).not.toBeNull();
+    click(q(body, '[data-testid="cleanup-close"]'));
+    expect(q(body, '[data-testid="cleanup-helper"]')).toBeNull();
+    // Settings stay open underneath.
+    expect(q(body, '[data-testid="settings-screen"]')).not.toBeNull();
+  });
+
+  it('lets a tool open the cleanup helper when the space limit blocks a recording', () => {
+    const body = document.body;
+    const blocked = { ...tool('recorder'), component: BlockedTool as never };
+    const { target } = render({ tools: [blocked], storage: createStubStorage() });
+    click(q(target, '[data-testid="launch-all"]'));
+    expect(q(body, '[data-testid="space-blocked"]')).not.toBeNull();
+    click(q(body, '[data-testid="space-blocked-open"]'));
+    expect(q(body, '[data-testid="cleanup-helper"]')).not.toBeNull();
+  });
+
+  it('offers no cleanup button to a blocked tool when there is no storage', () => {
+    const body = document.body;
+    const blocked = { ...tool('recorder'), component: BlockedTool as never };
+    const { target } = render({ tools: [blocked] });
+    click(q(target, '[data-testid="launch-all"]'));
+    expect(q(body, '[data-testid="space-blocked"]')).not.toBeNull();
+    expect(q(body, '[data-testid="space-blocked-open"]')).toBeNull();
   });
 });

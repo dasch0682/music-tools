@@ -8,6 +8,7 @@
     restoreBackup,
     type Backup,
     type BackupPart,
+    type RestoreResult,
   } from '../../core/backup';
   import type { Translate } from '../../core/i18n';
   import type { StorageApi } from '../../core/storage';
@@ -39,13 +40,12 @@
   let error = $state('');
   let backup: Backup | undefined = $state.raw();
   let chosen: Record<BackupPart, boolean> = $state({
-    settings: true,
-    presets: true,
     takes: true,
     tracks: true,
     audio: true,
   });
   let restored = $state(false);
+  let result: RestoreResult | undefined = $state.raw();
 
   const anyChosen = $derived(BACKUP_PARTS.some((p) => chosen[p]));
   const mb = (bytes: number) => (bytes / 1_048_576).toFixed(1);
@@ -84,7 +84,7 @@
     busy = true;
     error = '';
     try {
-      await restoreBackup(
+      result = await restoreBackup(
         storage,
         backup,
         BACKUP_PARTS.filter((p) => chosen[p]),
@@ -120,6 +120,16 @@
 
     {#if restored}
       <p role="status" data-testid="restore-done">{t('backup.restore.done')}</p>
+      {#if result}
+        <p class="hint" data-testid="restore-summary">
+          {t('backup.restore.summary', {
+            takes: result.added.takes,
+            tracks: result.added.tracks,
+            audio: result.added.audio,
+            kept: result.skipped.takes + result.skipped.tracks + result.skipped.audio,
+          })}
+        </p>
+      {/if}
       <button
         type="button"
         data-testid="restore-reload"

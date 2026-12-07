@@ -7,6 +7,9 @@
   import { FRAGMENT_KEY, extractShareText } from '../../core/sharing';
   import { ImportDialog } from '../sharing';
   import { BackupDialog } from '../backup';
+  import { CleanupHelper, provideCleanup } from '../cleanup';
+  import { HistoryManager, SettingsFileDialog } from '../history';
+  import type { SettingsHistoryApi } from '../../core/history';
   import { HandsFreeHelp, TapZone } from '../handsfree';
   import {
     TOGGLE_ACTION,
@@ -46,6 +49,8 @@
     presetsApi?: PresetsApi | undefined;
     /** Storage for backup and restore (T09); when given, the top bar opens the backup dialog. */
     storage?: StorageApi | undefined;
+    /** Settings file and history (T27); when given, the top bar opens the settings file dialog. */
+    settingsHistory?: SettingsHistoryApi | undefined;
   }
   let {
     tools,
@@ -61,6 +66,7 @@
     settings,
     presetsApi,
     storage,
+    settingsHistory,
   }: Props = $props();
 
   // A share link (`#share=…`) opens the import preview at start (T08). The fragment is removed
@@ -86,6 +92,12 @@
   let settingsOpen = $state(false);
   let presetsOpen = $state(false);
   let backupOpen = $state(false);
+  let cleanupOpen = $state(false);
+  // Anything below (a tool whose recording the space limit blocked) can open the helper.
+  // svelte-ignore state_referenced_locally
+  if (storage) provideCleanup(() => (cleanupOpen = true));
+  let settingsFileOpen = $state(false);
+  let historyOpen = $state(false);
   let handsFreeOpen = $state(false);
   const currentPreset = $derived.by(() => {
     const v = view;
@@ -178,7 +190,17 @@
       const tool = activeTool;
       if (!tool?.actions?.length || e.defaultPrevented || e.repeat || e.isComposing) return;
       if (e.ctrlKey || e.altKey || e.metaKey) return;
-      if (settingsOpen || presetsOpen || backupOpen || handsFreeOpen || incoming) return;
+      if (
+        settingsOpen ||
+        presetsOpen ||
+        backupOpen ||
+        cleanupOpen ||
+        settingsFileOpen ||
+        historyOpen ||
+        handsFreeOpen ||
+        incoming
+      )
+        return;
       if (isTypingTarget(e.target)) return;
       if ((e.target as Element | null)?.closest?.('[role="dialog"]')) return;
       const scope = scopeFor(tool);
@@ -262,6 +284,7 @@
     onSettings={settings ? () => (settingsOpen = true) : undefined}
     onPresets={settings && presetsApi ? () => (presetsOpen = true) : undefined}
     onBackup={storage ? () => (backupOpen = true) : undefined}
+    onSettingsFile={settingsHistory ? () => (settingsFileOpen = true) : undefined}
     onHandsFree={settings && activeTool ? () => (handsFreeOpen = true) : undefined}
   />
   <main class="content">
@@ -320,6 +343,7 @@
       {tools}
       {t}
       initialText={incoming}
+      history={settingsHistory}
       onClose={closeIncoming}
     />
   {/key}
@@ -327,6 +351,19 @@
 
 {#if storage && backupOpen}
   <BackupDialog {storage} {t} onClose={() => (backupOpen = false)} />
+{/if}
+
+{#if settingsHistory && settingsFileOpen}
+  <SettingsFileDialog
+    history={settingsHistory}
+    {t}
+    onClose={() => (settingsFileOpen = false)}
+    onHistory={() => (historyOpen = true)}
+  />
+{/if}
+
+{#if settingsHistory && historyOpen}
+  <HistoryManager history={settingsHistory} {t} onClose={() => (historyOpen = false)} />
 {/if}
 
 {#if settings && activeTool && handsFreeOpen}
@@ -346,10 +383,16 @@
     toolIds={tools.map((tool) => tool.id)}
     preset={currentPreset}
     initialTool={activeTool?.id}
+    {storage}
+    onCleanup={storage ? () => (cleanupOpen = true) : undefined}
     {t}
     pickers={corePickers({ presets, language, t })}
     onClose={() => (settingsOpen = false)}
   />
+{/if}
+
+{#if storage && cleanupOpen}
+  <CleanupHelper {storage} {t} onClose={() => (cleanupOpen = false)} />
 {/if}
 
 <style>
