@@ -8,6 +8,8 @@ import { createSettingsEngine } from '../../core/settings';
 import type { ToolDefinition } from '../../core/tools';
 import Shell from './Shell.svelte';
 import Probe from './TestTool.svelte';
+import MiniHost from './TestMiniHost.svelte';
+import TestMini from '../../core/tools/TestMini.svelte';
 import BlockedTool from '../cleanup/BlockedTool.svelte';
 import { allTables, createTranslate } from '../../core/i18n';
 import { defaultPreset } from './settings';
@@ -67,6 +69,24 @@ const click = (el: HTMLElement | null) => {
 };
 
 describe('Shell', () => {
+  it("gives a tab another tool's mini strip, in that tool's scope of the same preset (T21)", () => {
+    const withMini = tools.map((x) =>
+      x.id === 'drone'
+        ? { ...x, mini: TestMini as never }
+        : x.id === 'tuner'
+          ? { ...x, component: MiniHost as never }
+          : x,
+    );
+    const { target } = render({ tools: withMini, defaultPresetId: 'p1' });
+    click(q(target, '[data-tool-id="tuner"]'));
+    const mini = q(target, '[data-testid="test-mini"]');
+    expect(mini?.dataset.tool).toBe('drone');
+    expect(mini?.dataset.host).toBe('tuner');
+    expect(JSON.parse(mini?.dataset.scope ?? '{}')).toEqual({ preset: 'p1', tool: 'drone' });
+    expect(q(target, '[data-testid="mini-missing"]')?.textContent).toBe('no');
+    expect(q(target, '[data-testid="mini-own"]')?.textContent).toBe('no');
+  });
+
   it('lists All tools and presets on the launch screen', () => {
     const { target } = render();
     expect(q(target, '[data-testid="launch-all"]')).not.toBeNull();

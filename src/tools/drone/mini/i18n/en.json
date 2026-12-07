@@ -1,0 +1,6 @@
+{
+  "drone.mini.label": "Drone",
+  "drone.mini.on": "On",
+  "drone.mini.off": "Off",
+  "drone.mini.hint": "When on, the main play button starts the drone too."
+}

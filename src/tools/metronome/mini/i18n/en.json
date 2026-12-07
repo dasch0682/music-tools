@@ -1,0 +1,6 @@
+{
+  "metronome.mini.label": "Click",
+  "metronome.mini.on": "On",
+  "metronome.mini.off": "Off",
+  "metronome.mini.hint": "When on, the main play button starts the click too."
+}

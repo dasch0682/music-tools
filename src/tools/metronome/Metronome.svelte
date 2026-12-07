@@ -25,7 +25,7 @@
   let { ctx }: ToolProps = $props();
   // The shell re-creates the tool for every tab, so its context does not change.
   // svelte-ignore state_referenced_locally
-  const { t, settings, audio, scope, features, toolId } = ctx;
+  const { t, settings, audio, scope, features, toolId, mini } = ctx;
 
   // Values from the settings cascade (SPEC §5), for this tab's scope.
   let tempo = $state(tempoSetting.default);
@@ -59,6 +59,8 @@
 
   type Status = 'idle' | 'countIn' | 'playing' | Exclude<MetronomeStart, 'ok'>;
   let status = $state<Status>('idle');
+  /** Mini drone strip (T21): the Drone's, through the shell; sounds along with Start. */
+  const droneStrip = mini?.('drone');
   /** The click just heard (visual beat); `n` counts clicks so each one restarts the pulse. */
   let shown = $state<{ beat: number; sub: number; loud: boolean; n: number } | undefined>();
   const vibrationAvailable = canVibrate();
@@ -387,6 +389,11 @@
       <p class="hint" data-testid="metronome-vibrate-missing">{t('metronome.vibrate.missing')}</p>
     {/if}
   </Feature>
+
+  {#if droneStrip}
+    {@const Mini = droneStrip.component}
+    <Mini ctx={droneStrip.ctx} hostPlaying={running} />
+  {/if}
 
   <button
     type="button"

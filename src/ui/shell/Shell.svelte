@@ -278,6 +278,24 @@
       },
       settings,
       audio,
+      mini: (id) => {
+        const other = tools.find((x) => x.id === id);
+        if (!other?.mini || other.id === tool.id) return undefined;
+        return {
+          component: other.mini,
+          ctx: {
+            toolId: other.id,
+            hostId: tool.id,
+            scope: { ...scope, tool: other.id },
+            t,
+            get language() {
+              return language;
+            },
+            settings,
+            audio,
+          },
+        };
+      },
     };
   }
 </script>
