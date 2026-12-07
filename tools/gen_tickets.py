@@ -1,5 +1,6 @@
 """Generate tickets/*.md and docs/DEPENDENCIES.md from TICKETS.
-Issue number = position in TICKETS (issues are created in this order)."""
+Issue number = position in TICKETS (issues are created in this order), except tickets
+added later, whose numbers are in ISSUE_NO."""
 import json, os, re
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -23,7 +24,7 @@ T = [
  ["Versioned schema with migrations","Request persistent storage; expose quota/usage for storage meter","Blob storage for audio","Data model reserves optional pieceId on items (Pieces later)"],[]),
 ("T06","Settings cascade engine",0,"core","mvp",["T05"],
  "Generic app → preset → tool (→ piece later) resolution.",
- ["Typed settings registry; each setting declares allowed levels","Resolve = most specific level set","Set for all clears lower levels, except piece values (never cleared, SPEC §13 D3)","All tools: app → tool memory, no preset layer","Generic detailed settings UI (app-wide and per tool)","Unit tests covering every rule in SPEC §5"],[]),
+ ["Typed settings registry; each setting declares allowed levels","Resolve = most specific level set","Set for all clears lower levels, except piece values (never cleared, SPEC §13 D3)","All tools: app → tool memory, no preset layer","Generic detailed settings UI (app-wide and per tool)","Unit tests covering every rule in SPEC §5","Language, additional languages and default preset listed in the settings menu with pickers (SPEC §13 D6)"],[]),
 ("T07","Presets and All tools",0,"core","mvp",["T06","T02"],
  "Create, use and manage presets.",
  ["Preset = name, tools, modes, settings","Save as preset from current config, incl. All tools","Rename, duplicate, delete, reorder","Default preset setting for launch","All tools: locked tool list, per-tool last values remembered"],[]),
@@ -135,6 +136,9 @@ T = [
 ("L18","Photo to notes / OMR (research)",5,"score","later",["L14"],
  "Turn a score photo into notes.",
  ["Survey offline-capable OMR options","Feasibility + size/performance report"],["type:research"]),
+("L19","Share link limits and compression support (research)",0,"core","later",["T08"],
+ "Check share links in real browsers and apps; settle the link cut-off.",
+ ["Test opening share links of several lengths in Chrome, Firefox, Safari (desktop and mobile), a messenger and a mail client","Decide the final link cut-off (2000 characters until then, SPEC §13 D7) and set `MAX_LINK_LENGTH`","Verify CompressionStream/DecompressionStream deflate-raw support per browser and the plain-JSON fallback behaviour"],["type:research"]),
 ("T26","Immutable data store: content ids, pointers and space limit",0,"core","mvp",["T05"],
  "Store data once, immutable, by content id; track pointers; enforce the space and per-file limits (SPEC §13 D9, D12, D13, D14).",
  ["Data (audio and other content) stored by a final content id derived from the file size plus cryptographic hashes of its parts: same bytes = same id, stored once; final ids never change (SPEC §13 D13)","Hashing is chunked and memory-bounded, runs in a background worker and never blocks the UI; no weak hash (SPEC §13 D13)","Temporary id assigned at once when data is stored; when the final content id is known the item is reconciled: if that id already exists the duplicate is dropped and all pointers are re-pointed to it, otherwise the temporary id is replaced by the final one; pointers are updated atomically with the storage bulk write; pointers and items tolerate temporary ids (defined precisely here). A random id kept for good (no dedup) needs owner approval (SPEC §13 D13)","Non-destructive edits: storing edited content creates a new id; the old id is kept while anything points to it","Pointer tracking: takes, tracks, pieces (later) and presets that point to data register their pointers; the API reports each data id as used or unused; the date the last pointer to it was removed is recorded per data item (used by T29, SPEC §13 D10)","Nothing is deleted automatically; deletion only through an explicit, user-confirmed call that refuses used ids","App setting for the maximum space for data (MB, id owned here): default = the smaller of 1 GB and 50% of the quota the browser reports, computed at app start; editable; the settings screen shows the real room left; a notice at about 80% used; at the limit new data writes are refused with a typed error so the UI can block recording and offer the cleanup helper, never deleting anything; settings snapshots and history are not counted (SPEC §13 D11, D12)","App setting for the maximum size per stored file and per import (MB, id owned here), default 5 MB, editable; larger writes are refused with a typed error (SPEC §13 D14)","Benchmark plain vs chunked hashing at about 5 MB, 50 MB and 500 MB in desktop Chromium; report timing and peak memory; confirm or propose new values for 1 GB / 50% / 80% (D12); browser support and performance stay unknown until measured","Short manual checklist the owner can run on a real phone (hashing time, memory, limits), since phone browsers cannot be driven from CI","Testing: thorough unit tests plus automatic Playwright browser tests of the CRUD operations, reconciliation, pointers and both limits; no human review needed","Existing audio blobs from T05 upgraded to content ids through the browser store's layout version","Storage API in src/core/storage updated (types, stub, tests) for T22–T24 and T29"],[]),
@@ -156,7 +160,7 @@ T = [
 ]
 
 # Tickets added after the first batch: their issue numbers (PRs share the numbering).
-ISSUE_NO = {"T26": 61, "T27": 62, "T28": 63, "T29": 64, "L20": 65, "L21": 67}
+ISSUE_NO = {"L19": 59, "T26": 61, "T27": 62, "T28": 63, "T29": 64, "L20": 65, "L21": 67}
 num = {t[0]: ISSUE_NO.get(t[0], i + 1) for i, t in enumerate(T)}
 os.makedirs(f"{R}/tickets", exist_ok=True)
 issues = []

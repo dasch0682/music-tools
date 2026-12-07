@@ -9,6 +9,7 @@
     isLanguage,
     language as languageSetting,
     languageSetupDone,
+    keepDefaultOutOfExtra,
   } from './core/i18n';
   import type { Preset, PresetsApi } from './core/presets';
   import type { SettingsHistoryApi } from './core/history';
@@ -118,11 +119,14 @@
   let update: UpdateControls | undefined = $state();
 
   onMount(() => {
-    // Going back in the settings history or loading a settings file changes values under us.
+    // Going back in the settings history, loading a settings file or the settings menu
+    // (SPEC §13 D6) changes values under us.
     const stopLanguage = settings.subscribe(languageSetting, {}, (v) => {
       if (isLanguage(v)) language = v;
     });
     const stopExtra = settings.subscribe(extraLanguages, {}, (v) => (extra = v));
+    // The default language is never also an additional language (SPEC §13 D15).
+    const stopExtraClean = keepDefaultOutOfExtra(settings);
     const stopSetup = settings.subscribe(languageSetupDone, {}, (v) => (setupDone = v));
     const stopPresets = presetsApi.subscribe((list) => (presetList = list));
     // Tests and dev server run without a service worker.
@@ -139,6 +143,7 @@
       stopLanguage();
       stopExtra();
       stopSetup();
+      stopExtraClean();
       stopPresets();
       stopTimeout();
       stopResume();

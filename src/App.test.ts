@@ -81,6 +81,23 @@ describe('App', () => {
     expect(q(target, 'settings-screen')).toBeNull();
   });
 
+  it('language changed in the settings menu applies at once (SPEC §13 D6)', () => {
+    const target = document.createElement('div');
+    document.body.append(target);
+    app = mount(App, { target, props: stubProps() });
+    flushSync();
+    click(q(target, 'first-next'));
+    click(q(target, 'first-done'));
+    click(q(target, 'open-settings'));
+    const select = target.querySelector<HTMLSelectElement>('[data-setting="core.language"] select');
+    if (!select) throw new Error('no language row');
+    select.value = 'es';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    flushSync();
+    click(q(target, 'settings-close'));
+    expect(q(target, 'launch-all')?.textContent).toContain('Todas las herramientas');
+  });
+
   it('follows the settings when they are replaced from the history (language, first-launch flag)', () => {
     const target = document.createElement('div');
     document.body.append(target);
@@ -101,5 +118,36 @@ describe('App', () => {
     ]);
     flushSync();
     expect(q(target, 'launch-all')?.textContent).toContain('Tous les outils');
+  });
+
+  it('picking an additional language as default removes it from the additional ones (SPEC §13 D15)', async () => {
+    const target = document.createElement('div');
+    document.body.append(target);
+    const settings = createSettingsEngine({
+      entries: [
+        { id: 'core.language', level: 'app', scope: {}, value: 'en' },
+        { id: 'core.language.extra', level: 'app', scope: {}, value: ['es', 'fr'] },
+        { id: 'core.language.setupDone', level: 'app', scope: {}, value: true },
+      ],
+    });
+    app = mount(App, { target, props: { settings, presets: createPresets({ settings }) } });
+    flushSync();
+    click(q(target, 'open-settings'));
+    const select = target.querySelector<HTMLSelectElement>('[data-setting="core.language"] select');
+    if (!select) throw new Error('no language row');
+    select.value = 'fr';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    flushSync();
+    expect(settings.get('core.language')).toBe('fr');
+    expect(settings.get('core.language.extra')).toEqual(['es']);
+    const boxes = [
+      ...target.querySelectorAll<HTMLInputElement>(
+        '[data-setting="core.language.extra"] input[type="checkbox"]',
+      ),
+    ];
+    expect(boxes.map((b) => [b.value, b.checked])).toEqual([
+      ['en', false],
+      ['es', true],
+    ]);
   });
 });

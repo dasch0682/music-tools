@@ -32,7 +32,8 @@ export interface SettingDef<T extends SettingValue = SettingValue> {
   step?: number;
   /**
    * Not listed in the generic detailed settings UI (internal state, or a setting edited only by
-   * its own control). `json` settings are never listed there either: they need their own control.
+   * its own control). A `json` or free-text setting is listed only when the UI is given a picker
+   * for it (SPEC §13 D6: language, additional languages, default preset).
    */
   hidden?: boolean;
 }

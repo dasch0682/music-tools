@@ -19,5 +19,6 @@
   "settings.reset": "Restablecer",
   "settings.setForAll": "Aplicar a todo (sustituye {count} valores propios)",
   "settings.invalid": "Este valor no está permitido.",
-  "settings.saveFailed": "No se pudo guardar el cambio. Se mantiene hasta cerrar la aplicación."
+  "settings.saveFailed": "No se pudo guardar el cambio. Se mantiene hasta cerrar la aplicación.",
+  "settings.picker.noPreset": "Ninguno (mostrar la pantalla de inicio)"
 }

@@ -62,6 +62,31 @@ test('settings persist across reloads; the settings menu opens from the top bar'
   await page.getByTestId('first-next').click();
   await page.getByTestId('first-done').click();
   await expect(page.getByTestId('launch-all')).toContainText('Tous les outils');
+  // Writes are persisted asynchronously: wait until the setup flag is stored before reloading.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise<boolean>((resolve) => {
+            const open = indexedDB.open('mustrain');
+            open.onerror = () => resolve(false);
+            open.onsuccess = () => {
+              const db = open.result;
+              const all = db.transaction('settings').objectStore('settings').getAll();
+              all.onerror = () => resolve(false);
+              all.onsuccess = () => {
+                db.close();
+                resolve(
+                  (all.result as { entry?: { id?: string } }[]).some(
+                    (i) => i.entry?.id === 'core.language.setupDone',
+                  ),
+                );
+              };
+            };
+          }),
+      ),
+    )
+    .toBe(true);
   await page.reload();
   await expect(page.getByTestId('first-launch')).toHaveCount(0);
   await expect(page.getByTestId('launch-all')).toContainText('Tous les outils');

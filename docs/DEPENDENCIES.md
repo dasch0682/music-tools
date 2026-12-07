@@ -20,6 +20,7 @@ flowchart LR
     T13["T13 Audio core"]
     T14["T14 Hands-free controls"]
     L17["L17 Voice commands (research)"]
+    L19["L19 Share link limits and compression support (research)"]
     T26["T26 Immutable data store: content ids, pointers and space limit"]
     T27["T27 Settings versioning, migrations and history"]
     T28["T28 Data backup file and add-only restore"]
@@ -146,6 +147,7 @@ flowchart LR
   L10 --> L16
   T14 --> L17
   L14 --> L18
+  T08 --> L19
   T05 --> T26
   T06 --> T27
   T07 --> T27
@@ -160,7 +162,7 @@ flowchart LR
   T13 --> L21
   T23 --> L21
   classDef later stroke-dasharray: 5 5
-  class L01,L02,L03,L04,L05,L06,L07,L08,L09,L10,L11,L12,L13,L14,L15,L16,L17,L18,L20,L21 later
+  class L01,L02,L03,L04,L05,L06,L07,L08,L09,L10,L11,L12,L13,L14,L15,L16,L17,L18,L19,L20,L21 later
 ```
 
 | Ticket | Issue | Phase | Scope | Blocked by |
@@ -208,6 +210,7 @@ flowchart LR
 | L16 Fingering charts | #41 | 5 | later | L15, L10 |
 | L17 Voice commands (research) | #42 | 0 | later | T14 |
 | L18 Photo to notes / OMR (research) | #43 | 5 | later | L14 |
+| L19 Share link limits and compression support (research) | #59 | 0 | later | T08 |
 | T26 Immutable data store: content ids, pointers and space limit | #61 | 0 | mvp | T05 |
 | T27 Settings versioning, migrations and history | #62 | 0 | mvp | T06, T07, T08, T09 |
 | T28 Data backup file and add-only restore | #63 | 0 | mvp | T26, T09 |

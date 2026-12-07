@@ -22,7 +22,10 @@ import {
  * and validate and apply one. No network: link and file are plain text.
  */
 
-/** Longest link we offer as a link; longer ones fall back to the file. See `linkFits`. */
+/**
+ * Longest link we offer as a link; longer ones fall back to the file. See `linkFits`.
+ * Kept at 2000 for now (SPEC §13 D7); the final value comes from real-browser tests (L19, #59).
+ */
 export const MAX_LINK_LENGTH = 2000;
 
 /** File name suffix and media type of an exported file. */

@@ -5,6 +5,7 @@
   import { DataSpace } from '../storage';
   import SettingsPanel from './SettingsPanel.svelte';
   import { defsForTarget, type SettingsTarget } from './select';
+  import type { Pickers } from './pickers';
 
   interface Props {
     settings: SettingsApi;
@@ -22,9 +23,21 @@
     onCleanup?: (() => void) | undefined;
     t: Translate;
     onClose: () => void;
+    /** Choices for settings whose values are not in their definition (`corePickers`). */
+    pickers?: Pickers;
   }
-  let { settings, tools, toolIds, preset, initialTool, storage, onCleanup, t, onClose }: Props =
-    $props();
+  let {
+    settings,
+    tools,
+    toolIds,
+    preset,
+    initialTool,
+    storage,
+    onCleanup,
+    t,
+    onClose,
+    pickers = {},
+  }: Props = $props();
 
   // Picker value: `app`, `preset`, or `tool:<id>`.
   let choice = $state(
@@ -41,7 +54,7 @@
     }
     return { kind: 'app' };
   });
-  const defs = $derived(defsForTarget(settings.listDefs(), target, toolIds));
+  const defs = $derived(defsForTarget(settings.listDefs(), target, toolIds, pickers));
 
   let dialog: HTMLElement | undefined = $state();
   $effect(() => {
@@ -93,7 +106,7 @@
       )}
     </p>
     {#key choice}
-      <SettingsPanel {settings} {defs} {target} {t} />
+      <SettingsPanel {settings} {defs} {target} {t} {pickers} />
     {/key}
     {#if storage && target.kind === 'app'}
       <DataSpace {storage} {settings} {t} {onCleanup} />
