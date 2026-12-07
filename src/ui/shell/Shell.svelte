@@ -1,6 +1,11 @@
 <script lang="ts">
   import type { SettingScope, SettingsApi } from '../../core/settings';
-  import { createToolFeatures, type ToolContext, type ToolDefinition } from '../../core/tools';
+  import {
+    createToolFeatures,
+    type ToolContext,
+    type ToolDefinition,
+    type ToolHandoff,
+  } from '../../core/tools';
   import { toolMode, type PresetsApi } from '../../core/presets';
   import { PresetManager } from '../presets';
   import { SettingsScreen, corePickers } from '../settings';
@@ -247,6 +252,32 @@
     return settings.subscribe(tapZoneEnabled, scopeFor(tool), (v) => (tapZoneOn = v));
   });
 
+  // Hand-offs between tools (T23 "Open in looper"): waiting per receiving tool until its tab
+  // registers a handler. Kept outside `contextFor`, like the action handlers.
+  const pendingHandoffs: Record<string, ToolHandoff[]> = {};
+  const handoffHandlers: Record<string, ((h: ToolHandoff) => void)[]> = {};
+
+  function openIn(from: string, toolId: string, handoff: ToolHandoff): boolean {
+    if (toolId === from || !tools.some((x) => x.id === toolId)) return false;
+    const listeners = handoffHandlers[toolId] ?? [];
+    if (listeners.length > 0) for (const h of [...listeners]) h(handoff);
+    else pendingHandoffs[toolId] = [...(pendingHandoffs[toolId] ?? []), handoff];
+    // Its tab in this view when it is there, otherwise in All tools.
+    if (!visibleTools.some((x) => x.id === toolId)) open({ kind: 'all' });
+    selectedTool = toolId;
+    return true;
+  }
+
+  function onHandoff(toolId: string, handler: (h: ToolHandoff) => void): () => void {
+    handoffHandlers[toolId] = [...(handoffHandlers[toolId] ?? []), handler];
+    const waiting = pendingHandoffs[toolId] ?? [];
+    pendingHandoffs[toolId] = [];
+    for (const h of waiting) handler(h);
+    return () => {
+      handoffHandlers[toolId] = (handoffHandlers[toolId] ?? []).filter((x) => x !== handler);
+    };
+  }
+
   function contextFor(tool: ToolDefinition): ToolContext {
     const scope = scopeFor(tool);
     const key = `${switcherValue}/${tool.id}`;
@@ -278,6 +309,10 @@
       },
       settings,
       audio,
+      storage,
+      canOpen: (id) => id !== tool.id && tools.some((x) => x.id === id),
+      openIn: (id, handoff) => openIn(tool.id, id, handoff),
+      onHandoff: (handler) => onHandoff(tool.id, handler),
       mini: (id) => {
         const other = tools.find((x) => x.id === id);
         if (!other?.mini || other.id === tool.id) return undefined;

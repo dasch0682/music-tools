@@ -9,6 +9,7 @@ import type { ToolDefinition } from '../../core/tools';
 import Shell from './Shell.svelte';
 import Probe from './TestTool.svelte';
 import MiniHost from './TestMiniHost.svelte';
+import HandoffProbe from './TestHandoff.svelte';
 import TestMini from '../../core/tools/TestMini.svelte';
 import BlockedTool from '../cleanup/BlockedTool.svelte';
 import { allTables, createTranslate } from '../../core/i18n';
@@ -323,5 +324,46 @@ describe('Shell', () => {
     click(q(target, '[data-testid="launch-all"]'));
     expect(q(body, '[data-testid="space-blocked"]')).not.toBeNull();
     expect(q(body, '[data-testid="space-blocked-open"]')).toBeNull();
+  });
+
+  it('hands data from one tool to another by pointer, opening its tab (T23 "Open in looper")', () => {
+    const body = document.body;
+    const probes = ['recorder', 'looper', 'tuner'].map((id) => ({
+      ...tool(id),
+      component: HandoffProbe as never,
+    }));
+    // The preset has the recorder but not the looper: the looper opens in All tools.
+    const { target } = render({
+      tools: probes,
+      presets: [{ id: 'p1', name: 'Rec', toolIds: ['recorder', 'tuner'] }],
+      defaultPresetId: 'p1',
+      storage: createStubStorage(),
+    });
+    const text = (id: string) => q(body, `[data-testid="${id}"]`)?.textContent ?? '';
+    expect(text('handoff-tool')).toBe('recorder');
+    expect(text('handoff-storage')).toBe('yes');
+    expect(text('handoff-can')).toBe('ynn');
+    click(q(body, '[data-testid="handoff-send-missing"]'));
+    expect(text('handoff-sent')).toBe('false');
+    expect(text('handoff-tool')).toBe('recorder');
+    click(q(body, '[data-testid="handoff-send"]'));
+    flushSync();
+    expect(text('handoff-tool')).toBe('looper');
+    expect(text('handoff-received')).toBe('c1-9-abc:Take 1');
+    expect(q(target, '[role="tab"][aria-selected="true"]')?.textContent).toContain('looper');
+    // Delivered once only: back to the recorder and to the looper again, nothing new.
+    const tabs = () => [...target.querySelectorAll<HTMLElement>('[role="tab"]')];
+    click(tabs()[0] ?? null);
+    expect(text('handoff-tool')).toBe('recorder');
+    click(tabs()[1] ?? null);
+    expect(text('handoff-tool')).toBe('looper');
+    expect(text('handoff-received')).toBe('');
+  });
+
+  it('gives tools no storage when the shell has none', () => {
+    const probe = { ...tool('recorder'), component: HandoffProbe as never };
+    const { target } = render({ tools: [probe] });
+    click(q(target, '[data-testid="launch-all"]'));
+    expect(q(document.body, '[data-testid="handoff-storage"]')?.textContent).toBe('no');
   });
 });
