@@ -1,0 +1,31 @@
+{
+  "note": "A settings file of schema version 6 (before T23 added the Recorder). Loaded through the 6 -> 7 migration; the Recorder's feature switches read as their defaults.",
+  "schemaVersion": 6,
+  "entries": [
+    {
+      "id": "drone.sound",
+      "level": "tool",
+      "scope": {
+        "tool": "drone"
+      },
+      "value": "reed"
+    },
+    {
+      "id": "core.music.a4",
+      "level": "app",
+      "scope": {},
+      "value": 441
+    }
+  ],
+  "presets": [
+    {
+      "id": "p1",
+      "name": "Practice",
+      "toolIds": ["metronome", "drone"],
+      "order": 0
+    }
+  ],
+  "expect": {
+    "ids": ["drone.sound", "core.music.a4"]
+  }
+}

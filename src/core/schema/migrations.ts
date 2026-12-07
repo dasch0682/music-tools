@@ -114,6 +114,18 @@ export const MIGRATIONS: readonly MigrationStep[] = [
       'drone.volume',
     ],
   },
+  {
+    from: 6,
+    to: 7,
+    summary:
+      'T23 Recorder: feature visibility of takes, export/share, open in looper and the storage meter (default shown). Nothing is renamed, removed or converted.',
+    added: [
+      'recorder.feature.export',
+      'recorder.feature.looper',
+      'recorder.feature.meter',
+      'recorder.feature.takes',
+    ],
+  },
 ];
 
 /** Something with a setting id and a value (setting entries, shared entries). */
