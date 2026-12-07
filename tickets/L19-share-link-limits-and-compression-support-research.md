@@ -9,8 +9,9 @@ Issue: #59 · Labels: `scope:later`, `phase:0`, `tool:core`, `type:research`
 **Blocks:** none
 
 ## Acceptance
-- [ ] Test opening share links of several lengths in Chrome, Firefox, Safari (desktop and mobile), a messenger and a mail client
-- [ ] Decide the final link cut-off (2000 characters until then, SPEC §13 D7) and set `MAX_LINK_LENGTH`
-- [ ] Verify CompressionStream/DecompressionStream deflate-raw support per browser and the plain-JSON fallback behaviour
+Levels (SPEC §13 D17): L1 unit/component test, L2 browser test with screenshots, L3 human check.
+- [ ] [L3] Test opening share links of several lengths in Chrome, Firefox, Safari (desktop and mobile), a messenger and a mail client
+- [ ] [L1] Decide the final link cut-off (2000 characters until then, SPEC §13 D7) and set `MAX_LINK_LENGTH`
+- [ ] [L3] Verify CompressionStream/DecompressionStream deflate-raw support per browser and the plain-JSON fallback behaviour
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

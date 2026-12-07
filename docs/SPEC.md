@@ -159,6 +159,14 @@ Each later tool lists a **core** (first set to build) then **extras**.
 | 5 Reading | score viewer, fingering data + charts | later |
 | Later | voice, OMR | later |
 
+### Validation levels (D17)
+Every acceptance item is tagged with the level at which it is validated:
+- **L1**: automated unit/component tests (Vitest).
+- **L2**: automated browser tests (Playwright e2e, real Chromium); screenshots are saved as CI artifacts and attached to the PR as evidence.
+- **L3**: human check, only for what automation cannot prove: real audio hardware or microphone, real phones, non-Chromium browsers, subjective feel.
+
+A human is needed only for L3. A ticket carries `review:human` only if it has L3 items. L1 and L2 must pass in CI before merge. Anything user-visible (UI) has at least one L2 test.
+
 ## 12. Labels
 
 - `scope:mvp`, `scope:later`
@@ -185,3 +193,4 @@ Decision log. Each entry: id, decision, date, `Affects:`, optional `Forbidden:` 
 - **D13** Content id = file size + cryptographic hashes of the file's parts (chunked, memory-bounded, background worker, never blocking the UI; no weak hash). A temporary id is assigned at once and reconciled when the final id is known (duplicate dropped and pointers re-pointed, or temporary id replaced; atomic bulk write); pointers tolerate temporary ids. T26 benchmarks plain vs chunked hashing (about 5/50/500 MB, desktop Chromium) and adds a manual phone checklist. A random id kept for good (no dedup) needs owner approval. Browser support and performance are unknown until measured. 2026-12-07. Affects: §7; T26, T22, T23, T24; `src/core/storage`.
 - **D14** Recordings use the best available compression chosen by feature detection (`MediaRecorder.isTypeSupported`; candidates Opus, otherwise AAC in MP4/m4a; per-browser support unverified). New app setting: maximum size per stored file and per import, default 5 MB, editable (id owned by T26; about 5 minutes at 128 kbps as arithmetic only; bitrate is T23's choice). Behaviour when a recording reaches the limit is proposed by T23 (open question). 2026-12-07. Affects: §7, §9 (Recorder); T23, T24, T26.
 - **D15** The default language is never also an additional language: when `core.language` becomes a language listed in `core.language.extra` (settings menu, quick switch, loaded settings), it is removed from that list automatically; no stale entry is kept. Same settings, same meaning: no settings schema bump. 2026-12-07. Affects: §4; T04, T06; `src/core/i18n` (`keepDefaultOutOfExtra`, `extraLanguages` comment).
+- **D17** Every acceptance item is validated at one of three levels: L1 = automated unit/component tests (Vitest); L2 = automated browser tests (Playwright e2e in real Chromium, screenshots saved as CI artifacts and attached to the PR as evidence); L3 = human check, only for what automation cannot prove (real audio hardware/microphone, real phones, non-Chromium browsers, subjective feel). A human is needed only for L3: a ticket gets `review:human` only if it has L3 items; L1 and L2 must pass in CI before merge; anything user-visible (UI) has at least one L2 test. 2026-12-07. Affects: §11 (Validation levels); AGENTS.md ("Doing a ticket", "Tests"); `tools/gen_tickets.py` and `tickets/` (level tag on each acceptance item of open tickets); T25, L21.
