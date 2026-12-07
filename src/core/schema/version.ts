@@ -11,10 +11,11 @@
  * covers every setting present when T27 merged, including the T26 data limits. Version 2 adds
  * the shared music settings (A4, transposition, note naming) and the Tuner's settings (T15).
  * Version 3 adds the Tuner string preset and its feature switch (T16). Version 4 adds the
- * Metronome's settings and feature switches (T18). Version 5 replaces the
+ * Metronome's settings and feature switches (T18). Version 5 adds the Metronome's subdivision,
+ * swing, click sound, silent mode and vibration settings and their feature switches (T19). Version 6 replaces the
  * additional languages with the ordered list of enabled languages incl. the default (D16).
  */
-export const SETTINGS_SCHEMA_VERSION = 5;
+export const SETTINGS_SCHEMA_VERSION = 6;
 
 /** Version of this app (`package.json`), recorded in every settings payload. */
 export const APP_VERSION: string = __APP_VERSION__;

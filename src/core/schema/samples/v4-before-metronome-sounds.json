@@ -1,0 +1,46 @@
+{
+  "note": "A settings file of schema version 4 (before T19 added Metronome subdivisions, sounds and silent mode). Loaded through the 4 -> 5 migration; the new settings read as their defaults.",
+  "schemaVersion": 4,
+  "entries": [
+    {
+      "id": "core.theme",
+      "level": "app",
+      "scope": {},
+      "value": "dark"
+    },
+    {
+      "id": "metronome.tempo",
+      "level": "tool",
+      "scope": {
+        "preset": "p1",
+        "tool": "metronome"
+      },
+      "value": 96
+    },
+    {
+      "id": "metronome.accents",
+      "level": "tool",
+      "scope": {
+        "tool": "metronome"
+      },
+      "value": ["loud", "off", "soft"]
+    },
+    {
+      "id": "metronome.countIn",
+      "level": "app",
+      "scope": {},
+      "value": 1
+    }
+  ],
+  "presets": [
+    {
+      "id": "p1",
+      "name": "Swing band",
+      "toolIds": ["metronome"],
+      "order": 0
+    }
+  ],
+  "expect": {
+    "ids": ["core.theme", "metronome.tempo", "metronome.accents", "metronome.countIn"]
+  }
+}

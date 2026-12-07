@@ -36,9 +36,9 @@
     "levels": ["app"]
   },
   {
-    "id": "core.language.enabled",
+    "id": "core.language.extra",
     "type": "json",
-    "default": ["en"],
+    "default": [],
     "levels": ["app"]
   },
   {
@@ -151,6 +151,24 @@
     "levels": ["app", "piece", "preset", "tool"]
   },
   {
+    "id": "metronome.feature.silent",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "metronome.feature.sound",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "metronome.feature.subdivisions",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
     "id": "metronome.feature.tap",
     "type": "boolean",
     "default": true,
@@ -161,6 +179,34 @@
     "type": "boolean",
     "default": true,
     "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "metronome.silent",
+    "type": "boolean",
+    "default": false,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "metronome.sound",
+    "type": "enum",
+    "default": "beep",
+    "levels": ["app", "piece", "preset", "tool"],
+    "options": ["beep", "wood", "tick"]
+  },
+  {
+    "id": "metronome.subdivision",
+    "type": "enum",
+    "default": "none",
+    "levels": ["app", "piece", "preset", "tool"],
+    "options": ["none", "eighths", "triplets", "sixteenths"]
+  },
+  {
+    "id": "metronome.swing",
+    "type": "number",
+    "default": 50,
+    "levels": ["app", "piece", "preset", "tool"],
+    "min": 50,
+    "max": 75
   },
   {
     "id": "metronome.tempo",
@@ -176,6 +222,12 @@
     "default": 4,
     "levels": ["app", "piece", "preset", "tool"],
     "options": [2, 4, 8, 16]
+  },
+  {
+    "id": "metronome.vibrate",
+    "type": "boolean",
+    "default": false,
+    "levels": ["app", "piece", "preset", "tool"]
   },
   {
     "id": "tuner.feature.cents",

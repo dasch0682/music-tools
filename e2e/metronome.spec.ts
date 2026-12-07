@@ -61,6 +61,54 @@ test('metronome schedules clicks one beat apart, with accents and count-in', asy
   expect(clicks[7]?.hz).toBeGreaterThan(clicks[8]?.hz ?? Infinity);
 });
 
+test('metronome subdivisions with swing, click sound and silent mode (T19)', async ({ page }) => {
+  await page.addInitScript(() => {
+    const clicks: { when: number; hz: number; type: string }[] = [];
+    (window as unknown as { clicks: typeof clicks }).clicks = clicks;
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (this: OscillatorNode, when?: number) {
+      clicks.push({ when: when ?? 0, hz: this.frequency.value, type: this.type });
+      return start.call(this, when);
+    };
+  });
+  await startApp(page);
+  await page.getByTestId('launch-all').click();
+  await page.getByRole('tab', { name: 'Metronome' }).click();
+  await expect(page.getByTestId('metronome')).toBeVisible();
+
+  // 120 BPM, swung eighths (2:1 ≈ 67 %), wood sound.
+  await page.getByTestId('metronome-subdivision').selectOption('eighths');
+  await page.getByTestId('metronome-swing').fill('67');
+  await page.getByTestId('more').locator('summary').click();
+  await page.getByTestId('metronome-sound').selectOption('wood');
+  await page.getByTestId('metronome-toggle').click();
+  await expect(page.getByTestId('metronome-status')).toHaveText('Playing');
+  await expect(page.getByTestId('metronome-pulse')).not.toHaveAttribute('data-beat', '');
+  await page.waitForTimeout(1200);
+  await page.getByTestId('metronome-toggle').click();
+  const read = () =>
+    page.evaluate(
+      () => (window as unknown as { clicks: { when: number; hz: number; type: string }[] }).clicks,
+    );
+  const clicks = await read();
+  expect(clicks.length).toBeGreaterThan(4);
+  clicks.forEach((c) => expect(c.type).toBe('triangle'));
+  const first = clicks[0]?.when ?? 0;
+  const at = clicks.slice(0, 4).map((c) => c.when - first);
+  [0, 0.335, 0.5, 0.835].forEach((t, i) => expect(at[i]).toBeCloseTo(t, 6));
+  // The subdivision click is lower than the beat.
+  expect(clicks[1]?.hz).toBeLessThan(clicks[0]?.hz ?? 0);
+
+  // Silent mode: the visual beat runs, no oscillator starts.
+  await page.getByTestId('metronome-silent').check();
+  const before = (await read()).length;
+  await page.getByTestId('metronome-toggle').click();
+  await expect(page.getByTestId('metronome-status')).toHaveText('Playing');
+  await expect(page.getByTestId('metronome-pulse')).toHaveAttribute('data-beat', '2');
+  await page.getByTestId('metronome-toggle').click();
+  expect((await read()).length).toBe(before);
+});
+
 test('metronome tap tempo and settings survive a reload', async ({ page }) => {
   await startApp(page);
   await page.getByTestId('launch-all').click();

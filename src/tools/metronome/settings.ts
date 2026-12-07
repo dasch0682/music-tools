@@ -1,5 +1,7 @@
 import type { SettingDef } from '../../core/settings';
 import { BEAT_UNITS, MAX_BEATS, MIN_BEATS, type Accent } from './meter';
+import { SOUNDS, type ClickSound } from './player';
+import { MAX_SWING, MIN_SWING, SUBDIVISIONS, type Subdivision } from './subdivision';
 import { DEFAULT_TEMPO, MAX_TEMPO, MIN_TEMPO } from './tempo';
 
 const LEVELS = ['app', 'preset', 'tool', 'piece'] as const;
@@ -63,10 +65,65 @@ export const countInSetting: SettingDef<number> = {
   step: 1,
 };
 
+/** Clicks between the beats (T19): none, eighths, triplets or sixteenths. */
+export const subdivisionSetting: SettingDef<Subdivision> = {
+  id: 'metronome.subdivision',
+  type: 'enum',
+  default: 'none',
+  levels: LEVELS,
+  labelKey: 'metronome.settings.subdivision',
+  options: SUBDIVISIONS.map((v) => ({ value: v, labelKey: `metronome.subdivision.${v}` })),
+};
+
+/** Swing in percent of a pair taken by its first note: 50 = straight, 75 = 3:1 (T19). */
+export const swingSetting: SettingDef<number> = {
+  id: 'metronome.swing',
+  type: 'number',
+  default: MIN_SWING,
+  levels: LEVELS,
+  labelKey: 'metronome.settings.swing',
+  min: MIN_SWING,
+  max: MAX_SWING,
+  step: 1,
+};
+
+/** Click sound (T19). */
+export const soundSetting: SettingDef<ClickSound> = {
+  id: 'metronome.sound',
+  type: 'enum',
+  default: 'beep',
+  levels: LEVELS,
+  labelKey: 'metronome.settings.sound',
+  options: SOUNDS.map((v) => ({ value: v, labelKey: `metronome.sound.${v}` })),
+};
+
+/** Silent mode: no click sound; the visual beat (and vibration, if on) keeps time (T19). */
+export const silentSetting: SettingDef<boolean> = {
+  id: 'metronome.silent',
+  type: 'boolean',
+  default: false,
+  levels: LEVELS,
+  labelKey: 'metronome.settings.silent',
+};
+
+/** Vibrate on each beat where the device can (T19). */
+export const vibrateSetting: SettingDef<boolean> = {
+  id: 'metronome.vibrate',
+  type: 'boolean',
+  default: false,
+  levels: LEVELS,
+  labelKey: 'metronome.settings.vibrate',
+};
+
 export const metronomeSettings: readonly SettingDef[] = [
   tempoSetting,
   beatsSetting,
   unitSetting,
   accentsSetting,
   countInSetting,
+  subdivisionSetting,
+  swingSetting,
+  soundSetting,
+  silentSetting,
+  vibrateSetting,
 ] as readonly SettingDef[];

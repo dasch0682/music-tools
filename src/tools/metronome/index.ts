@@ -5,8 +5,8 @@ import { metronomeSettings } from './settings';
 
 /**
  * Metronome tool (SPEC §9). T18: look-ahead scheduled clicks, tempo + tap tempo, time
- * signatures incl. odd meters, accent per beat, count-in. Subdivisions, sounds, visual beat
- * and vibration come with T19.
+ * signatures incl. odd meters, accent per beat, count-in. T19: subdivisions and swing, click
+ * sounds, visual beat, vibration and silent mode.
  */
 export const metronomeTool: ToolDefinition = {
   id: 'metronome',
@@ -17,7 +17,10 @@ export const metronomeTool: ToolDefinition = {
     { id: 'tap', labelKey: 'metronome.feature.tap', level: 'basic' },
     { id: 'meter', labelKey: 'metronome.feature.meter', level: 'basic' },
     { id: 'accents', labelKey: 'metronome.feature.accents', level: 'basic' },
+    { id: 'subdivisions', labelKey: 'metronome.feature.subdivisions', level: 'basic' },
+    { id: 'silent', labelKey: 'metronome.feature.silent', level: 'basic' },
     { id: 'countIn', labelKey: 'metronome.feature.countIn', level: 'advanced' },
+    { id: 'sound', labelKey: 'metronome.feature.sound', level: 'advanced' },
   ],
   actions: [
     { id: 'toggle', labelKey: 'metronome.action.toggle', defaultKeys: [' '] },
@@ -30,13 +33,19 @@ export const metronomeTool: ToolDefinition = {
 };
 
 export { createBeatClock, type Click, type ClockPlan } from './clock';
-export { createMetronome, CLICK_SOUNDS } from './player';
+export { createMetronome, CLICK_SOUNDS, SOUNDS, type ClickSound } from './player';
+export { SUBDIVISIONS, subdivisionOffsets, type Subdivision } from './subdivision';
 export { ACCENTS, accentsFor, nextAccent, type Accent } from './meter';
 export { createTapTempo, clampTempo, beatSeconds } from './tempo';
 export {
   accentsSetting,
   beatsSetting,
   countInSetting,
+  silentSetting,
+  soundSetting,
+  subdivisionSetting,
+  swingSetting,
   tempoSetting,
   unitSetting,
+  vibrateSetting,
 } from './settings';

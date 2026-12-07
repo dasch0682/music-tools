@@ -111,4 +111,101 @@ describe('beat clock', () => {
       [false, 0, 1],
     ]);
   });
+
+  it('subdivisions: eighths, triplets and sixteenths split each beat evenly', () => {
+    const times = (subdivision: 'eighths' | 'triplets' | 'sixteenths') =>
+      run(createBeatClock(0, { ...plan, tempo: 60, subdivision }), 0, 1.9).map((c) => [
+        c.time,
+        c.beat,
+        c.sub,
+      ]);
+    expect(times('eighths')).toEqual([
+      [0, 0, 0],
+      [0.5, 0, 1],
+      [1, 1, 0],
+      [1.5, 1, 1],
+    ]);
+    const triplets = times('triplets');
+    expect(triplets.map((c) => c[2])).toEqual([0, 1, 2, 0, 1, 2]);
+    triplets.forEach((c, k) => expect(c[0]).toBeCloseTo(k / 3, 9));
+    expect(times('sixteenths').map((c) => c[0])).toEqual([0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75]);
+  });
+
+  it('subdivision clicks carry their beat, bar and accent', () => {
+    const clock = createBeatClock(0, {
+      ...plan,
+      tempo: 60,
+      beats: 2,
+      accents: ['loud', 'off'],
+      subdivision: 'eighths',
+    });
+    expect(clock.clicks(2.9).map((c) => [c.bar, c.beat, c.sub, c.accent])).toEqual([
+      [0, 0, 0, 'loud'],
+      [0, 0, 1, 'loud'],
+      [0, 1, 0, 'off'],
+      [0, 1, 1, 'off'],
+      [1, 0, 0, 'loud'],
+      [1, 0, 1, 'loud'],
+    ]);
+  });
+
+  it('swing delays the off-beat eighths and sixteenths, not the beats', () => {
+    const eighths = createBeatClock(0, { ...plan, tempo: 60, subdivision: 'eighths', swing: 66 });
+    const close = (got: number[], want: number[]) => {
+      expect(got).toHaveLength(want.length);
+      want.forEach((w, i) => expect(got[i]).toBeCloseTo(w, 9));
+    };
+    close(
+      eighths.clicks(1.9).map((c) => c.time),
+      [0, 0.66, 1, 1.66],
+    );
+    const sixteenths = createBeatClock(0, {
+      ...plan,
+      tempo: 60,
+      subdivision: 'sixteenths',
+      swing: 60,
+    });
+    close(
+      sixteenths.clicks(0.9).map((c) => c.time),
+      [0, 0.3, 0.5, 0.8],
+    );
+    // Triplets do not swing.
+    const triplets = createBeatClock(0, { ...plan, tempo: 60, subdivision: 'triplets', swing: 75 });
+    expect(triplets.clicks(0.9).map((c) => c.time)).toEqual([0, 1 / 3, 2 / 3]);
+  });
+
+  it('the count-in has no subdivisions', () => {
+    const clock = createBeatClock(0, {
+      ...plan,
+      tempo: 60,
+      beats: 2,
+      countInBars: 1,
+      subdivision: 'eighths',
+    });
+    expect(clock.clicks(2.9).map((c) => [c.countIn, c.time])).toEqual([
+      [true, 0],
+      [true, 1],
+      [false, 2],
+      [false, 2.5],
+    ]);
+  });
+
+  it('subdivision and tempo changes mid-beat apply from the next beat', () => {
+    const clock = createBeatClock(0, { ...plan, tempo: 60, subdivision: 'sixteenths' });
+    expect(clock.clicks(0.3).map((c) => c.time)).toEqual([0, 0.25]);
+    clock.setSubdivision('eighths');
+    clock.setTempo(120);
+    // The rest of beat 0 keeps its sixteenths at 60 BPM; beat 1 starts at 1 s.
+    expect(clock.clicks(1.6).map((c) => c.time)).toEqual([0.5, 0.75, 1, 1.25, 1.5]);
+    clock.setSubdivision('none');
+    expect(clock.clicks(2.6).map((c) => c.time)).toEqual([1.75, 2, 2.5]);
+  });
+
+  it('subdivided clicks do not drift over a long run', () => {
+    const tempo = 137;
+    const clock = createBeatClock(0, { ...plan, tempo, subdivision: 'triplets' });
+    const clicks = run(clock, 0, 600, 0.031);
+    const period = 60 / tempo;
+    clicks.forEach((c, k) => expect(c.time).toBeCloseTo((k * period) / 3, 9));
+  });
 });

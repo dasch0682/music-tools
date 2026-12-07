@@ -88,20 +88,36 @@ export const MIGRATIONS: readonly MigrationStep[] = [
     from: 4,
     to: 5,
     summary:
+      'T19 Metronome: subdivision (default none), swing (default 50 % = straight), click sound (default beep), silent mode (default off), vibration (default off) and feature visibility of subdivisions, silent mode and click sound (default shown). Nothing is renamed, removed or converted.',
+    added: [
+      'metronome.feature.silent',
+      'metronome.feature.sound',
+      'metronome.feature.subdivisions',
+      'metronome.silent',
+      'metronome.sound',
+      'metronome.subdivision',
+      'metronome.swing',
+      'metronome.vibrate',
+    ],
+  },
+  {
+    from: 5,
+    to: 6,
+    summary:
       'SPEC §13 D16 languages model: the additional languages (core.language.extra) become the ordered list of enabled languages (core.language.enabled), which always includes the default language (core.language, unchanged). New list = old default first, then the old additional languages in app order; default kept.',
     renamed: { 'core.language.extra': 'core.language.enabled' },
     reinterpreted: ['core.language.enabled'],
-    adjust: languagesV5,
+    adjust: languagesV6,
   },
 ];
 
 /**
- * Step 4 -> 5 (D16): build `core.language.enabled` from the old default (`core.language`, else
+ * Step 5 -> 6 (D16): build `core.language.enabled` from the old default (`core.language`, else
  * `en`) and the old additional languages (already renamed to `core.language.enabled`), in the
  * order the old quick switch showed them: default first, then the others in app order. Frozen
  * with the language list of that version; do not change.
  */
-function languagesV5<E extends HasSetting>(entries: readonly E[]): E[] {
+function languagesV6<E extends HasSetting>(entries: readonly E[]): E[] {
   const CODES = ['en', 'es', 'fr'];
   const slot = (e: E) => JSON.stringify({ ...e, id: 0, value: 0 });
   const slots = new Map<string, { language?: E; enabled?: E }>();
