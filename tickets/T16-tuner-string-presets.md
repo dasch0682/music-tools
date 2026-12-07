@@ -9,7 +9,7 @@ Issue: #16 · Labels: `scope:mvp`, `phase:1`, `tool:tuner`
 **Blocks:** T25 (#25)
 
 ## Acceptance
-- [ ] Guitar standard + common alternates, bass, ukulele, violin family
-- [ ] Shows target strings and the detected one
+- [x] Guitar standard + common alternates, bass, ukulele, violin family
+- [x] Shows target strings and the detected one
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

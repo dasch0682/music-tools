@@ -53,6 +53,13 @@ export const MIGRATIONS: readonly MigrationStep[] = [
       'tuner.sensitivity',
     ],
   },
+  {
+    from: 2,
+    to: 3,
+    summary:
+      'T16 Tuner string presets: string preset (default chromatic, i.e. no preset) and its feature visibility (default shown). Nothing is renamed, removed or converted.',
+    added: ['tuner.feature.strings', 'tuner.tuning'],
+  },
 ];
 
 /** Something with a setting id and a value (setting entries, shared entries). */

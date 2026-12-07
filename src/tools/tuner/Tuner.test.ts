@@ -7,7 +7,7 @@ import { a4Setting, transpositionSetting } from '../../core/music';
 import { createSettingsEngine, type SettingsApi } from '../../core/settings';
 import Tuner from './Tuner.svelte';
 import { tunerTool } from './index';
-import { sensitivitySetting } from './settings';
+import { sensitivitySetting, tuningSetting } from './settings';
 import { fakeAudio, type FakeAudio } from './fakeAudio.test-helpers';
 import { STRING, must, tone } from './signals.test-helpers';
 
@@ -163,5 +163,71 @@ describe('Tuner (Listen mode)', () => {
     render({});
     must(q('tuner-toggle')).click();
     await vi.waitFor(() => expect(text('tuner-status')).toContain('No microphone'));
+  });
+});
+
+describe('Tuner (string presets)', () => {
+  const strings = () =>
+    [...document.querySelectorAll<HTMLElement>('[data-testid="tuner-string"]')].map((li) => ({
+      name: li.textContent?.trim(),
+      current: li.getAttribute('aria-current') === 'true',
+    }));
+
+  it('is chromatic by default; the picker writes the tool value and shows the target strings', () => {
+    const { settings } = render({ audio: fakeAudio(at(440, 0)) });
+    const more = must(q('more'));
+    expect(more.contains(q('tuner-tuning'))).toBe(false);
+    expect(q('tuner-strings')).toBeNull();
+    const select = must(q('tuner-tuning')) as HTMLSelectElement;
+    expect(select.value).toBe('chromatic');
+    select.value = 'guitar.standard';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    flushSync();
+    expect(settings.get(tuningSetting, scope)).toBe('guitar.standard');
+    expect(settings.source(tuningSetting, scope)).toBe('tool');
+    expect(strings().map((s) => s.name)).toEqual(['E2', 'A2', 'D3', 'G3', 'B3', 'E4']);
+    expect(strings().some((s) => s.current)).toBe(false);
+    expect(text('tuner-detected')).toBe('Play a string');
+  });
+
+  it('marks the detected string and measures the needle from it', async () => {
+    const { settings } = render({ audio: fakeAudio(at(146.83, -20)) });
+    await settings.set(tuningSetting, 'tool', 'guitar.dropD', scope);
+    await listen();
+    expect(strings().find((s) => s.current)?.name).toBe('D3');
+    expect(strings().filter((s) => s.current)).toHaveLength(1);
+    expect(text('tuner-detected')).toBe('Nearest string: D3');
+    expect(Number(must(q('tuner-needle')).dataset.angle)).toBeCloseTo(-20 * 1.2, 0);
+    expect(text('tuner-status')).toBe('Too low (flat)');
+  });
+
+  it('shows how far off a string tuned a tone away is (beyond the nearest note)', async () => {
+    // F♯2 played on the low E string: 200 cents sharp of E2; chromatic would call it in tune.
+    const { settings } = render({ audio: fakeAudio(at(92.5, 0)) });
+    await settings.set(tuningSetting, 'app', 'guitar.standard');
+    await listen();
+    expect(strings().find((s) => s.current)?.name).toBe('E2');
+    expect(text('tuner-status')).toBe('Too high (sharp)');
+    expect(Number(must(q('tuner-needle')).dataset.angle)).toBeCloseTo(60, 0);
+    expect(text('tuner-cents')).toMatch(/^\+200 cents/);
+  });
+
+  it('names target strings in the UI language and follows the transposition', async () => {
+    const { settings } = render({ audio: fakeAudio(at(440, 0)), language: 'fr' });
+    await settings.set(tuningSetting, 'tool', 'violin', scope);
+    flushSync();
+    expect(strings().map((s) => s.name)).toEqual(['Sol3', 'Ré4', 'La4', 'Mi5']);
+    await settings.set(transpositionSetting, 'tool', 'Bb', scope);
+    flushSync();
+    expect(strings().map((s) => s.name)).toEqual(['La3', 'Mi4', 'Si4', 'Fa♯5']);
+  });
+
+  it('hides the string presets through the cascade', async () => {
+    const { settings } = render({ audio: fakeAudio(at(440, 0)) });
+    await settings.set(tuningSetting, 'tool', 'cello', scope);
+    await settings.set(featureSettingId('tuner', 'strings'), 'app', false);
+    flushSync();
+    expect(q('tuner-tuning')).toBeNull();
+    expect(q('tuner-strings')).toBeNull();
   });
 });
