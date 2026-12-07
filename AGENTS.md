@@ -18,11 +18,11 @@
 ## Doing a ticket
 1. Add label `agent:working` to the issue.
 2. Branch `agent/<ticket-id>` from `main` (e.g. `agent/T05`).
-3. Implement. Add tests for the acceptance items at the level of their tag (see "Tests"). Run lint, tests and build locally; all must pass. For `[L2]` items, save the Playwright screenshots (CI artifacts) and attach them to the PR as evidence.
+3. Implement. Add tests for the acceptance items at the level of their tag (see "Tests"). Run lint, tests and build locally; all must pass. For `[RL2]` items, save the Playwright screenshots (CI artifacts) and attach them to the PR as evidence.
 4. Tick the acceptance boxes in the ticket file that are done.
 5. Push and open a PR (REST: `gh api repos/dasch0682/mustrain/pulls`) with body `Closes #<n>` and a short summary.
-6. If the issue has `review:human` (only tickets with `[L3]` items have it, SPEC §13 D17): leave the PR open, comment "Ready for review" listing the `[L3]` items to check, remove `agent:working`, and stop the whole run.
-7. Otherwise: wait for PR checks (L1 and L2 must pass in CI) to pass, squash-merge (REST `PUT .../pulls/<n>/merge` with `merge_method=squash`), delete the branch, remove `agent:working`.
+6. If the issue has `review:human` (only tickets with `[RL3]` items have it, SPEC §13 D17): leave the PR open, comment "Ready for review" listing the `[RL3]` items to check, remove `agent:working`, and stop the whole run.
+7. Otherwise: wait for PR checks (RL1 and RL2 must pass in CI) to pass, squash-merge (REST `PUT .../pulls/<n>/merge` with `merge_method=squash`), delete the branch, remove `agent:working`.
 8. If the ticket still fails after the step-up rule (tests can't pass, unclear spec): label `agent:stuck`, comment what blocks, remove `agent:working`, move on.
 
 ## Conventions
@@ -94,10 +94,10 @@
 
 ## Tests
 - Unit/component tests sit next to the code: `foo.ts` → `foo.test.ts` (Vitest, jsdom).
-- Validation levels (SPEC §13 D17): each acceptance item in a ticket starts with a tag. `[L1]` = automated unit/component test (Vitest). `[L2]` = automated browser test (Playwright, real Chromium) with screenshots saved as CI artifacts and attached to the PR as evidence. `[L3]` = human check, only for what automation cannot prove (real audio hardware/microphone, real phones, non-Chromium browsers, subjective feel). Aim: a human is needed only for L3.
-- Each acceptance item gets a test at its tagged level. Anything user-visible (UI) has at least one L2 test. An untagged item in a new ticket is a ticket defect: tag it in the ticket file and `tools/gen_tickets.py`.
-- `review:human` is set only if the ticket has `[L3]` items; a ticket without them is merged on green CI (L1 + L2).
-- E2E specs (`e2e/*.spec.ts`) stay few and fast (smoke and main user flows), but together they cover every UI acceptance item tagged `[L2]`: prefer one spec per flow that checks several items and takes a screenshot per item.
+- Validation levels (SPEC §13 D17): each acceptance item in a ticket starts with a tag. `[RL1]` = automated unit/component test (Vitest). `[RL2]` = automated browser test (Playwright, real Chromium) with screenshots saved as CI artifacts and attached to the PR as evidence. `[RL3]` = human check, only for what automation cannot prove (real audio hardware/microphone, real phones, non-Chromium browsers, subjective feel). Aim: a human is needed only for RL3.
+- Each acceptance item gets a test at its tagged level. Anything user-visible (UI) has at least one RL2 test. An untagged item in a new ticket is a ticket defect: tag it in the ticket file and `tools/gen_tickets.py`.
+- `review:human` is set only if the ticket has `[RL3]` items; a ticket without them is merged on green CI (RL1 + RL2).
+- E2E specs (`e2e/*.spec.ts`) stay few and fast (smoke and main user flows), but together they cover every UI acceptance item tagged `[RL2]`: prefer one spec per flow that checks several items and takes a screenshot per item.
 - Data and storage code (T26 and later): thorough unit tests plus automatic Playwright browser tests of CRUD, temporary-id reconciliation, pointers and limits, so no human review is needed for it.
 - Never assert browser support or performance (codecs, hashing speed, quotas) without measuring; report measurements in the PR.
 - Audio and microphone code: test the pure logic (timing, pitch maths) with unit tests; do not rely on real audio devices in CI.

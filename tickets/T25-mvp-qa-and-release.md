@@ -9,10 +9,10 @@ Issue: #25 · Labels: `scope:mvp`, `phase:2`, `tool:core`
 **Blocks:** none
 
 ## Acceptance
-Levels (SPEC §13 D17): L1 unit/component test, L2 browser test with screenshots, L3 human check.
-- [ ] [L3] Test matrix: Android Chrome, iOS Safari, desktop Chrome/Firefox/Safari
-- [ ] [L2] Offline test, install test
-- [ ] [L2] Basic accessibility pass
-- [ ] [L3] Release notes
+Levels (SPEC §13 D17): RL1 unit/component test, RL2 browser test with screenshots, RL3 human check.
+- [ ] [RL3] Test matrix: Android Chrome, iOS Safari, desktop Chrome/Firefox/Safari
+- [ ] [RL2] Offline test, install test
+- [ ] [RL2] Basic accessibility pass
+- [ ] [RL3] Release notes
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)
