@@ -5,7 +5,8 @@ import { tunerSettings } from './settings';
 
 /**
  * Tuner tool (SPEC §9). T15: Listen mode, chromatic tuner from the microphone. T16: string
- * presets (target strings, detected string). Play mode (T17) comes later. Basic: note, needle and
+ * presets (target strings, detected string). T17: Play mode, a reference note
+ * (separate from Listen: switching mode stops the other). Basic: note, needle and
  * strings; the rest is under More (T11).
  */
 export const tunerTool: ToolDefinition = {
@@ -20,7 +21,10 @@ export const tunerTool: ToolDefinition = {
     { id: 'sensitivity', labelKey: 'tuner.feature.sensitivity', level: 'advanced' },
     { id: 'reference', labelKey: 'tuner.feature.reference', level: 'advanced' },
   ],
-  modes: [{ id: 'listen', labelKey: 'tuner.mode.listen' }],
+  modes: [
+    { id: 'listen', labelKey: 'tuner.mode.listen' },
+    { id: 'play', labelKey: 'tuner.mode.play' },
+  ],
   actions: [{ id: 'toggle', labelKey: 'tuner.action.toggle', defaultKeys: [' '] }],
   settings: tunerSettings,
   component: Tuner,
@@ -28,6 +32,12 @@ export const tunerTool: ToolDefinition = {
 
 export { detectPitch, levelDb, nsdf, rms } from './pitch';
 export { createPitchTracker } from './tracker';
+export {
+  createTonePlayer,
+  playFrequency,
+  writtenMidi,
+  PLAY_OCTAVES,
+} from './player';
 export { readingFor, IN_TUNE_CENTS } from './reading';
 export { sensitivitySetting, thresholdDbFor, tuningSetting } from './settings';
 export { CHROMATIC, TUNINGS, nearestString, tuningById } from './tunings';

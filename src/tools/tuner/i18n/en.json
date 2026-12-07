@@ -1,7 +1,7 @@
 {
   "tuner.name": "Tuner",
   "tuner.mode.listen": "Listen",
-  "tuner.action.toggle": "Start / stop listening",
+  "tuner.action.toggle": "Start / stop (listen or play)",
   "tuner.action.listen": "Listen",
   "tuner.action.stop": "Stop",
   "tuner.feature.note": "Note name",
@@ -49,5 +49,15 @@
   "tuner.tuning.violin": "Violin",
   "tuner.tuning.viola": "Viola",
   "tuner.tuning.cello": "Cello",
-  "tuner.tuning.doubleBass": "Double bass"
+  "tuner.tuning.doubleBass": "Double bass",
+  "tuner.mode.label": "Tuner mode",
+  "tuner.mode.play": "Play",
+  "tuner.action.play": "Play",
+  "tuner.play.note": "Note",
+  "tuner.play.octave": "Octave",
+  "tuner.play.target": "{note} · {hz} Hz",
+  "tuner.play.idle": "Pick a note and tap Play",
+  "tuner.play.playing": "Playing {note}",
+  "tuner.play.error.unavailable": "No audio output is available on this device.",
+  "tuner.play.error.error": "The note could not be played."
 }

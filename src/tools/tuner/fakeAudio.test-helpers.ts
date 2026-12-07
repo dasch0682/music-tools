@@ -8,7 +8,31 @@ import { RATE } from './signals.test-helpers';
 export interface FakeAudio extends AudioCoreApi {
   micRequests: number;
   micReleases: number;
+  /** Oscillators created on the fake context (Play mode, T17). */
+  oscillators: FakeOscillator[];
 }
+
+/** Records what the Play mode does with an oscillator. */
+export interface FakeOscillator {
+  type: string;
+  /** Last frequency set, Hz. */
+  frequency: number;
+  startedAt: number | null;
+  stoppedAt: number | null;
+  connected: boolean;
+}
+
+const param = (onSet: (v: number) => void = () => undefined) => ({
+  value: 0,
+  setValueAtTime(v: number) {
+    this.value = v;
+    onSet(v);
+  },
+  linearRampToValueAtTime(v: number) {
+    this.value = v;
+  },
+  cancelScheduledValues: () => undefined,
+});
 
 export function fakeAudio(
   signal: () => Float32Array,
@@ -24,10 +48,35 @@ export function fakeAudio(
         buffer.set(signal().subarray(0, buffer.length));
       },
     }),
+    currentTime: 1,
+    destination: {},
+    createGain: () => ({ gain: param(), connect: () => undefined, disconnect: () => undefined }),
+    createOscillator: () => {
+      const rec: FakeOscillator = {
+        type: 'sine',
+        frequency: 440,
+        startedAt: null,
+        stoppedAt: null,
+        connected: false,
+      };
+      fake.oscillators.push(rec);
+      return {
+        set type(v: string) {
+          rec.type = v;
+        },
+        frequency: param((v) => (rec.frequency = v)),
+        connect: () => (rec.connected = true),
+        disconnect: () => (rec.connected = false),
+        start: (t: number) => (rec.startedAt = t),
+        stop: (t: number) => (rec.stoppedAt = t),
+        onended: null,
+      };
+    },
   } as unknown as AudioContext;
   const fake: FakeAudio = Object.assign(Object.create(stub) as AudioCoreApi, {
     micRequests: 0,
     micReleases: 0,
+    oscillators: [],
     context,
     requestMic: async (): Promise<MicResult> => {
       fake.micRequests++;

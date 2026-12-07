@@ -74,3 +74,31 @@ test('tuner string preset shows the target strings and the detected one', async 
   });
   await expect(page.getByTestId('tuner-detected')).toHaveText('Nearest string: A3');
 });
+
+test('tuner Play mode sounds the picked note, separate from Listen', async ({ page }) => {
+  // Record oscillators started by the page (real Web Audio; nothing is heard in CI).
+  await page.addInitScript(() => {
+    const started: number[] = [];
+    (window as unknown as { started: number[] }).started = started;
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (this: OscillatorNode, when?: number) {
+      started.push(this.frequency.value);
+      return start.call(this, when);
+    };
+  });
+  await startApp(page);
+  await page.getByTestId('launch-all').click();
+  await page.getByTestId('tuner-mode-play').click();
+  await expect(page.getByTestId('tuner-toggle')).toHaveCount(0);
+  await page.getByTestId('tuner-play-note').selectOption({ label: 'E' });
+  await page.getByTestId('tuner-play-octave').selectOption('2');
+  await expect(page.getByTestId('tuner-play-frequency')).toHaveText('E2 · 82.4 Hz');
+  await page.getByTestId('tuner-play-toggle').click();
+  await expect(page.getByTestId('tuner-status')).toHaveText('Playing E2');
+  const started = await page.evaluate(() => (window as unknown as { started: number[] }).started);
+  expect(started).toHaveLength(1);
+  expect(started[0]).toBeCloseTo(82.41, 1);
+  await page.getByTestId('tuner-mode-listen').click();
+  await expect(page.getByTestId('tuner-play')).toHaveCount(0);
+  await expect(page.getByTestId('tuner-status')).toHaveText('Tap Listen and play a note');
+});

@@ -9,7 +9,7 @@ Issue: #17 · Labels: `scope:mvp`, `phase:1`, `tool:tuner`
 **Blocks:** T25 (#25), L01 (#26)
 
 ## Acceptance
-- [ ] Pick note/octave; plays target note
-- [ ] Separate from Listen; no simultaneous measuring in MVP
+- [x] Pick note/octave; plays target note
+- [x] Separate from Listen; no simultaneous measuring in MVP
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)
