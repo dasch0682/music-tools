@@ -1,5 +1,6 @@
 {
   "core.i18n.settings.language": "Langue par défaut",
-  "core.i18n.settings.extraLanguages": "Langues supplémentaires pour le changement rapide",
-  "core.i18n.settings.setupDone": "Configuration de la langue terminée"
+  "core.i18n.settings.setupDone": "Configuration de la langue terminée",
+  "core.i18n.settings.enabledLanguages": "Langues (changement rapide) et langue par défaut",
+  "core.i18n.settings.defaultMarker": "Par défaut"
 }

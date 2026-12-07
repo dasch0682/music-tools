@@ -3,6 +3,7 @@ import App from './App.svelte';
 import { openHistory } from './core/history';
 import { openAppPresets } from './core/presets';
 import { openAppSettings } from './core/settings';
+import { migrateStoredSettings } from './core/schema';
 import { openStorage, type StorageApi } from './core/storage';
 
 const target = document.getElementById('app');
@@ -13,7 +14,14 @@ const root = target;
 async function start() {
   // One storage connection for settings and presets.
   let storage: Promise<StorageApi> | undefined;
-  const open = () => (storage ??= openStorage());
+  // Stored settings are brought up to the current schema version first (SPEC §13 D8).
+  const open = () =>
+    (storage ??= openStorage().then(async (st) => {
+      await migrateStoredSettings(st).catch((e: unknown) =>
+        console.warn('Stored settings could not be migrated.', e),
+      );
+      return st;
+    }));
   const warn = (error: unknown) => console.warn('Storage unavailable; data is not saved.', error);
   const settings = await openAppSettings(open, warn);
   const presets = await openAppPresets(open, settings, warn);

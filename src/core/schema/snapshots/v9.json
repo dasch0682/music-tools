@@ -1,0 +1,413 @@
+[
+  {
+    "id": "core.defaultPreset",
+    "type": "string",
+    "default": "",
+    "levels": ["app"]
+  },
+  {
+    "id": "core.handsfree.keyboard",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "preset", "tool"]
+  },
+  {
+    "id": "core.handsfree.pedal",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "preset", "tool"]
+  },
+  {
+    "id": "core.handsfree.pedalKeys",
+    "type": "json",
+    "default": {},
+    "levels": ["tool"]
+  },
+  {
+    "id": "core.handsfree.tapZone",
+    "type": "boolean",
+    "default": false,
+    "levels": ["app", "preset", "tool"]
+  },
+  {
+    "id": "core.language",
+    "type": "string",
+    "default": "en",
+    "levels": ["app"]
+  },
+  {
+    "id": "core.language.enabled",
+    "type": "json",
+    "default": ["en"],
+    "levels": ["app"]
+  },
+  {
+    "id": "core.language.setupDone",
+    "type": "boolean",
+    "default": false,
+    "levels": ["app"]
+  },
+  {
+    "id": "core.music.a4",
+    "type": "number",
+    "default": 440,
+    "levels": ["app", "piece", "preset", "tool"],
+    "min": 415,
+    "max": 466
+  },
+  {
+    "id": "core.music.noteNaming",
+    "type": "enum",
+    "default": "auto",
+    "levels": ["app", "piece", "preset", "tool"],
+    "options": ["auto", "letters", "solfege"]
+  },
+  {
+    "id": "core.music.temperament",
+    "type": "enum",
+    "default": "equal",
+    "levels": ["app", "piece", "preset", "tool"],
+    "options": ["equal"]
+  },
+  {
+    "id": "core.music.transposition",
+    "type": "enum",
+    "default": "concert",
+    "levels": ["app", "piece", "preset", "tool"],
+    "options": ["concert", "Bb", "Eb", "F"]
+  },
+  {
+    "id": "core.storage.maxDataMb",
+    "type": "number",
+    "default": 1024,
+    "levels": ["app"],
+    "min": 1
+  },
+  {
+    "id": "core.storage.maxFileMb",
+    "type": "number",
+    "default": 5,
+    "levels": ["app"],
+    "min": 1
+  },
+  {
+    "id": "core.textSize",
+    "type": "enum",
+    "default": "standard",
+    "levels": ["app", "preset"],
+    "options": ["standard", "large", "xlarge"]
+  },
+  {
+    "id": "core.theme",
+    "type": "enum",
+    "default": "system",
+    "levels": ["app", "preset"],
+    "options": ["system", "light", "dark"]
+  },
+  {
+    "id": "core.toolMode",
+    "type": "string",
+    "default": "",
+    "levels": ["tool"]
+  },
+  {
+    "id": "core.wakeLock.timeoutMinutes",
+    "type": "number",
+    "default": 10,
+    "levels": ["app"],
+    "min": 1
+  },
+  {
+    "id": "drone.fadeIn",
+    "type": "number",
+    "default": 0.5,
+    "levels": ["app", "piece", "preset", "tool"],
+    "min": 0,
+    "max": 10
+  },
+  {
+    "id": "drone.fadeOut",
+    "type": "number",
+    "default": 0.5,
+    "levels": ["app", "piece", "preset", "tool"],
+    "min": 0,
+    "max": 10
+  },
+  {
+    "id": "drone.feature.fade",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "drone.feature.note",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "drone.feature.reference",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "drone.feature.sound",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "drone.feature.volume",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "drone.note",
+    "type": "number",
+    "default": 9,
+    "levels": ["app", "piece", "preset", "tool"],
+    "min": 0,
+    "max": 11
+  },
+  {
+    "id": "drone.octave",
+    "type": "number",
+    "default": 3,
+    "levels": ["app", "piece", "preset", "tool"],
+    "min": 1,
+    "max": 6
+  },
+  {
+    "id": "drone.sound",
+    "type": "enum",
+    "default": "organ",
+    "levels": ["app", "piece", "preset", "tool"],
+    "options": ["sine", "organ", "strings", "reed"]
+  },
+  {
+    "id": "drone.volume",
+    "type": "number",
+    "default": 60,
+    "levels": ["app", "piece", "preset", "tool"],
+    "min": 0,
+    "max": 100
+  },
+  {
+    "id": "looper.feature.tracks",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "metronome.accents",
+    "type": "json",
+    "default": [],
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "metronome.beats",
+    "type": "number",
+    "default": 4,
+    "levels": ["app", "piece", "preset", "tool"],
+    "min": 1,
+    "max": 16
+  },
+  {
+    "id": "metronome.countIn",
+    "type": "number",
+    "default": 0,
+    "levels": ["app", "piece", "preset", "tool"],
+    "min": 0,
+    "max": 4
+  },
+  {
+    "id": "metronome.feature.accents",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "metronome.feature.countIn",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "metronome.feature.meter",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "metronome.feature.silent",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "metronome.feature.sound",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "metronome.feature.subdivisions",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "metronome.feature.tap",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "metronome.feature.tempo",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "metronome.silent",
+    "type": "boolean",
+    "default": false,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "metronome.sound",
+    "type": "enum",
+    "default": "beep",
+    "levels": ["app", "piece", "preset", "tool"],
+    "options": ["beep", "wood", "tick"]
+  },
+  {
+    "id": "metronome.subdivision",
+    "type": "enum",
+    "default": "none",
+    "levels": ["app", "piece", "preset", "tool"],
+    "options": ["none", "eighths", "triplets", "sixteenths"]
+  },
+  {
+    "id": "metronome.swing",
+    "type": "number",
+    "default": 50,
+    "levels": ["app", "piece", "preset", "tool"],
+    "min": 50,
+    "max": 75
+  },
+  {
+    "id": "metronome.tempo",
+    "type": "number",
+    "default": 120,
+    "levels": ["app", "piece", "preset", "tool"],
+    "min": 20,
+    "max": 300
+  },
+  {
+    "id": "metronome.unit",
+    "type": "enum",
+    "default": 4,
+    "levels": ["app", "piece", "preset", "tool"],
+    "options": [2, 4, 8, 16]
+  },
+  {
+    "id": "metronome.vibrate",
+    "type": "boolean",
+    "default": false,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "recorder.feature.export",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "recorder.feature.looper",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "recorder.feature.meter",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "recorder.feature.takes",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "tuner.feature.cents",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "tuner.feature.needle",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "tuner.feature.note",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "tuner.feature.reference",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "tuner.feature.sensitivity",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "tuner.feature.strings",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "tuner.sensitivity",
+    "type": "number",
+    "default": 50,
+    "levels": ["app", "piece", "preset", "tool"],
+    "min": 0,
+    "max": 100
+  },
+  {
+    "id": "tuner.tuning",
+    "type": "enum",
+    "default": "chromatic",
+    "levels": ["app", "piece", "preset", "tool"],
+    "options": [
+      "chromatic",
+      "guitar.standard",
+      "guitar.dropD",
+      "guitar.halfDown",
+      "guitar.dadgad",
+      "guitar.openG",
+      "guitar.openD",
+      "bass.4",
+      "bass.5",
+      "ukulele.standard",
+      "ukulele.baritone",
+      "violin",
+      "viola",
+      "cello",
+      "doubleBass"
+    ]
+  }
+]

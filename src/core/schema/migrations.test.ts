@@ -98,3 +98,53 @@ describe('migrateEntries', () => {
     MIGRATIONS.forEach((s, i) => expect([s.from, s.to]).toEqual([i, i + 1]));
   });
 });
+
+describe('step 8 -> 9: one list of enabled languages (SPEC §13 D16)', () => {
+  const ids = (list: SettingEntry[]) =>
+    Object.fromEntries(list.map((e) => [e.id, e.value] as const));
+
+  it('old default + old additional languages -> new list, default first, then app order', () => {
+    const out = migrateEntries(
+      [
+        app('core.language', 'es'),
+        app('core.language.extra', ['fr', 'en']),
+        app('core.theme', 'dark'),
+      ],
+      8,
+      9,
+    );
+    expect(ids(out)).toEqual({
+      'core.language': 'es',
+      'core.language.enabled': ['es', 'en', 'fr'],
+      'core.theme': 'dark',
+    });
+  });
+
+  it('a stale list that already held the default does not duplicate it', () => {
+    const out = migrateEntries(
+      [app('core.language', 'fr'), app('core.language.extra', ['fr'])],
+      8,
+      9,
+    );
+    expect(ids(out)['core.language.enabled']).toEqual(['fr']);
+  });
+
+  it('only a default stored: the list is just that language', () => {
+    const out = migrateEntries([app('core.language', 'fr')], 8, 9);
+    expect(ids(out)).toEqual({ 'core.language': 'fr', 'core.language.enabled': ['fr'] });
+  });
+
+  it('only additional languages stored: the default is English (old default value)', () => {
+    const out = migrateEntries([app('core.language.extra', ['fr'])], 8, 9);
+    expect(ids(out)).toEqual({ 'core.language.enabled': ['en', 'fr'] });
+  });
+
+  it('nothing stored about languages: nothing written (defaults apply)', () => {
+    expect(migrateEntries([app('core.theme', 'dark')], 8, 9)).toEqual([app('core.theme', 'dark')]);
+  });
+
+  it('works from version 0 too (older share links and files)', () => {
+    const out = migrateEntries([app('core.language', 'es'), app('core.language.extra', ['en'])], 0);
+    expect(ids(out)['core.language.enabled']).toEqual(['es', 'en']);
+  });
+});

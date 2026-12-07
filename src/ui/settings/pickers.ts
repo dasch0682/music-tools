@@ -1,4 +1,5 @@
-import { LANGUAGES, extraLanguages, language, type Translate } from '../../core/i18n';
+import { LANGUAGES, enabledLanguagesSetting, language, type Translate } from '../../core/i18n';
+import type { SettingDef } from '../../core/settings';
 import { defaultPreset } from '../shell/settings';
 
 /** One choice of a picker. `label` is shown as is (already translated, or a name). */
@@ -9,33 +10,38 @@ export interface PickerOption {
 
 /**
  * Choices for a setting whose values are not fixed in its definition (language names, preset
- * names). `multiple` = several values (stored as a list, in option order).
+ * names). `multiple` = several values, stored as an ordered list: a newly ticked value is added
+ * at the end, an unticked one removed, the others keep their order.
  */
 export interface Picker {
   multiple?: boolean;
   options: readonly PickerOption[];
+  /**
+   * With `multiple`: one of the ticked values is also marked (a radio per option) and stored in
+   * this other setting, e.g. the default language among the enabled ones (SPEC §13 D16). The
+   * marked value cannot be unticked; marking an unticked value ticks it.
+   */
+  marker?: { setting: SettingDef<string>; labelKey: string };
 }
 
 /** Setting id → picker. */
 export type Pickers = Readonly<Record<string, Picker>>;
 
 /**
- * Pickers of the core settings that need one (SPEC §13 D6): the default language (one of the
- * app's languages), additional languages (several, the default excluded) and the default preset
+ * Pickers of the core settings that need one (SPEC §13 D6, D16): the enabled languages (several,
+ * in their stored order) with the default language marked among them, and the default preset
  * (none, or one of the existing presets by name). Language names come from code, not
  * translations (SPEC §4).
  */
 export function corePickers(input: {
   presets: readonly { id: string; name: string }[];
-  language: string;
   t: Translate;
 }): Pickers {
-  const languages = LANGUAGES.map((l) => ({ value: l.code, label: l.name }));
   return {
-    [language.id]: { options: languages },
-    [extraLanguages.id]: {
+    [enabledLanguagesSetting.id]: {
       multiple: true,
-      options: languages.filter((l) => l.value !== input.language),
+      options: LANGUAGES.map((l) => ({ value: l.code, label: l.name })),
+      marker: { setting: language, labelKey: 'core.i18n.settings.defaultMarker' },
     },
     [defaultPreset.id]: {
       options: [

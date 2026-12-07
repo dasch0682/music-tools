@@ -28,10 +28,11 @@ describe('translate', () => {
 });
 
 describe('enabledLanguages', () => {
-  it('puts the default first, keeps app order, drops unknown and duplicates', () => {
-    expect(enabledLanguages('fr', ['es', 'fr', 'xx'])).toEqual(['fr', 'es']);
+  it('keeps the stored order, drops unknown and duplicates, always includes the default (D16)', () => {
+    expect(enabledLanguages('fr', ['es', 'fr', 'xx'])).toEqual(['es', 'fr']);
     expect(enabledLanguages('en', [])).toEqual(['en']);
-    expect(enabledLanguages('es', ['fr', 'en'])).toEqual(['es', 'en', 'fr']);
+    expect(enabledLanguages('es', ['fr', 'en'])).toEqual(['es', 'fr', 'en']);
     expect(enabledLanguages('zz', ['fr'])).toEqual(['en', 'fr']);
+    expect(enabledLanguages('en', ['fr', 'fr', 'en'])).toEqual(['fr', 'en']);
   });
 });

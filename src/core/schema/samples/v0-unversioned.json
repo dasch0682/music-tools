@@ -13,6 +13,7 @@
       "core.theme",
       "core.textSize",
       "core.language",
+      "core.language.enabled",
       "core.storage.maxDataMb",
       "core.storage.maxFileMb"
     ]

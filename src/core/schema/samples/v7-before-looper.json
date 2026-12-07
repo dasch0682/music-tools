@@ -1,0 +1,31 @@
+{
+  "note": "A settings file of schema version 7 (before T24 added the Looper). Loaded through the 7 -> 8 migration; the Looper's feature switch reads as its default.",
+  "schemaVersion": 7,
+  "entries": [
+    {
+      "id": "recorder.feature.meter",
+      "level": "tool",
+      "scope": {
+        "tool": "recorder"
+      },
+      "value": false
+    },
+    {
+      "id": "core.music.a4",
+      "level": "app",
+      "scope": {},
+      "value": 442
+    }
+  ],
+  "presets": [
+    {
+      "id": "p1",
+      "name": "Practice",
+      "toolIds": ["recorder", "metronome"],
+      "order": 0
+    }
+  ],
+  "expect": {
+    "ids": ["recorder.feature.meter", "core.music.a4"]
+  }
+}
