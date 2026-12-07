@@ -9,8 +9,8 @@ Issue: #36 · Labels: `scope:later`, `phase:4`, `tool:ear`
 **Blocks:** none
 
 ## Acceptance
-Levels (SPEC §13 D17): L1 unit/component test, L2 browser test with screenshots, L3 human check.
-- [ ] [L2] Core: intervals, chord types, name the note, scores + adaptive levels
-- [ ] [L2] Extras: scales/modes, melodic dictation, progressions, answer by playing, fine pitch
+Levels (SPEC §13 D17): RL1 unit/component test, RL2 browser test with screenshots, RL3 human check.
+- [ ] [RL2] Core: intervals, chord types, name the note, scores + adaptive levels
+- [ ] [RL2] Extras: scales/modes, melodic dictation, progressions, answer by playing, fine pitch
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

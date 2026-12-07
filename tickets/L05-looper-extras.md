@@ -9,12 +9,12 @@ Issue: #30 · Labels: `scope:later`, `phase:2`, `tool:looper`
 **Blocks:** none
 
 ## Acceptance
-Levels (SPEC §13 D17): L1 unit/component test, L2 browser test with screenshots, L3 human check.
-- [ ] [L2] Pitch shift, speed kept
-- [ ] [L2] Named markers
-- [ ] [L2] Speed-up per loop
-- [ ] [L2] Pause/count-in between loops
-- [ ] [L2] Track library with tags
-- [ ] [L3] Centre-channel reduction (quality varies)
+Levels (SPEC §13 D17): RL1 unit/component test, RL2 browser test with screenshots, RL3 human check.
+- [ ] [RL2] Pitch shift, speed kept
+- [ ] [RL2] Named markers
+- [ ] [RL2] Speed-up per loop
+- [ ] [RL2] Pause/count-in between loops
+- [ ] [RL2] Track library with tags
+- [ ] [RL3] Centre-channel reduction (quality varies)
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

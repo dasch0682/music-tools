@@ -9,11 +9,11 @@ Issue: #27 · Labels: `scope:later`, `phase:1`, `tool:metronome`
 **Blocks:** none
 
 ## Acceptance
-Levels (SPEC §13 D17): L1 unit/component test, L2 browser test with screenshots, L3 human check.
-- [ ] [L2] Tempo trainer
-- [ ] [L2] Gap training
-- [ ] [L2] Polyrhythms
-- [ ] [L2] Auto-stop after bars/minutes
-- [ ] [L2] Tempo bookmarks
+Levels (SPEC §13 D17): RL1 unit/component test, RL2 browser test with screenshots, RL3 human check.
+- [ ] [RL2] Tempo trainer
+- [ ] [RL2] Gap training
+- [ ] [RL2] Polyrhythms
+- [ ] [RL2] Auto-stop after bars/minutes
+- [ ] [RL2] Tempo bookmarks
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

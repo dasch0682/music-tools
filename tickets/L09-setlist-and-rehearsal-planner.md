@@ -9,8 +9,8 @@ Issue: #34 · Labels: `scope:later`, `phase:3`, `tool:setlist`
 **Blocks:** none
 
 ## Acceptance
-Levels (SPEC §13 D17): L1 unit/component test, L2 browser test with screenshots, L3 human check.
-- [ ] [L2] Core: ordered list from pieces, durations
-- [ ] [L2] Extras: entry notes, performance mode, rehearsal plan, event details, print/share
+Levels (SPEC §13 D17): RL1 unit/component test, RL2 browser test with screenshots, RL3 human check.
+- [ ] [RL2] Core: ordered list from pieces, durations
+- [ ] [RL2] Extras: entry notes, performance mode, rehearsal plan, event details, print/share
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

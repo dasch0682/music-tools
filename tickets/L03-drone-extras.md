@@ -9,8 +9,8 @@ Issue: #28 · Labels: `scope:later`, `phase:1`, `tool:drone`
 **Blocks:** none
 
 ## Acceptance
-Levels (SPEC §13 D17): L1 unit/component test, L2 browser test with screenshots, L3 human check.
-- [ ] [L2] Fifth or chord (root+5th, major, minor)
-- [ ] [L2] Auto key change (cycle of fifths, chromatic, custom; every N s/bars)
+Levels (SPEC §13 D17): RL1 unit/component test, RL2 browser test with screenshots, RL3 human check.
+- [ ] [RL2] Fifth or chord (root+5th, major, minor)
+- [ ] [RL2] Auto key change (cycle of fifths, chromatic, custom; every N s/bars)
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

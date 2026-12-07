@@ -9,9 +9,9 @@ Issue: #65 · Labels: `scope:later`, `phase:0`, `tool:core`
 **Blocks:** none
 
 ## Acceptance
-Levels (SPEC §13 D17): L1 unit/component test, L2 browser test with screenshots, L3 human check.
-- [ ] [L2] 'Merge' option in the history manager (T27), next to 'Accept as is' / 'Keep in history'
-- [ ] [L2] Shows differences per setting and preset; the user picks per item
-- [ ] [L1] Safety snapshot before merging, as for any settings import
+Levels (SPEC §13 D17): RL1 unit/component test, RL2 browser test with screenshots, RL3 human check.
+- [ ] [RL2] 'Merge' option in the history manager (T27), next to 'Accept as is' / 'Keep in history'
+- [ ] [RL2] Shows differences per setting and preset; the user picks per item
+- [ ] [RL1] Safety snapshot before merging, as for any settings import
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

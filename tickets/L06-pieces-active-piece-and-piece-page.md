@@ -9,11 +9,11 @@ Issue: #31 · Labels: `scope:later`, `phase:3`, `tool:pieces`
 **Blocks:** L07 (#32), L09 (#34)
 
 ## Acceptance
-Levels (SPEC §13 D17): L1 unit/component test, L2 browser test with screenshots, L3 human check.
-- [ ] [L2] Piece switch next to preset switch
-- [ ] [L1] Items stored once with pieceId; tools filter by active piece
-- [ ] [L2] Piece page lists items per tool with Open
-- [ ] [L1] Piece = last cascade layer; piece values are never cleared by Set for all (SPEC §13 D3)
-- [ ] [L2] Usual preset + setting switch/stay/ask (default ask)
+Levels (SPEC §13 D17): RL1 unit/component test, RL2 browser test with screenshots, RL3 human check.
+- [ ] [RL2] Piece switch next to preset switch
+- [ ] [RL1] Items stored once with pieceId; tools filter by active piece
+- [ ] [RL2] Piece page lists items per tool with Open
+- [ ] [RL1] Piece = last cascade layer; piece values are never cleared by Set for all (SPEC §13 D3)
+- [ ] [RL2] Usual preset + setting switch/stay/ask (default ask)
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)
