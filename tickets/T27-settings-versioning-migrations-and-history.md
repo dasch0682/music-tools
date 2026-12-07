@@ -6,7 +6,7 @@ Issue: #62 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 
 **Blocked by:** T06 (#6), T07 (#7), T08 (#8), T09 (#9)
 
-**Blocks:** T25 (#25), L20 (#65)
+**Blocks:** T25 (#25), T30 (#86), L20 (#65)
 
 ## Acceptance
 - [x] Every settings payload (share link, settings file, history entry) carries the settings schema version and the app version
