@@ -449,7 +449,7 @@
     {storage}
     onCleanup={storage ? () => (cleanupOpen = true) : undefined}
     {t}
-    pickers={corePickers({ presets, language, t })}
+    pickers={corePickers({ presets, t })}
     onClose={() => (settingsOpen = false)}
   />
 {/if}

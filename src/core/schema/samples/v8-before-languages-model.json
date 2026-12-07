@@ -1,0 +1,44 @@
+{
+  "note": "A settings file of schema version 8 (before D16 replaced the additional languages with one ordered list of enabled languages). Loaded through the 8 -> 9 migration: default es + additional [fr, en] become enabled [es, en, fr], default kept.",
+  "schemaVersion": 8,
+  "entries": [
+    {
+      "id": "core.language",
+      "level": "app",
+      "scope": {},
+      "value": "es"
+    },
+    {
+      "id": "core.language.extra",
+      "level": "app",
+      "scope": {},
+      "value": ["fr", "en"]
+    },
+    {
+      "id": "core.theme",
+      "level": "app",
+      "scope": {},
+      "value": "dark"
+    },
+    {
+      "id": "tuner.tuning",
+      "level": "tool",
+      "scope": {
+        "preset": "p1",
+        "tool": "tuner"
+      },
+      "value": "guitar.standard"
+    }
+  ],
+  "presets": [
+    {
+      "id": "p1",
+      "name": "Strings",
+      "toolIds": ["tuner"],
+      "order": 0
+    }
+  ],
+  "expect": {
+    "ids": ["core.language", "core.language.enabled", "core.theme", "tuner.tuning"]
+  }
+}

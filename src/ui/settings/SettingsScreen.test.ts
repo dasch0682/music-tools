@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import { allTables, createTranslate } from '../../core/i18n';
 import { createSettingsEngine, type SettingDef, type SettingsApi } from '../../core/settings';
-import { extraLanguages, language, languageSetupDone } from '../../core/i18n';
+import { enabledLanguagesSetting, language, languageSetupDone } from '../../core/i18n';
 import { defaultPreset } from '../shell/settings';
 import { corePickers } from './pickers';
 import SettingsScreen from './SettingsScreen.svelte';
@@ -217,29 +217,46 @@ describe('detailed settings menu', () => {
   });
 });
 
-describe('language and default preset rows (SPEC §13 D6)', () => {
+describe('languages and default preset rows (SPEC §13 D6, D16)', () => {
   const presets = [
     { id: 'p1', name: 'Guitar' },
     { id: 'p2', name: 'Band' },
   ];
-  function core() {
+  async function core(enabled?: string[], current?: string) {
     const s = createSettingsEngine();
-    for (const d of [language, extraLanguages, languageSetupDone, defaultPreset]) {
+    for (const d of [language, enabledLanguagesSetting, languageSetupDone, defaultPreset]) {
       s.register(d as SettingDef);
     }
+    if (current) await s.set(language, 'app', current);
+    if (enabled) await s.set(enabledLanguagesSetting, 'app', enabled);
     const set = vi.spyOn(s, 'set');
     const tr = createTranslate(() => 'en', allTables);
-    const { target } = render(s, { pickers: corePickers({ presets, language: 'en', t: tr }) });
+    const { target } = render(s, { pickers: corePickers({ presets, t: tr }) });
     return { s, set, target };
   }
+  const langRow = (target: Element) => row(target, 'core.language.enabled');
+  const boxes = (target: Element) => [
+    ...(langRow(target)?.querySelectorAll<HTMLInputElement>('input[type="checkbox"]') ?? []),
+  ];
+  const radios = (target: Element) => [
+    ...(langRow(target)?.querySelectorAll<HTMLInputElement>('input[type="radio"]') ?? []),
+  ];
 
-  it('lists language, additional languages and default preset; setup flag stays hidden', () => {
-    const { target } = core();
-    expect(rows(target)).toEqual(['core.language', 'core.language.extra', 'core.defaultPreset']);
-    const names = [...(row(target, 'core.language')?.querySelectorAll('option') ?? [])].map(
-      (o) => o.textContent,
-    );
-    expect(names).toEqual(['English', 'Español', 'Français']);
+  it('one languages row with a default marker, and the default preset; setup flag hidden', async () => {
+    const { target } = await core(['en', 'fr']);
+    expect(rows(target)).toEqual(['core.language.enabled', 'core.defaultPreset']);
+    expect(boxes(target).map((b) => [b.value, b.checked, b.disabled])).toEqual([
+      ['en', true, true],
+      ['es', false, false],
+      ['fr', true, false],
+    ]);
+    expect(radios(target).map((r) => [r.value, r.checked])).toEqual([
+      ['en', true],
+      ['es', false],
+      ['fr', false],
+    ]);
+    expect(radios(target)[2]?.getAttribute('aria-label')).toBe('Default: Français');
+    expect(langRow(target)?.textContent).toContain('Español');
     const presetNames = [
       ...(row(target, 'core.defaultPreset')?.querySelectorAll('option') ?? []),
     ].map((o) => o.textContent);
@@ -247,31 +264,41 @@ describe('language and default preset rows (SPEC §13 D6)', () => {
     expect(row(target, 'core.language.setupDone')).toBeNull();
   });
 
-  it('picking a language writes core.language at app level through SettingsApi', () => {
-    const { s, set, target } = core();
-    change(row(target, 'core.language')?.querySelector('select'), 'fr');
-    expect(set).toHaveBeenCalledWith(language, 'app', 'fr', {});
+  it('ticking adds at the end and unticking removes, through SettingsApi', async () => {
+    const { s, set, target } = await core(['fr', 'en'], 'en');
+    change(boxes(target)[1], 'on');
+    expect(set).toHaveBeenLastCalledWith(enabledLanguagesSetting, 'app', ['fr', 'en', 'es'], {});
+    change(boxes(target)[2], 'off');
+    expect(s.get(enabledLanguagesSetting)).toEqual(['en', 'es']);
+  });
+
+  it('the default cannot be unticked, so the list is never empty', async () => {
+    const { s, target } = await core(['en']);
+    const en = boxes(target)[0];
+    expect(en?.disabled).toBe(true);
+    change(en, 'off');
+    expect(s.get(enabledLanguagesSetting)).toEqual(['en']);
+  });
+
+  it('marking another language moves the default and keeps the others', async () => {
+    const { s, set, target } = await core(['en', 'es']);
+    change(radios(target)[1], 'on');
+    expect(set).toHaveBeenLastCalledWith(language, 'app', 'es', {});
+    expect(s.get(language)).toBe('es');
+    expect(s.get(enabledLanguagesSetting)).toEqual(['en', 'es']);
+    expect(boxes(target)[0]?.disabled).toBe(false);
+    expect(boxes(target)[1]?.disabled).toBe(true);
+  });
+
+  it('marking a language that is not enabled enables it too', async () => {
+    const { s, target } = await core(['en']);
+    change(radios(target)[2], 'on');
+    expect(s.get(enabledLanguagesSetting)).toEqual(['en', 'fr']);
     expect(s.get(language)).toBe('fr');
   });
 
-  it('additional languages: checkboxes write the list in language order', () => {
-    const { s, set, target } = core();
-    const boxes = [
-      ...(row(target, 'core.language.extra')?.querySelectorAll<HTMLInputElement>(
-        'input[type="checkbox"]',
-      ) ?? []),
-    ];
-    expect(boxes.map((b) => b.value)).toEqual(['es', 'fr']);
-    change(boxes[1], 'on');
-    change(boxes[0], 'on');
-    expect(s.get(extraLanguages)).toEqual(['es', 'fr']);
-    change(boxes[1], 'off');
-    expect(s.get(extraLanguages)).toEqual(['es']);
-    expect(set).toHaveBeenLastCalledWith(extraLanguages, 'app', ['es'], {});
-  });
-
-  it('default preset: pick a preset by name, then none', () => {
-    const { s, set, target } = core();
+  it('default preset: pick a preset by name, then none', async () => {
+    const { s, set, target } = await core();
     const select = row(target, 'core.defaultPreset')?.querySelector('select');
     change(select, 'p2');
     expect(s.get(defaultPreset)).toBe('p2');
@@ -285,16 +312,18 @@ describe('language and default preset rows (SPEC §13 D6)', () => {
     s.register(defaultPreset as SettingDef);
     await s.set(defaultPreset, 'app', 'deleted');
     const tr = createTranslate(() => 'en', allTables);
-    const { target } = render(s, { pickers: corePickers({ presets, language: 'en', t: tr }) });
+    const { target } = render(s, { pickers: corePickers({ presets, t: tr }) });
     expect(row(target, 'core.defaultPreset')?.querySelector('select')?.value).toBe('');
   });
 
   it('language rows are app-wide only (not offered per tool)', () => {
     const s = createSettingsEngine();
-    for (const d of [language, extraLanguages, defaultPreset]) s.register(d as SettingDef);
+    for (const d of [language, enabledLanguagesSetting, defaultPreset]) {
+      s.register(d as SettingDef);
+    }
     const tr = createTranslate(() => 'en', allTables);
     const { target } = render(s, {
-      pickers: corePickers({ presets, language: 'en', t: tr }),
+      pickers: corePickers({ presets, t: tr }),
       initialTool: 'tuner',
     });
     expect(rows(target)).toEqual([]);

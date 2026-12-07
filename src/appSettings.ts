@@ -1,5 +1,5 @@
 import { handsFreeSettings } from './core/handsfree';
-import { extraLanguages, language, languageSetupDone } from './core/i18n';
+import { enabledLanguagesSetting, language, languageSetupDone } from './core/i18n';
 import { toolMode } from './core/presets';
 import type { SettingsApi } from './core/settings';
 import { musicSettings } from './core/music';
@@ -23,7 +23,7 @@ export function registerAppSettings(
   settings.register(defaultPreset);
   settings.register(toolMode);
   settings.register(language);
-  settings.register(extraLanguages);
+  settings.register(enabledLanguagesSetting);
   settings.register(languageSetupDone);
   settings.register(theme);
   settings.register(textSize);
