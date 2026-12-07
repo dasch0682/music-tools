@@ -1,5 +1,5 @@
 /**
- * Audio core API (contract only; real engine is T13, #13).
+ * Audio core API. Real engine: `createAudioCore` (`engine.ts`, T13); in-memory stub: `stub.ts`.
  * One AudioContext for the whole app. No UI in this area.
  */
 export type AudioState = 'locked' | 'running' | 'suspended' | 'closed' | 'unavailable';
@@ -10,7 +10,7 @@ export type MicResult =
 export interface MicOptions {
   /**
    * Browser voice processing (echo cancellation, noise suppression, auto gain), i.e. the
-   * `getUserMedia` audio constraints. A tuner usually wants it off. Default decided in T13.
+   * `getUserMedia` audio constraints. A tuner usually wants it off. Default: off.
    */
   processing?: boolean;
 }
@@ -20,7 +20,7 @@ export type Cancel = () => void;
 /**
  * Look-ahead scheduling (T18): a timer calls `fill` often; `fill` schedules every event
  * whose time is before `until` (audio-clock seconds) with `AudioNode.start(time)`, which is
- * what makes timing sample-accurate. Timer interval and look-ahead length are set in T13.
+ * what makes timing sample-accurate. Defaults: 25 ms timer interval, 0.1 s look-ahead.
  */
 export interface LookaheadOptions {
   /** Seconds ahead of `now()` to schedule. */

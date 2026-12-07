@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { createStubAudio } from './core/audio';
+  import { createAudioCore, resumeOnGesture } from './core/audio';
   import {
     allTables,
     createTranslate,
@@ -47,8 +47,7 @@
   const presetsApi = untrack(() => props.presets);
   const storage = untrack(() => props.storage);
 
-  // Stub audio until T13 replaces it. No tools are registered yet; the tool
-  // tickets register theirs in the registry.
+  // No tools are registered yet; the tool tickets register theirs in the registry.
   const registry = createToolRegistry();
   settings.register(defaultPreset);
   settings.register(toolMode);
@@ -61,7 +60,7 @@
   for (const def of handsFreeSettings) settings.register(def);
   // Feature visibility settings of every registered tool (T11); tool tickets register their tools above this line.
   for (const tool of registry.list()) registerToolFeatures(settings, tool);
-  const audio = createStubAudio();
+  const audio = createAudioCore();
   const wakeLock = createWakeLockController(
     createBrowserWakeLockPort(),
     settings.get(wakeLockTimeoutMinutes),
@@ -132,9 +131,12 @@
     const onInput = () => wakeLock.userInput();
     const events = ['pointerdown', 'pointermove', 'keydown', 'touchstart'] as const;
     for (const e of events) window.addEventListener(e, onInput, { passive: true });
+    const stopResume = resumeOnGesture(audio);
     return () => {
       stopPresets();
       stopTimeout();
+      stopResume();
+      audio.stopAll();
       for (const e of events) window.removeEventListener(e, onInput);
       wakeLock.dispose();
     };

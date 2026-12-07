@@ -1,5 +1,11 @@
 /**
  * Storage API (contract; IndexedDB layer in `idb.ts`, in-memory stub in `stub.ts`). Spec: docs/SPEC.md §7.
+ *
+ * To be reworked by T26 (#61), SPEC §13 D9: data becomes immutable with content-derived ids,
+ * items hold pointers, unused data is deleted only after user confirmation, and a space limit
+ * applies (D12), plus a per-file limit (D14); content ids come from background hashing with
+ * temporary ids reconciled afterwards (D13). Until then `putBlob`/`deleteBlob` take caller-chosen ids; do not build new
+ * features on overwriting or deleting blobs.
  */
 
 /** Object stores. Blobs (audio) live in their own area, see `putBlob`. Later tickets add stores. */
@@ -40,7 +46,7 @@ export interface StorageApi {
   list<T extends StoredItem>(store: StoreName, filter?: { pieceId?: string }): Promise<T[]>;
   /** Several writes in one transaction: all or none (e.g. "set for all", restore). */
   bulk(ops: readonly StorageOp[]): Promise<void>;
-  /** Audio blobs, referenced from items by id. */
+  /** Audio blobs, referenced from items by id (content-derived ids come with T26, D9). */
   putBlob(id: string, blob: Blob, meta?: { pieceId?: string }): Promise<void>;
   getBlob(id: string): Promise<{ blob: Blob; meta: BlobMeta } | undefined>;
   deleteBlob(id: string): Promise<void>;

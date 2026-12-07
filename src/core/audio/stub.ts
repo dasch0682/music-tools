@@ -2,7 +2,7 @@ import type { AudioCoreApi, AudioState } from './types';
 
 /**
  * STUB of the audio core: no real AudioContext, no sound, no mic. The clock follows wall time.
- * T13 (#13) replaces it with the real engine. Stub timings (25 ms / 0.1 s) are placeholders.
+ * For tests; the app uses the real engine (`createAudioCore`).
  */
 export function createStubAudio(): AudioCoreApi {
   let state: AudioState = 'locked';

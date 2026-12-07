@@ -169,6 +169,7 @@ export async function readBackup(file: Blob): Promise<Backup> {
 
 /**
  * Restore the chosen parts. Each chosen part is replaced: what the file does not hold is removed.
+ * NOTE: contradicts SPEC §13 D8 (data restore adds missing ids only); T28 (#63) changes this.
  * Item stores are written in one atomic `bulk`; audio is written before it and stale audio is
  * removed after it, so a failure leaves item data unchanged (audio may be partly written; it is
  * only referenced by id, so extra recordings are harmless). Rejects with `BackupError('save')`.

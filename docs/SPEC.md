@@ -52,14 +52,43 @@ This file is the source of truth for all tickets in `/tickets` and GitHub Issues
 
 - Preset = name + selected tools + modes + recorded settings.
 - "Save as preset" from the current configuration (including from All tools).
-- Sharing a preset or the current configuration: **link** (compressed data in the URL fragment `#…`, nothing sent to a server) and **file export/import**. Link is expected to fit; a link is offered only up to **2000 characters**, longer ones fall back to file (D7). Format is versioned. Real browser, messenger and mail URL limits and CompressionStream support are checked later (L19).
+- Sharing a preset or the current configuration: **link** (compressed data in the URL fragment `#…`, nothing sent to a server) and **file export/import**. Link is expected to fit; a link is offered only up to **2000 characters**, longer ones fall back to the settings file (D7, D8). Format is versioned. Real browser, messenger and mail URL limits and CompressionStream support are checked later (L19).
+- Share links and settings files belong to the **settings channel** (§7, D8): they carry the settings schema version and app version and follow the same version check (older: migrated with a notice; newer: refused unless "Load anyway, at my own risk"). They never carry data (audio, takes, tracks, pieces' content).
 
 ## 7. Data safety
 
-- Storage: IndexedDB (settings, presets, takes, tracks). Show storage use.
-- Request **persistent storage** from the browser.
-- **Backup** to one file; **restore** all or chosen parts. Same file moves data to another device.
-- No cloud sync, no backup reminders (not requested).
+Two completely separate channels (D8). Storage: IndexedDB. Request **persistent storage** from the browser. No cloud sync, no backup reminders (not requested).
+
+### Settings channel (small, versioned, with history)
+- Contains app settings, presets (tools, modes, settings) and setting overrides for pieces (values only, referring to the piece by id).
+- Travels as: share link (§6), settings file, in-app settings history.
+- Carries the **settings schema version** and the app version.
+  - Older file: migrated automatically step by step (renamed settings moved, new settings get their default, removed settings dropped, piece overrides mapped the same way); notice "Upgraded from vX to vY".
+  - Same version: loaded as is.
+  - Newer file: refused by default ("made by a newer version, update the app"), with "Load anyway, at my own risk" (unknown settings ignored, warning shown).
+- Before applying anything: automatic **safety snapshot** of the current settings and presets (never data).
+- The user chooses **Accept as is** (replaces the current settings; no named entry) or **Keep in history** (name + comment; a dated named entry that can be returned to; going back first takes a safety snapshot).
+- Retention: the last **10** safety snapshots (oldest removed first); named entries are never removed automatically. Undo after "Accept as is" stays available until the next "Accept as is" (its new safety snapshot becomes the undo).
+- Overrides pointing to a piece the app does not have: ignored, with a notice.
+- **History manager**: its own interface for named entries and safety snapshots: list, edit name/comment, delete entries and safety snapshots, go back to one (after a safety snapshot). Snapshots and history are settings, not data: they are not shown in the data storage bar and not counted in the data space limit (D11).
+- Merging settings: later (`scope:later`), from the same history manager.
+
+### Data channel (large, plain backup, no history, never in a link)
+- Contains pieces and their content, takes, tracks, audio.
+- Travels as a **data backup file** only. The file carries a plain format number; a file from a newer app is refused (no "at my own risk").
+- Restore: tick which parts; restore **adds the ids that are missing**: it never deletes and never overwrites (ids are immutable). Restoring data never changes any setting.
+- No snapshots, no settings-style migrations or defaults (the browser store keeps its own layout version for upgrades).
+- Clear warning that clearing browser data erases local data.
+
+### Immutable data (D9)
+- Data (audio and other content) is immutable and addressed by an id derived from its content: the same bytes get the same id and are stored once. Edits are non-destructive: an edit creates a new id; the old one stays while anything points to it.
+- The content id is derived from the file size plus cryptographic hashes of its parts (chunked, memory-bounded, in a background worker, never blocking the UI). Data gets a **temporary id** at once; when the content id is known it is reconciled: a duplicate is dropped and its pointers re-pointed to the existing id, otherwise the temporary id is replaced; pointers are updated atomically (D13).
+- Everything that is not clearly a setting is a **pointer** to data: pieces, takes, tracks, past versions of a piece, and presets if they ever point to data (e.g. a backing track).
+- Lifecycle: **Used** (something points to it; never deleted automatically) → **Unused** (kept, listed in the cleanup helper with its age, counted from when the last pointer to it was removed, D10) → **Deleted** (only when the user confirms in the cleanup helper).
+- App setting: **maximum space for data**, default the smaller of 1 GB and 50% of the quota the browser reports (computed at app start), editable. The settings screen shows the real room left; a notice appears at about 80% used. At the limit, new recordings are blocked and the cleanup helper is offered; nothing is deleted automatically (D12).
+- App setting: **maximum size per stored file** (and per import), default 5 MB, editable (D14).
+- **Cleanup helper**: storage bar for data only (used / unused / free before the limit); tab "Unused for over a month" (counted from when the last pointer was removed, D10; size, age, listen); tab "Largest 10 files" (sorted by size; used ones shown but not deletable there); tick items, confirm "Delete selected (N MB)". Used data is never offered for deletion.
+- Settings history snapshots never contain data.
 
 ## 8. Hands-free (cascade-controlled)
 
@@ -91,6 +120,7 @@ This file is the source of truth for all tickets in `/tickets` and GitHub Issues
 
 ### Recorder (shares the Player with Looper)
 - Record + play back; waveform with seek; saved takes list (name, date, note); playback speed (pitch kept); export/share audio file; storage meter.
+- Recording format: best available compression chosen by feature detection (`MediaRecorder.isTypeSupported`); candidates Opus, otherwise AAC in MP4 (m4a); per-browser support to be verified. Recordings respect the per-file size limit (D14).
 - Headphones hint when relevant.
 
 ### Looper (shares the Player with Recorder)
@@ -146,4 +176,11 @@ Decision log. Each entry: id, decision, date, `Affects:`, optional `Forbidden:` 
 - **D4** The screen wake lock is held by the shell while a tool tab is shown and released after an inactivity timeout (no pointer/touch/key input; sound or mic activity does not count), default 10 min, min 1, app setting `core.wakeLock.timeoutMinutes`; it cannot be disabled. 2026-12-06. Affects: §8; T14; `src/core/wakelock`, `src/core/tools` (no `setActive`). Forbidden: `while a tool is active`, `setActive`
 - **D5** Follow-ups on a ticket (owner requests, review feedback, fixes) are delegated to that ticket's sub-agent on its `model:*` label; the orchestrator only labels, comments, merges and reports. 2026-12-06. Affects: AGENTS.md ("Changes after a ticket exists", "Decisions propagate").
 - **D6** The default language (`core.language`), additional languages (`core.language.extra`) and the default preset (`core.defaultPreset`) are listed in the generic settings menu, with pickers: language = one of EN/ES/FR at app level, additional languages = multi-select, default preset = none or an existing preset by name. `core.language.setupDone` stays hidden. 2026-12-06. Affects: §3, §4, §5; T06; `src/ui/settings` (pickers), `src/core/settings` (`SettingDef.hidden` comment). Forbidden: `never listed`
-- **D7** Share links: keep the 2000-character cut-off (`MAX_LINK_LENGTH`) for offering a link; longer payloads use the file. Real browser/messenger/mail URL limits and CompressionStream/DecompressionStream support are tested in real browsers later (L19, #59), which decides the final cut-off. 2026-12-06. Affects: §6; T08, L19; `src/core/sharing` (`MAX_LINK_LENGTH`).
+- **D7** Share links: keep the 2000-character cut-off (`MAX_LINK_LENGTH`) for offering a link; longer payloads use the settings file (D8). Real browser/messenger/mail URL limits and CompressionStream/DecompressionStream support are tested in real browsers later (L19, #59), which decides the final cut-off. 2026-12-06. Affects: §6; T08, L19; `src/core/sharing` (`MAX_LINK_LENGTH`).
+- **D8** Settings and data are two separate channels: settings (app settings, presets, piece overrides by id) are small, carry a settings schema version + app version, are migrated step by step (newer: refused unless "at my own risk"), are protected by safety snapshots (last 10) and a named history, and travel as link, settings file or history; data (pieces' content, takes, tracks, audio) travels only as a data backup file whose restore adds missing ids and never deletes, overwrites or changes settings (newer file: refused). Any added/renamed/removed/reinterpreted setting bumps the settings schema version with a migration step and an old-sample-file test. 2026-12-06. Affects: §6, §7; T08, T09, T25, T27, T28, L20; `src/core/sharing`, `src/core/backup`, `src/core/settings`; AGENTS.md. Forbidden: `backup to one file`, `same file moves data`
+- **D9** Data is immutable and addressed by a content-derived id (same bytes stored once; edits create a new id); everything that is not clearly a setting is a pointer to data; lifecycle Used → Unused → Deleted only on user confirmation in the cleanup helper; app setting for maximum data space (at the limit: block new recordings, offer cleanup, never auto-delete); settings snapshots never contain data. 2026-12-06. Affects: §7; T05, T22, T23, T24, T25, T26, T28, T29, L06; `src/core/storage`; AGENTS.md. Forbidden: `(?<!never |not |no )auto-?delet`, `(?<!never )overwrit`
+- **D10** "Unused for over a month" (cleanup helper) is counted from when the last pointer to the data was removed, not from its creation; the store records that date per data item. Counting from creation was considered (easier to explain) but its feasibility is unknown; it stays a possible later change. 2026-12-07. Affects: §7; T26, T29; `src/core/storage` (T26 API).
+- **D11** Settings snapshots and history are settings, not data: they are not shown in the data storage bar and not counted in the data space limit. They have their own history manager (list, name/comment, delete entries and safety snapshots, go back) in T27; merging later (L20) starts from the same interface. 2026-12-07. Affects: §7; T27, T29, L20.
+- **D12** Data space limit default: the smaller of a fixed 1 GB and 50% of the quota the browser reports (computed at app start), editable in app settings (MB; setting id owned by T26). The settings screen shows the real room left; notice at about 80% used. 1 GB / 50% / 80% are owner-approved starting values; T26 confirms them by measuring. At the limit: as D9. 2026-12-07. Affects: §7; T26, T29; `src/core/storage`.
+- **D13** Content id = file size + cryptographic hashes of the file's parts (chunked, memory-bounded, background worker, never blocking the UI; no weak hash). A temporary id is assigned at once and reconciled when the final id is known (duplicate dropped and pointers re-pointed, or temporary id replaced; atomic bulk write); pointers tolerate temporary ids. T26 benchmarks plain vs chunked hashing (about 5/50/500 MB, desktop Chromium) and adds a manual phone checklist. A random id kept for good (no dedup) needs owner approval. Browser support and performance are unknown until measured. 2026-12-07. Affects: §7; T26, T22, T23, T24; `src/core/storage`.
+- **D14** Recordings use the best available compression chosen by feature detection (`MediaRecorder.isTypeSupported`; candidates Opus, otherwise AAC in MP4/m4a; per-browser support unverified). New app setting: maximum size per stored file and per import, default 5 MB, editable (id owned by T26; about 5 minutes at 128 kbps as arithmetic only; bitrate is T23's choice). Behaviour when a recording reaches the limit is proposed by T23 (open question). 2026-12-07. Affects: §7, §9 (Recorder); T23, T24, T26.
