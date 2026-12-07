@@ -1,5 +1,7 @@
 import type { Component } from 'svelte';
-import type { SettingDef, SettingScope } from '../settings/types';
+import type { AudioCoreApi } from '../audio/types';
+import type { Translate } from '../i18n/translate';
+import type { SettingDef, SettingScope, SettingsApi } from '../settings/types';
 
 /**
  * Tool plug-in contract (real shell is T02, #2). Spec: docs/SPEC.md §2–3, §8.
@@ -59,6 +61,14 @@ export interface ToolContext {
   features: ToolFeatures;
   /** Handle a hands-free action; returns an unregister function. */
   onAction(handler: (actionId: string) => void): () => void;
+  /** UI strings in the current language (follows language changes when called). */
+  t: Translate;
+  /** Current UI language code (note names follow it by default, SPEC §4). */
+  readonly language: string;
+  /** Settings cascade, read and written with `scope`; undefined when the shell has none (tests). */
+  settings: SettingsApi | undefined;
+  /** Shared audio engine (T13); undefined when the shell has none (tests). */
+  audio: AudioCoreApi | undefined;
   // No wake-lock hook: the shell holds the screen wake lock while a tool tab is shown
   // (see src/core/wakelock).
 }

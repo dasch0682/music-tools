@@ -21,6 +21,7 @@
     tapZoneEnabled,
   } from '../../core/handsfree';
   import type { StorageApi } from '../../core/storage';
+  import type { AudioCoreApi } from '../../core/audio';
   import LaunchScreen from './LaunchScreen.svelte';
   import TabBar from './TabBar.svelte';
   import TopBar from './TopBar.svelte';
@@ -51,6 +52,8 @@
     storage?: StorageApi | undefined;
     /** Settings file and history (T27); when given, the top bar opens the settings file dialog. */
     settingsHistory?: SettingsHistoryApi | undefined;
+    /** Shared audio engine, handed to tools through their context (T13, T15). */
+    audio?: AudioCoreApi | undefined;
   }
   let {
     tools,
@@ -67,6 +70,7 @@
     presetsApi,
     storage,
     settingsHistory,
+    audio,
   }: Props = $props();
 
   // A share link (`#share=…`) opens the import preview at start (T08). The fragment is removed
@@ -268,6 +272,12 @@
           actionHandlers[key] = (actionHandlers[key] ?? []).filter((h) => h !== handler);
         };
       },
+      t,
+      get language() {
+        return language;
+      },
+      settings,
+      audio,
     };
   }
 </script>

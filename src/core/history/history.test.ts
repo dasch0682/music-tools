@@ -82,7 +82,7 @@ describe('settings history: safety snapshots', () => {
     expect(stored).toHaveLength(1);
     expect(stored[0]).toMatchObject({
       entries: [app(5)],
-      schemaVersion: 1,
+      schemaVersion: SETTINGS_SCHEMA_VERSION,
       appVersion: APP_VERSION,
     });
   });

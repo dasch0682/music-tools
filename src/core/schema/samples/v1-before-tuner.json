@@ -1,0 +1,24 @@
+{
+  "note": "A settings file of schema version 1 (before T15 added the shared music settings and the Tuner settings). Loaded through the 1 -> 2 migration; the new settings read as their defaults.",
+  "schemaVersion": 1,
+  "entries": [
+    { "id": "core.theme", "level": "app", "scope": {}, "value": "light" },
+    { "id": "core.language", "level": "app", "scope": {}, "value": "fr" },
+    {
+      "id": "core.handsfree.tapZone",
+      "level": "tool",
+      "scope": { "tool": "tuner" },
+      "value": true
+    },
+    {
+      "id": "core.toolMode",
+      "level": "tool",
+      "scope": { "preset": "p1", "tool": "tuner" },
+      "value": "listen"
+    }
+  ],
+  "presets": [{ "id": "p1", "name": "Strings", "toolIds": ["tuner"], "order": 0 }],
+  "expect": {
+    "ids": ["core.theme", "core.language", "core.handsfree.tapZone", "core.toolMode"]
+  }
+}
