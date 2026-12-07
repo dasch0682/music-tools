@@ -10,7 +10,7 @@ export interface AudioMeta {
 
 // Split by SPEC §13 D8: settings and presets are no longer in this file; they travel in the
 // settings file (T27, #62, `core/schema`, `core/history`). This file is the data channel:
-// takes, tracks and audio. T28 (#63) makes its restore add missing ids only. Files made before
+// takes, tracks and audio. Its restore adds missing ids only (T28). Files made before
 // T27 may still hold settings and presets; they are ignored on reading.
 
 /** Marker so a file of another app is rejected early. */

@@ -12,9 +12,10 @@
   "backup.restore.made": "Copia hecha el {date}.",
   "backup.restore.parts": "Qué restaurar",
   "backup.restore.audioCount": "{count} grabaciones, {size} MB",
-  "backup.restore.replace": "Al restaurar, los datos marcados en este dispositivo se sustituyen por los del archivo.",
+  "backup.restore.replace": "Al restaurar solo se añade lo que falta en este dispositivo. No se borra, sustituye ni cambia nada de lo que ya hay, y no se tocan los ajustes ni los preajustes.",
   "backup.restore.confirm": "Restaurar lo seleccionado",
   "backup.restore.done": "Restaurado. Recarga la app para usar los datos restaurados.",
+  "backup.restore.summary": "Añadidas {takes} tomas, {tracks} pistas y {audio} grabaciones. Las {kept} que ya estaban aquí se dejaron como estaban.",
   "backup.restore.reload": "Recargar ahora",
   "backup.part.takes": "Tomas",
   "backup.part.tracks": "Pistas",
@@ -23,5 +24,5 @@
   "backup.error.format": "Este no es un archivo de copia de Music Training, o está dañado.",
   "backup.error.version": "Esta copia se hizo con una versión más nueva. Actualiza la app e inténtalo de nuevo.",
   "backup.error.create": "No se pudo crear la copia. Inténtalo de nuevo.",
-  "backup.error.save": "No se pudieron restaurar los datos. No se cambió nada en las tomas ni las pistas. Inténtalo de nuevo."
+  "backup.error.save": "No se pudieron restaurar los datos. No se cambió nada en las tomas ni las pistas; las grabaciones ya añadidas se conservan. Inténtalo de nuevo."
 }

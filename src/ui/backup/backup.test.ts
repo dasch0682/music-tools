@@ -76,18 +76,39 @@ describe('BackupDialog', () => {
     if (!file) throw new Error('no backup file');
     await pick(file);
     expect(q('restore-info')).not.toBeNull();
-    expect(q('restore-replace')).not.toBeNull();
+    expect(q('restore-replace')?.textContent).toMatch(/only adds/);
+    expect(q('restore-replace')?.textContent).not.toMatch(/replaces/);
     (q('restore-part-takes') as HTMLInputElement).click();
     (q('restore-part-audio') as HTMLInputElement).click();
     flushSync();
     await click(q('restore-confirm'));
     expect(q('backup-error')?.textContent ?? '').toBe('');
     expect(q('restore-done')).not.toBeNull();
+    expect(q('restore-summary')?.textContent).toMatch(/Added 0 takes, 1 tracks and 0 recordings/);
+    expect(q('restore-summary')?.textContent).toMatch(/0 already here/);
     expect((await target.list('tracks')).map((p) => p.id)).toEqual(['k1']);
     expect((await target.list('takes')).map((p) => p.id)).toEqual(['mine']);
     expect(await target.listData()).toEqual([]);
     await click(q('restore-reload'));
     expect(onReload).toHaveBeenCalled();
+  });
+
+  it('reports what was added and what was left as it is', async () => {
+    let file: Blob | undefined;
+    open(await filled(), { saveFile: (f: Blob) => (file = f) });
+    await click(q('backup-save'));
+    if (app) unmount(app);
+    document.body.innerHTML = '';
+    const target = createStubStorage();
+    await target.put('tracks', { id: 'k1', name: 'mine' } as never);
+    open(target);
+    if (!file) throw new Error('no backup file');
+    await pick(file);
+    await click(q('restore-confirm'));
+    expect(q('restore-summary')?.textContent).toMatch(
+      /Added 1 takes, 0 tracks and 1 recordings\. 1 already here/,
+    );
+    expect(await target.get('tracks', 'k1')).toEqual({ id: 'k1', name: 'mine' });
   });
 
   it('shows an error for a file that is not a backup and changes nothing', async () => {

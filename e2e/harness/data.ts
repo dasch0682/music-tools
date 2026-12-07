@@ -2,6 +2,7 @@
  * Playwright-only page (built when `MUSTRAIN_E2E_HARNESS=1`, see vite.config.ts): exposes the real storage layer,
  * running on the browser's IndexedDB and the real hash worker, as `window.harness`.
  */
+import * as backup from '../../src/core/backup';
 import * as storage from '../../src/core/storage';
 import { hashPlain } from '../../src/core/storage/contentId';
 
@@ -26,6 +27,7 @@ let benchBlob: Blob | undefined;
 
 const harness = {
   ...storage,
+  backup,
   hashPlain,
   /** Build a blob of `mb` MiB of pseudo-random bytes. */
   makeBenchBlob(mb: number): number {

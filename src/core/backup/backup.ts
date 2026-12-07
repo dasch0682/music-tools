@@ -168,41 +168,61 @@ export async function readBackup(file: Blob): Promise<Backup> {
   };
 }
 
+/** What a restore did, per part: ids added, and ids already present (left untouched). */
+export interface RestoreResult {
+  added: Record<BackupPart, number>;
+  skipped: Record<BackupPart, number>;
+}
+
 /**
- * Restore the chosen parts. Each chosen item store is replaced: what the file does not hold is
- * removed. NOTE: contradicts SPEC §13 D8 (data restore adds missing ids only); T28 (#63) changes
- * this. Audio is only added (data is immutable and never deleted automatically, D9): audio whose
- * id is already stored is skipped; the rest is stored as new data and gets its content id.
- * Audio is written before the item stores (one atomic `bulk`), so a failure leaves item data
- * unchanged. Rejects with `BackupError('save')` (also when the data limits refuse the audio).
- * The caller reloads the app afterwards: settings and presets are cached in memory.
+ * Restore the chosen parts by ADDING the ids that are missing (SPEC §13 D8, D9). Nothing is ever
+ * deleted, replaced or changed: an id that is already stored is left exactly as it is, whatever
+ * the file holds for it. Settings, presets and history are never read or written. Audio is
+ * stored as new data (it gets its content id; the data limits apply). Audio is written before
+ * the items (one atomic `bulk`), so a failure leaves the item stores unchanged; audio already
+ * added stays (added data is harmless). Rejects with `BackupError('save')`, also when the data
+ * limits refuse the audio. The caller reloads the app afterwards.
  */
 export async function restoreBackup(
   storage: StorageApi,
   backup: Backup,
   parts: Iterable<BackupPart>,
-): Promise<void> {
+): Promise<RestoreResult> {
   const chosen = new Set<BackupPart>();
   for (const p of parts) if (BACKUP_PARTS.includes(p)) chosen.add(p);
+  const added = { takes: 0, tracks: 0, audio: 0 } satisfies Record<BackupPart, number>;
+  const skipped = { takes: 0, tracks: 0, audio: 0 } satisfies Record<BackupPart, number>;
   try {
     if (chosen.has('audio')) {
+      const seen = new Set<string>();
       for (const a of backup.audio) {
-        if (await storage.dataInfo(a.id)) continue;
+        if (seen.has(a.id) || (await storage.dataInfo(a.id))) {
+          skipped.audio++;
+          continue;
+        }
+        seen.add(a.id);
         await storage.putData(a.blob, { mimeType: a.meta.mimeType });
+        added.audio++;
       }
       await storage.whenSettled();
     }
     const ops: StorageOp[] = [];
     for (const store of BACKUP_STORES) {
       if (!chosen.has(store)) continue;
-      const keep = new Set(backup.items[store].map((i) => i.id));
-      for (const old of await storage.list<StoredItem>(store)) {
-        if (!keep.has(old.id)) ops.push({ op: 'delete', store, id: old.id });
+      const have = new Set((await storage.list<StoredItem>(store)).map((i) => i.id));
+      for (const item of backup.items[store]) {
+        if (have.has(item.id)) {
+          skipped[store]++;
+          continue;
+        }
+        have.add(item.id);
+        ops.push({ op: 'put', store, item });
+        added[store]++;
       }
-      for (const item of backup.items[store]) ops.push({ op: 'put', store, item });
     }
     if (ops.length > 0) await storage.bulk(ops);
   } catch (e) {
     throw new BackupError('save', e instanceof Error ? e.message : 'Could not restore');
   }
+  return { added, skipped };
 }
