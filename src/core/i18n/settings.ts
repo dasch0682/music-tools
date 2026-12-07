@@ -9,7 +9,10 @@ export const language: SettingDef<string> = {
   labelKey: 'core.i18n.settings.language',
 };
 
-/** Additional languages for the quick switch (the default language is always enabled). */
+/**
+ * Additional languages for the quick switch (the default language is always enabled). Never
+ * contains the default language: `keepDefaultOutOfExtra` removes it (SPEC §13 D15).
+ */
 export const extraLanguages: SettingDef<string[]> = {
   id: 'core.language.extra',
   type: 'json',
