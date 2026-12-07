@@ -9,10 +9,10 @@ Issue: #18 · Labels: `scope:mvp`, `phase:1`, `tool:metronome`
 **Blocks:** T19 (#19), L12 (#37)
 
 ## Acceptance
-- [ ] Look-ahead scheduler, no drift
-- [ ] Tempo + tap tempo
-- [ ] Time signatures incl. odd meters
-- [ ] Accent per beat (loud/normal/soft/off)
-- [ ] Count-in
+- [x] Look-ahead scheduler, no drift
+- [x] Tempo + tap tempo
+- [x] Time signatures incl. odd meters
+- [x] Accent per beat (loud/normal/soft/off)
+- [x] Count-in
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

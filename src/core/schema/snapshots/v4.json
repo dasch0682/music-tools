@@ -36,9 +36,9 @@
     "levels": ["app"]
   },
   {
-    "id": "core.language.enabled",
+    "id": "core.language.extra",
     "type": "json",
-    "default": ["en"],
+    "default": [],
     "levels": ["app"]
   },
   {
@@ -109,6 +109,73 @@
     "default": 10,
     "levels": ["app"],
     "min": 1
+  },
+  {
+    "id": "metronome.accents",
+    "type": "json",
+    "default": [],
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "metronome.beats",
+    "type": "number",
+    "default": 4,
+    "levels": ["app", "piece", "preset", "tool"],
+    "min": 1,
+    "max": 16
+  },
+  {
+    "id": "metronome.countIn",
+    "type": "number",
+    "default": 0,
+    "levels": ["app", "piece", "preset", "tool"],
+    "min": 0,
+    "max": 4
+  },
+  {
+    "id": "metronome.feature.accents",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "metronome.feature.countIn",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "metronome.feature.meter",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "metronome.feature.tap",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "metronome.feature.tempo",
+    "type": "boolean",
+    "default": true,
+    "levels": ["app", "piece", "preset", "tool"]
+  },
+  {
+    "id": "metronome.tempo",
+    "type": "number",
+    "default": 120,
+    "levels": ["app", "piece", "preset", "tool"],
+    "min": 20,
+    "max": 300
+  },
+  {
+    "id": "metronome.unit",
+    "type": "enum",
+    "default": 4,
+    "levels": ["app", "piece", "preset", "tool"],
+    "options": [2, 4, 8, 16]
   },
   {
     "id": "tuner.feature.cents",
