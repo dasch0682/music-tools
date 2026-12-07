@@ -1,0 +1,40 @@
+{
+  "note": "A settings file of schema version 3 (before T18 added the Metronome). Loaded through the 3 -> 4 migration; the new settings read as their defaults.",
+  "schemaVersion": 3,
+  "entries": [
+    {
+      "id": "core.theme",
+      "level": "app",
+      "scope": {},
+      "value": "light"
+    },
+    {
+      "id": "tuner.tuning",
+      "level": "tool",
+      "scope": {
+        "preset": "p1",
+        "tool": "tuner"
+      },
+      "value": "cello"
+    },
+    {
+      "id": "tuner.sensitivity",
+      "level": "tool",
+      "scope": {
+        "tool": "tuner"
+      },
+      "value": 60
+    }
+  ],
+  "presets": [
+    {
+      "id": "p1",
+      "name": "Cello",
+      "toolIds": ["tuner"],
+      "order": 0
+    }
+  ],
+  "expect": {
+    "ids": ["core.theme", "tuner.tuning", "tuner.sensitivity"]
+  }
+}

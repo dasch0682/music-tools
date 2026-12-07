@@ -60,6 +60,24 @@ export const MIGRATIONS: readonly MigrationStep[] = [
       'T16 Tuner string presets: string preset (default chromatic, i.e. no preset) and its feature visibility (default shown). Nothing is renamed, removed or converted.',
     added: ['tuner.feature.strings', 'tuner.tuning'],
   },
+  {
+    from: 3,
+    to: 4,
+    summary:
+      'T18 Metronome: tempo (default 120), beats per bar (default 4), beat unit (default 4), accent per beat (default: first beat loud, others normal), count-in bars (default 0 = off) and feature visibility (default shown). Nothing is renamed, removed or converted.',
+    added: [
+      'metronome.accents',
+      'metronome.beats',
+      'metronome.countIn',
+      'metronome.feature.accents',
+      'metronome.feature.countIn',
+      'metronome.feature.meter',
+      'metronome.feature.tap',
+      'metronome.feature.tempo',
+      'metronome.tempo',
+      'metronome.unit',
+    ],
+  },
 ];
 
 /** Something with a setting id and a value (setting entries, shared entries). */
