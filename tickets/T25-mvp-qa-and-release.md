@@ -11,8 +11,8 @@ Issue: #25 · Labels: `scope:mvp`, `phase:2`, `tool:core`
 ## Acceptance
 Levels (SPEC §13 D17): RL1 unit/component test, RL2 browser test with screenshots, RL3 human check.
 - [ ] [RL3] Test matrix: Android Chrome, iOS Safari, desktop Chrome/Firefox/Safari
-- [ ] [RL2] Offline test, install test
-- [ ] [RL2] Basic accessibility pass
+- [x] [RL2] Offline test, install test
+- [x] [RL2] Basic accessibility pass
 - [ ] [RL3] Release notes
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

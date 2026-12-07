@@ -274,7 +274,7 @@
   {:else}
 
   <Feature {features} id="note">
-    <p class="note" data-testid="tuner-note" aria-label={t('tuner.note.label')}>
+    <p class="note" data-testid="tuner-note" role="group" aria-label={t('tuner.note.label')}>
       {#if reading}
         <span class="name">{reading.name}</span><span class="octave">{reading.octave}</span>
       {:else}

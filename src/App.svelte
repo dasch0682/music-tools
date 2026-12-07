@@ -117,6 +117,10 @@
   $effect(() => {
     applyAppearance(document.documentElement, themeValue, textSizeValue);
   });
+  // Screen readers and spell checkers read the page language from <html lang> (T25, WCAG 3.1.1).
+  $effect(() => {
+    document.documentElement.lang = language;
+  });
 
   let presetList: Preset[] = $state([]);
   const presetSummaries = $derived(
