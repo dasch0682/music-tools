@@ -9,8 +9,8 @@ Issue: #37 · Labels: `scope:later`, `phase:4`, `tool:rhythm`
 **Blocks:** none
 
 ## Acceptance
-Levels (SPEC §13 D17): L1 unit/component test, L2 browser test with screenshots, L3 human check.
-- [ ] [L2] Core: tap along with early/late ms, latency calibration
-- [ ] [L2] Extras: read + tap, rhythm dictation, echo, answer by playing (onsets), levels, scores
+Levels (SPEC §13 D17): RL1 unit/component test, RL2 browser test with screenshots, RL3 human check.
+- [ ] [RL2] Core: tap along with early/late ms, latency calibration
+- [ ] [RL2] Extras: read + tap, rhythm dictation, echo, answer by playing (onsets), levels, scores
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

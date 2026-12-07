@@ -6,7 +6,7 @@ import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { passFirstLaunch, startApp } from './helpers';
 
 /**
- * MVP QA (T25), level L2 (SPEC §13 D17): offline use, installability and a basic accessibility
+ * MVP QA (T25), level RL2 (SPEC §13 D17, D18): offline use, installability and a basic accessibility
  * pass in Chromium. Each check attaches screenshots to the test report as evidence.
  * Other browsers and phones are the manual matrix in `docs/checklists/T25-release-matrix.md`.
  */
