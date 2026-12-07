@@ -21,6 +21,8 @@
     storage?: Pick<StorageApi, 'dataSpace'> | undefined;
     /** Opens the cleanup helper (T29) from the data space section. */
     onCleanup?: (() => void) | undefined;
+    /** Opens the feedback form (T30); no entry when omitted. */
+    onFeedback?: (() => void) | undefined;
     t: Translate;
     onClose: () => void;
     /** Choices for settings whose values are not in their definition (`corePickers`). */
@@ -34,6 +36,7 @@
     initialTool,
     storage,
     onCleanup,
+    onFeedback,
     t,
     onClose,
     pickers = {},
@@ -111,6 +114,11 @@
     {#if storage && target.kind === 'app'}
       <DataSpace {storage} {settings} {t} {onCleanup} />
     {/if}
+    {#if onFeedback}
+      <button type="button" class="feedback" data-testid="settings-feedback" onclick={onFeedback}>
+        {t('core.feedback.open')}
+      </button>
+    {/if}
   </div>
 </div>
 
@@ -174,6 +182,9 @@
   button:focus-visible {
     outline: 2px solid var(--shell-accent);
     outline-offset: 1px;
+  }
+  .feedback {
+    align-self: flex-start;
   }
   .hint {
     margin: 0;

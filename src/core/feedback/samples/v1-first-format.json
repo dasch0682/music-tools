@@ -1,0 +1,29 @@
+{
+  "app": "mustrain-feedback",
+  "format": 1,
+  "createdAt": "2026-12-07T10:00:00.000Z",
+  "category": "bug",
+  "text": "The tuner needle jumps when I play the open A string.",
+  "context": {
+    "view": "preset",
+    "tool": "tuner",
+    "mode": "listen",
+    "appVersion": "0.0.0",
+    "schemaVersion": 9,
+    "language": "es",
+    "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+    "viewportWidth": 412,
+    "viewportHeight": 800,
+    "pixelRatio": 2.625,
+    "orientation": "portrait"
+  },
+  "snapshot": {
+    "app": "mustrain-settings",
+    "format": 1,
+    "schemaVersion": 9,
+    "appVersion": "0.0.0",
+    "createdAt": "2026-12-07T10:00:00.000Z",
+    "entries": [{ "id": "core.language", "level": "app", "scope": {}, "value": "es" }],
+    "presets": []
+  }
+}

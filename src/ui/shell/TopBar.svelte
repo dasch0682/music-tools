@@ -22,6 +22,8 @@
     onSettingsFile?: (() => void) | undefined;
     /** Opens the hands-free help of the shown tool (T14); no button when omitted. */
     onHandsFree?: (() => void) | undefined;
+    /** Opens the feedback form (T30); no button when omitted. */
+    onFeedback?: (() => void) | undefined;
   }
   let {
     presets,
@@ -36,6 +38,7 @@
     onBackup,
     onSettingsFile,
     onHandsFree,
+    onFeedback,
   }: Props = $props();
 </script>
 
@@ -69,6 +72,11 @@
   {#if onHandsFree}
     <button type="button" class="manage" data-testid="open-handsfree" onclick={onHandsFree}
       >{t('handsfree.open')}</button
+    >
+  {/if}
+  {#if onFeedback}
+    <button type="button" class="manage" data-testid="open-feedback" onclick={onFeedback}
+      >{t('core.feedback.open')}</button
     >
   {/if}
   {#if languages.length > 1}
