@@ -10,7 +10,7 @@ import type { DataId, StorageApi } from '../storage/types';
  */
 export type FeatureLevel = 'basic' | 'advanced';
 
-/** A feature that can be hidden or shown through the cascade (T11). Advanced ones sit under "More". */
+/** A feature that can be hidden or shown through the cascade (T11). Advanced ones sit under "More" or in the tool's panel (D21). */
 export interface ToolFeature {
   /** Local id; the cascade setting id is `<toolId>.feature.<id>` (see `features.ts`, T11). */
   id: string;
@@ -38,7 +38,8 @@ export interface ToolAction {
 
 /**
  * Feature visibility of a tool in the scope of its tab (T11). Basic features are shown directly,
- * advanced ones under "More"; any feature can be hidden through the cascade.
+ * advanced ones under "More" or in the tool's own Advanced settings panel (D21); any feature
+ * can be hidden through the cascade.
  */
 export interface ToolFeatures {
   /** Declared in `ToolDefinition.features` and not hidden. */
@@ -58,7 +59,7 @@ export interface ToolContext {
   /** Current sub-mode id, or undefined if the tool has no modes. */
   mode: string | undefined;
   setMode(id: string): void;
-  /** Which features to show; see the `Feature` and `More` components in `src/ui/features`. */
+  /** Which features to show; see `Feature` and `More` in `src/ui/features`, and `src/ui/advanced`. */
   features: ToolFeatures;
   /** Handle a hands-free action; returns an unregister function. */
   onAction(handler: (actionId: string) => void): () => void;

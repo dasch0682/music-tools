@@ -14,3 +14,14 @@ export async function startApp(page: Page) {
   await page.goto('./');
   await passFirstLaunch(page);
 }
+
+/** Open the shown tool's Advanced settings panel (T34). */
+export async function openAdvanced(page: Page) {
+  await page.getByTestId('advanced-open').click();
+  await expect(page.getByTestId('advanced-panel')).toBeVisible();
+}
+
+export async function closeAdvanced(page: Page) {
+  await page.getByTestId('advanced-close').click();
+  await expect(page.getByTestId('advanced-panel')).toBeHidden();
+}

@@ -8,7 +8,8 @@ import { metronomeSettings } from './settings';
  * Metronome tool (SPEC §9). T18: look-ahead scheduled clicks, tempo + tap tempo, time
  * signatures incl. odd meters, accent per beat, count-in. T19: subdivisions and swing, click
  * sounds, visual beat, vibration and silent mode. T21: mini drone strip (Drone's) in this tab;
- * this tool's mini click strip for others.
+ * this tool's mini click strip for others. T34: the advanced features and the drone strip sit in
+ * the tool's Advanced settings panel (SPEC §13 D21).
  */
 export const metronomeTool: ToolDefinition = {
   id: 'metronome',
@@ -18,9 +19,9 @@ export const metronomeTool: ToolDefinition = {
     { id: 'tempo', labelKey: 'metronome.feature.tempo', level: 'basic' },
     { id: 'tap', labelKey: 'metronome.feature.tap', level: 'basic' },
     { id: 'meter', labelKey: 'metronome.feature.meter', level: 'basic' },
-    { id: 'accents', labelKey: 'metronome.feature.accents', level: 'basic' },
-    { id: 'subdivisions', labelKey: 'metronome.feature.subdivisions', level: 'basic' },
-    { id: 'silent', labelKey: 'metronome.feature.silent', level: 'basic' },
+    { id: 'accents', labelKey: 'metronome.feature.accents', level: 'advanced' },
+    { id: 'subdivisions', labelKey: 'metronome.feature.subdivisions', level: 'advanced' },
+    { id: 'silent', labelKey: 'metronome.feature.silent', level: 'advanced' },
     { id: 'countIn', labelKey: 'metronome.feature.countIn', level: 'advanced' },
     { id: 'sound', labelKey: 'metronome.feature.sound', level: 'advanced' },
   ],

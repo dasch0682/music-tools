@@ -85,11 +85,14 @@ test('Metronome tab: the mini drone strip sounds with Start and stops on leaving
   await startApp(page);
   await page.getByTestId('launch-all').click();
   await page.getByRole('tab', { name: 'Metronome' }).click();
+  // The drone strip sits in the Metronome's Advanced settings panel (T34).
+  await page.getByTestId('advanced-open').click();
   await expect(page.getByTestId('mini-drone')).toBeVisible();
 
   await page.getByTestId('mini-drone-note').selectOption({ label: 'D' });
   await expect(page.getByTestId('mini-drone-target')).toHaveText('D3 · 146.8 Hz');
   await page.getByTestId('mini-drone-toggle').click();
+  await page.getByTestId('advanced-close').click();
   await page.getByTestId('metronome-toggle').click();
   await expect(page.getByTestId('metronome-status')).toHaveText('Playing');
   await expect.poll(async () => (await drones(page)).length).toBe(1);

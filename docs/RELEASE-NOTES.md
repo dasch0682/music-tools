@@ -35,7 +35,8 @@ no account, no server, no tracking.
 - Presets: save from the current set-up, rename, duplicate, delete, reorder; default preset to
   skip the launch screen; share a preset by link (nothing is sent to a server) or by file.
 - Settings cascade (app, preset, tool), with a detailed settings menu; every feature can be
-  shown or hidden; basics shown, the rest under **More**.
+  shown or hidden; basics shown, the rest under **More** (Metronome and Tuner: in each tool's
+  **Advanced settings** panel).
 - English, Spanish and French, with a first-launch language choice and a quick switch; note
   names follow the language (letters or solfège) and can be changed.
 - Theme (light, dark, follow system) and text and control size.
