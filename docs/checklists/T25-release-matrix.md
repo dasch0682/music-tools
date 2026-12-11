@@ -45,7 +45,7 @@ Mark each cell `ok`, `fail` (with a note below the table) or `n/a` (with the rea
 | 21 | Screen stays on while a tool tab is shown; turns off after the inactivity timeout | | | | | |
 | 22 | Theme light/dark/system and text size apply at once | | | | | |
 | 23 | Preset: save, share by link, open the link on another device (or browser) | | | | | |
-| 24 | Settings file and data backup file: save, then load on another device | | | | | |
+| 24 | Settings file and data backup file (Settings › Storage and backup): save, then load on another device | | | | | |
 | 25 | Layout: phone portrait, tablet portrait and landscape, desktop; no sideways page scroll | | | | | |
 | 26 | Hands-free on a real Android phone and an iPhone, with a Bluetooth pedal or keyboard: Mains libres is in the menu; the toggle key starts and stops the Metronome; a pedal key can be learned in the help (T42) | | | | | |
 

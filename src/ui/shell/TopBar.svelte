@@ -19,10 +19,6 @@
     onSettings?: (() => void) | undefined;
     /** Opens the preset manager; no menu item when omitted. */
     onPresets?: (() => void) | undefined;
-    /** Opens backup and restore; no menu item when omitted. */
-    onBackup?: (() => void) | undefined;
-    /** Opens the settings file and history (T27); no menu item when omitted. */
-    onSettingsFile?: (() => void) | undefined;
     /** Opens the hands-free help of the shown tool (T14); no menu item when omitted. */
     onHandsFree?: (() => void) | undefined;
     /** Opens the feedback form (T30); no menu item when omitted. */
@@ -39,8 +35,6 @@
     onLanguage,
     onSettings,
     onPresets,
-    onBackup,
-    onSettingsFile,
     onHandsFree,
     onFeedback,
   }: Props = $props();
@@ -61,18 +55,7 @@
       {/each}
     </div>
   {/if}
-  <AppMenu
-    {presets}
-    {value}
-    {t}
-    {onSwitch}
-    {onPresets}
-    {onBackup}
-    {onSettingsFile}
-    {onHandsFree}
-    {onFeedback}
-    {onSettings}
-  />
+  <AppMenu {presets} {value} {t} {onSwitch} {onPresets} {onHandsFree} {onFeedback} {onSettings} />
 </header>
 
 <style>

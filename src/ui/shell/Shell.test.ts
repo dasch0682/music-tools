@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { flushSync, mount, unmount } from 'svelte';
+import { flushSync, mount, tick, unmount } from 'svelte';
 import { createSettingsHistory } from '../../core/history';
 import { createPresets, toolMode } from '../../core/presets';
 import { createStubStorage } from '../../core/storage';
@@ -309,19 +309,32 @@ describe('Shell', () => {
     expect(q(target.ownerDocument.body, '[data-testid="import-dialog"]')).toBeNull();
   });
 
-  it('shows the settings file button only with a settings history, and opens its dialogs', async () => {
+  it('reaches the settings file and history from Storage and backup, not from the menu (D29)', async () => {
     const body = document.body;
-    const none = render();
+    const drawer = async (target: Element) => {
+      menu(target, 'open-settings');
+      click(q(body, '[data-drawer="storage"]'));
+      await new Promise((r) => setTimeout(r, 20));
+      flushSync();
+    };
+    const none = render({ settings: createSettingsEngine() });
     expect(inMenu(none.target, 'open-settings-file')).toBeNull();
+    await drawer(none.target);
+    expect(q(body, '[data-testid="open-settings-file"]')).toBeNull();
+    expect(q(body, '[data-testid="open-history"]')).toBeNull();
     unmount(app as ReturnType<typeof mount>);
     app = undefined;
+    body.innerHTML = '';
+    window.history.replaceState(null, '', window.location.pathname);
 
     const storage = createStubStorage();
     const settings = createSettingsEngine();
     const presetsApi = createPresets({ settings });
     const settingsHistory = createSettingsHistory({ settings, presets: presetsApi, storage });
     const { target } = render({ settings, presetsApi, settingsHistory });
-    menu(target, 'open-settings-file');
+    expect(inMenu(target, 'open-settings-file')).toBeNull();
+    await drawer(target);
+    click(q(body, '[data-testid="open-settings-file"]'));
     expect(q(body, '[data-testid="sf-dialog"]')).not.toBeNull();
     click(q(body, '[data-testid="sf-history"]'));
     expect(q(body, '[data-testid="hm-dialog"]')).not.toBeNull();
@@ -329,6 +342,33 @@ describe('Shell', () => {
     expect(q(body, '[data-testid="hm-dialog"]')).toBeNull();
     click(q(body, '[data-testid="sf-close"]'));
     expect(q(body, '[data-testid="sf-dialog"]')).toBeNull();
+    // The history manager also opens straight from its own entry.
+    click(q(body, '[data-testid="open-history"]'));
+    expect(q(body, '[data-testid="hm-dialog"]')).not.toBeNull();
+    expect(q(body, '[data-testid="sf-dialog"]')).toBeNull();
+    click(q(body, '[data-testid="hm-close"]'));
+    expect(q(body, '[data-testid="settings-screen"]')).not.toBeNull();
+  });
+
+  it('opens the backup dialog from Save and from Restore (focus on its restore part)', async () => {
+    const body = document.body;
+    const storage = createStubStorage();
+    const { target } = render({ settings: createSettingsEngine(), storage });
+    menu(target, 'open-settings');
+    click(q(body, '[data-drawer="storage"]'));
+    await new Promise((r) => setTimeout(r, 20));
+    flushSync();
+    click(q(body, '[data-testid="open-backup"]'));
+    expect(q(body, '[data-testid="backup-dialog"]')).not.toBeNull();
+    click(q(body, '[data-testid="backup-close"]'));
+    expect(q(body, '[data-testid="backup-dialog"]')).toBeNull();
+    await tick();
+    expect(document.activeElement).toBe(q(body, '[data-testid="open-backup"]'));
+    click(q(body, '[data-testid="open-restore"]'));
+    await tick();
+    flushSync();
+    expect(q(body, '[data-testid="backup-dialog"]')).not.toBeNull();
+    expect(document.activeElement).toBe(q(body, '[data-testid="restore-file"]'));
   });
   it('opens the cleanup helper from the settings data space, and only with storage', async () => {
     const body = document.body;

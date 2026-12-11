@@ -3,7 +3,7 @@
   import type { Translate } from '../../core/i18n';
   import type { StorageApi } from '../../core/storage';
   import { APP_VERSION } from '../../core/schema/version';
-  import { DataSpace } from '../storage';
+  import { DataSpace, StorageEntries } from '../storage';
   import SettingsPanel from './SettingsPanel.svelte';
   import HandsFreeRow from './HandsFreeRow.svelte';
   import { isListed } from './select';
@@ -27,6 +27,11 @@
     preset?: { id: string; name: string } | undefined;
     storage?: Pick<StorageApi, 'dataSpace'> | undefined;
     onCleanup?: (() => void) | undefined;
+    /** Storage drawer entries (SPEC §13 D29): the data group, then the settings group. */
+    onBackup?: (() => void) | undefined;
+    onRestore?: (() => void) | undefined;
+    onSettingsFile?: (() => void) | undefined;
+    onHistory?: (() => void) | undefined;
     onFeedback?: (() => void) | undefined;
     /** Opens another drawer (links from a tool drawer to Notes and tuning / Hands-free). */
     onDrawer?: ((id: DrawerId) => void) | undefined;
@@ -44,6 +49,10 @@
     preset,
     storage,
     onCleanup,
+    onBackup,
+    onRestore,
+    onSettingsFile,
+    onHistory,
     onFeedback,
     onDrawer,
     onHandsFreeHelp,
@@ -246,6 +255,9 @@
       />
     {/if}
   {/key}
+  {#if drawer === 'storage'}
+    <StorageEntries {t} {onBackup} {onRestore} {onSettingsFile} {onHistory} />
+  {/if}
   {#if drawer === 'handsfree'}
     {#if onHandsFreeHelp}
       <button

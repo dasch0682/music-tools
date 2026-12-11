@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import type { SettingScope, SettingsApi } from '../../core/settings';
   import {
     createToolFeatures,
@@ -123,11 +124,19 @@
   $effect(() => (settings ? router?.listen() : undefined));
   let presetsOpen = $state(false);
   let backupOpen = $state(false);
+  /** The backup dialog was opened by "Restore a backup": focus its restore part. */
+  let backupRestore = $state(false);
   let cleanupOpen = $state(false);
   // Anything below (a tool whose recording the space limit blocked) can open the helper.
   // svelte-ignore state_referenced_locally
   if (storage) provideCleanup(() => (cleanupOpen = true));
   let settingsFileOpen = $state(false);
+  /** After a dialog opened from the Storage drawer closes, its entry gets the focus back. */
+  function returnFocus(testid: string) {
+    void tick().then(() =>
+      document.querySelector<HTMLElement>(`[data-testid="${testid}"]`)?.focus(),
+    );
+  }
   let historyOpen = $state(false);
   let handsFreeOpen = $state(false);
   // Feedback form (T30): the context and the settings snapshot are captured from the screen the
@@ -396,8 +405,6 @@
     {onLanguage}
     onSettings={settings ? () => router?.open() : undefined}
     onPresets={settings && presetsApi ? () => (presetsOpen = true) : undefined}
-    onBackup={storage ? () => (backupOpen = true) : undefined}
-    onSettingsFile={settingsHistory ? () => (settingsFileOpen = true) : undefined}
     onHandsFree={settings && activeTool ? () => (handsFreeOpen = true) : undefined}
     onFeedback={openFeedback}
   />
@@ -464,20 +471,41 @@
 {/if}
 
 {#if storage && backupOpen}
-  <BackupDialog {storage} {t} onClose={() => (backupOpen = false)} />
+  <BackupDialog
+    {storage}
+    {t}
+    focusRestore={backupRestore}
+    onClose={() => {
+      const entry = backupRestore ? 'open-restore' : 'open-backup';
+      backupOpen = false;
+      backupRestore = false;
+      returnFocus(entry);
+    }}
+  />
 {/if}
 
 {#if settingsHistory && settingsFileOpen}
   <SettingsFileDialog
     history={settingsHistory}
     {t}
-    onClose={() => (settingsFileOpen = false)}
+    onClose={() => {
+      settingsFileOpen = false;
+      returnFocus('open-settings-file');
+    }}
     onHistory={() => (historyOpen = true)}
   />
 {/if}
 
 {#if settingsHistory && historyOpen}
-  <HistoryManager history={settingsHistory} {t} onClose={() => (historyOpen = false)} />
+  <HistoryManager
+    history={settingsHistory}
+    {t}
+    onClose={() => {
+      historyOpen = false;
+      // Opened from the settings file dialog: that dialog is still there and keeps the focus.
+      if (!settingsFileOpen) returnFocus('open-history');
+    }}
+  />
 {/if}
 
 {#if settings && activeTool && handsFreeOpen}
@@ -507,6 +535,15 @@
     {presets}
     {storage}
     onCleanup={storage ? () => (cleanupOpen = true) : undefined}
+    onBackup={storage ? () => (backupOpen = true) : undefined}
+    onRestore={storage
+      ? () => {
+          backupRestore = true;
+          backupOpen = true;
+        }
+      : undefined}
+    onSettingsFile={settingsHistory ? () => (settingsFileOpen = true) : undefined}
+    onHistory={settingsHistory ? () => (historyOpen = true) : undefined}
     onFeedback={openFeedback}
     {t}
     pickers={corePickers({ presets, t })}

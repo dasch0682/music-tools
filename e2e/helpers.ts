@@ -31,3 +31,15 @@ export async function openDrawer(page: Page, id: string) {
   await page.locator(`[data-drawer="${id}"]`).click();
   await expect(page.getByTestId('settings-back')).toBeVisible();
 }
+
+/** From the app: menu, Settings, then Storage and backup, where the backup entries are (T43). */
+export async function openStorageDrawer(page: Page) {
+  // Already there: the drawer stays open under a closed dialog, and survives a reload.
+  if (page.url().includes('#/settings/storage')) {
+    await expect(page.getByTestId('open-history')).toBeVisible();
+    return;
+  }
+  await page.getByTestId('open-menu').click();
+  await page.getByTestId('open-settings').click();
+  await openDrawer(page, 'storage');
+}

@@ -13,25 +13,13 @@
     onSwitch: (value: string) => void;
     /** Each item below is left out of the menu when its handler is omitted. */
     onPresets?: (() => void) | undefined;
-    onBackup?: (() => void) | undefined;
-    onSettingsFile?: (() => void) | undefined;
     /** Offered on every device, whatever the pointer type (SPEC §13 D28). */
     onHandsFree?: (() => void) | undefined;
     onFeedback?: (() => void) | undefined;
     onSettings?: (() => void) | undefined;
   }
-  let {
-    presets,
-    value,
-    t,
-    onSwitch,
-    onPresets,
-    onBackup,
-    onSettingsFile,
-    onHandsFree,
-    onFeedback,
-    onSettings,
-  }: Props = $props();
+  let { presets, value, t, onSwitch, onPresets, onHandsFree, onFeedback, onSettings }: Props =
+    $props();
 
   let open = $state(false);
   let root: HTMLElement | undefined = $state();
@@ -49,8 +37,6 @@
   const items = $derived(
     [
       { testid: 'open-presets', label: t('presets.open'), run: onPresets },
-      { testid: 'open-backup', label: t('backup.open'), run: onBackup },
-      { testid: 'open-settings-file', label: t('history.open'), run: onSettingsFile },
       {
         testid: 'open-handsfree',
         label: t('handsfree.open'),

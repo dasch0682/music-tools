@@ -4,5 +4,12 @@
   "storage.space.room": "Espacio libre: {room} MB",
   "storage.space.warn": "El espacio para datos está casi lleno.",
   "storage.space.full": "El espacio para datos está lleno. Las nuevas grabaciones e importaciones se rechazan hasta que liberes espacio o aumentes el límite. Nunca se borra nada automáticamente.",
-  "storage.space.hint": "Solo cuentan las grabaciones, pistas y otros datos. Los ajustes y los ajustes guardados no cuentan."
+  "storage.space.hint": "Solo cuentan las grabaciones, pistas y otros datos. Los ajustes y los ajustes guardados no cuentan.",
+  "storage.group.data": "Tus sonidos (datos)",
+  "storage.group.settings": "Tus ajustes y ajustes guardados",
+  "storage.entries.backup": "Guardar tomas, pistas y audio",
+  "storage.entries.restore": "Restaurar una copia",
+  "storage.entries.settingsFile": "Archivo de configuración",
+  "storage.entries.history": "Historial de ajustes",
+  "storage.entries.footer": "Son dos archivos distintos. Para cambiar de dispositivo hacen falta los dos."
 }

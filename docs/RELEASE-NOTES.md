@@ -52,7 +52,8 @@ no account, no server, no tracking.
 - Settings and data are kept apart. A **settings file** holds settings and presets; a **data
   backup file** holds takes, tracks and audio. Together they move everything to another
   device. Restoring data only adds what is missing: it never deletes, replaces or changes
-  settings.
+  settings. Both are reached from Settings › Storage and backup, in two separate groups (your
+  sounds, your settings and presets), not from the top-bar menu.
 - Settings history: a safety snapshot before any settings are loaded (last 10 kept), named
   history entries, undo, and migration of settings from older versions.
 - Recordings and imports are stored once by content and never deleted automatically. A data

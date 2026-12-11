@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { closeAdvanced, openAdvanced, startApp } from './helpers';
+import { closeAdvanced, openAdvanced, openStorageDrawer, startApp } from './helpers';
 
 /** Per-tool Advanced settings panel (T34), level RL2, at a 360x740 phone viewport. */
 test.use({
@@ -113,13 +113,15 @@ test('a v9 file that hid the panel controls: they and the button are all shown',
   const path = testInfo.outputPath('v9.mustrain-settings.json');
   writeFileSync(path, JSON.stringify(oldFile()));
   await startApp(page);
-  await page.getByTestId('open-menu').click();
+  await openStorageDrawer(page);
   await page.getByTestId('open-settings-file').click();
   await page.getByTestId('sf-file').setInputFiles(path);
   await expect(page.getByTestId('sf-notices')).toContainText('Upgraded from v9 to v10');
   await page.getByTestId('sf-apply').click();
   await expect(page.getByTestId('sf-done')).toBeVisible();
   await page.reload();
+  // The Storage drawer is in the address: it is open again after a reload.
+  await page.getByTestId('settings-close').click();
   await page.getByTestId('launch-all').tap();
 
   await openTool(page, 'Tuner');
