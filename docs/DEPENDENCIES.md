@@ -50,6 +50,7 @@ flowchart LR
     T30["T30 In-app feedback with context"]
     T31["T31 Feedback loop: triage and fix"]
     T32["T32 Compact top bar with a single menu"]
+    T33["T33 Essential controls visible without scrolling (metronome and tuner)"]
     T34["T34 Per-tool advanced settings panel"]
   end
   subgraph P3[Phase 3]
@@ -168,6 +169,7 @@ flowchart LR
   T04 --> T30
   T27 --> T30
   T30 --> T31
+  T34 --> T33
   T27 --> L20
   T13 --> L21
   T23 --> L21
@@ -228,6 +230,7 @@ flowchart LR
 | T30 In-app feedback with context | #86 | 2 | mvp | T02, T04, T27 |
 | T31 Feedback loop: triage and fix | #87 | 2 | mvp | T30 |
 | T32 Compact top bar with a single menu | #91 | 2 | mvp | — |
+| T33 Essential controls visible without scrolling (metronome and tuner) | #92 | 2 | mvp | T34 |
 | T34 Per-tool advanced settings panel | #93 | 2 | mvp | — |
 | L20 Settings merge | #65 | 0 | later | T27 |
 | L21 Automated browser audio tests | #67 | 0 | later | T13, T23 |
