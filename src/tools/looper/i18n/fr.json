@@ -22,5 +22,6 @@
   "looper.track.delete": "Retirer la piste",
   "looper.track.confirmDelete": "Retirer « {name} » ? L’audio est conservé jusqu’à ce que vous le supprimiez dans « Libérer de l’espace ».",
   "looper.track.confirmYes": "Oui, retirer",
-  "looper.track.confirmNo": "Annuler"
+  "looper.track.confirmNo": "Annuler",
+  "looper.feature.tracks.hint": "La liste des pistes importées."
 }

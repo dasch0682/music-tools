@@ -81,5 +81,11 @@
   "settings.the.metronome": "le Métronome",
   "settings.the.drone": "le Bourdon",
   "settings.the.recorder": "l’Enregistreur",
-  "settings.the.looper": "la Boucle"
+  "settings.the.looper": "la Boucle",
+  "settings.visibility.intro": "Décochez pour simplifier l’écran. C’est seulement masqué.",
+  "settings.unit.hz": "Hz",
+  "settings.unit.bpm": "BPM",
+  "settings.unit.percent": "%",
+  "settings.unit.seconds": "s",
+  "settings.unit.mb": "Mo"
 }

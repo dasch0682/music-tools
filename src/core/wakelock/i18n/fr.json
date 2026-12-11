@@ -1,3 +1,4 @@
 {
-  "core.wakelock.timeoutMinutes": "Mise en veille après"
+  "core.wakelock.timeoutMinutes": "Mise en veille après",
+  "core.wakelock.hint.timeoutMinutes": "L’écran reste allumé tant qu’un outil est affiché, jusqu’à ce qu’il n’y ait plus de toucher ni de touche pendant cette durée."
 }

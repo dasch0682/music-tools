@@ -18,6 +18,7 @@ export function featureSetting(tool: ToolDefinition, feature: ToolFeature): Sett
     default: true,
     levels: ['app', 'preset', 'tool', 'piece'],
     labelKey: feature.labelKey,
+    ...(feature.hintKey !== undefined && { hintKey: feature.hintKey }),
   };
 }
 

@@ -12,8 +12,8 @@
   "drone.settings.octave": "Octava del bordón",
   "drone.settings.sound": "Sonido del bordón",
   "drone.settings.volume": "Volumen del bordón",
-  "drone.settings.fadeIn": "Fundido de entrada del bordón (segundos)",
-  "drone.settings.fadeOut": "Fundido de salida del bordón (segundos)",
+  "drone.settings.fadeIn": "Fundido de entrada del bordón",
+  "drone.settings.fadeOut": "Fundido de salida del bordón",
   "drone.status.idle": "Elige una nota y pulsa Tocar",
   "drone.status.playing": "Sonando {note}",
   "drone.error.unavailable": "No hay salida de audio disponible en este dispositivo.",
@@ -32,5 +32,12 @@
   "drone.fade.out": "Salida (s)",
   "drone.fade.hint": "Al salir de la pestaña el bordón se detiene al instante.",
   "drone.reference.a4": "La4 = {hz} Hz",
-  "drone.reference.hint": "Cámbialos en el menú de ajustes."
+  "drone.reference.hint": "Cámbialos en el menú de ajustes.",
+  "drone.feature.note.hint": "Los selectores de nota y octava.",
+  "drone.feature.sound.hint": "Seno, órgano, cuerdas o lengüeta.",
+  "drone.feature.volume.hint": "El control de volumen.",
+  "drone.feature.fade.hint": "Los tiempos de fundido al empezar y parar.",
+  "drone.feature.reference.hint": "Muestra los valores del menú de configuración.",
+  "drone.settings.fadeIn.hint": "Cuánto tarda en empezar el sonido.",
+  "drone.settings.fadeOut.hint": "Cuánto tarda en parar el sonido con el botón o la tecla."
 }

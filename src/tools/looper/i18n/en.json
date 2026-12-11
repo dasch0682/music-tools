@@ -22,5 +22,6 @@
   "looper.track.delete": "Remove track",
   "looper.track.confirmDelete": "Remove “{name}”? The audio is kept until you delete it in “Free up space”.",
   "looper.track.confirmYes": "Yes, remove",
-  "looper.track.confirmNo": "Cancel"
+  "looper.track.confirmNo": "Cancel",
+  "looper.feature.tracks.hint": "The list of imported tracks."
 }

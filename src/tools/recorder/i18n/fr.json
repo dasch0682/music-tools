@@ -50,5 +50,9 @@
   "recorder.meter.perFile": "Jusqu’à {size} Mo par enregistrement (environ {minutes} min à {kbps} kbit/s).",
   "recorder.meter.warn": "L’espace pour les données est presque plein.",
   "recorder.format": "Format : {format}",
-  "recorder.format.default": "par défaut du navigateur"
+  "recorder.format.default": "par défaut du navigateur",
+  "recorder.feature.takes.hint": "La liste des enregistrements.",
+  "recorder.feature.export.hint": "Télécharger ou partager une prise.",
+  "recorder.feature.looper.hint": "Envoyer une prise au Looper.",
+  "recorder.feature.meter.hint": "L’espace utilisé par les enregistrements."
 }

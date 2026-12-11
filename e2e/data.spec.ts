@@ -294,7 +294,7 @@ test('settings show the data space, the real room left and both limits', async (
   await expect(page.getByTestId('data-space')).toBeVisible();
   await expect(page.getByTestId('data-space-summary')).toContainText('Data: 0.0 MB of');
   await expect(page.getByTestId('data-space-room')).toContainText('Room left:');
-  await expect(page.getByText('Maximum size per file and per import (MB)')).toBeVisible();
+  await expect(page.getByText('Maximum size per file and per import')).toBeVisible();
   // Default: the smaller of 1 GB and 50 % of the reported quota (D12).
   const quota = await page.evaluate(async () => (await navigator.storage.estimate()).quota ?? 0);
   const expected = Math.max(1, Math.min(1024, Math.floor((quota * 0.5) / 1048576)));

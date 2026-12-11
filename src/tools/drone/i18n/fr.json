@@ -12,8 +12,8 @@
   "drone.settings.octave": "Octave du bourdon",
   "drone.settings.sound": "Son du bourdon",
   "drone.settings.volume": "Volume du bourdon",
-  "drone.settings.fadeIn": "Fondu d’entrée du bourdon (secondes)",
-  "drone.settings.fadeOut": "Fondu de sortie du bourdon (secondes)",
+  "drone.settings.fadeIn": "Fondu d’entrée du bourdon",
+  "drone.settings.fadeOut": "Fondu de sortie du bourdon",
   "drone.status.idle": "Choisissez une note et touchez Jouer",
   "drone.status.playing": "Joue {note}",
   "drone.error.unavailable": "Aucune sortie audio n’est disponible sur cet appareil.",
@@ -32,5 +32,12 @@
   "drone.fade.out": "Sortie (s)",
   "drone.fade.hint": "Quitter l’onglet arrête le bourdon aussitôt.",
   "drone.reference.a4": "La4 = {hz} Hz",
-  "drone.reference.hint": "Modifiez-les dans le menu des réglages."
+  "drone.reference.hint": "Modifiez-les dans le menu des réglages.",
+  "drone.feature.note.hint": "Les sélecteurs de note et d’octave.",
+  "drone.feature.sound.hint": "Sinus, orgue, cordes ou anche.",
+  "drone.feature.volume.hint": "Le réglage du volume.",
+  "drone.feature.fade.hint": "Les durées de fondu au départ et à l’arrêt.",
+  "drone.feature.reference.hint": "Affiche les valeurs du menu des réglages.",
+  "drone.settings.fadeIn.hint": "Durée de montée du son au départ.",
+  "drone.settings.fadeOut.hint": "Durée de descente du son à l’arrêt avec le bouton ou la touche."
 }

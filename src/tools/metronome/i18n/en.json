@@ -1,6 +1,6 @@
 {
   "metronome.name": "Metronome",
-  "metronome.feature.tempo": "Tempo",
+  "metronome.feature.tempo": "Tempo control",
   "metronome.feature.tap": "Tap tempo",
   "metronome.feature.meter": "Time signature",
   "metronome.action.toggle": "Start / stop",
@@ -9,7 +9,7 @@
   "metronome.action.tempoUp": "Faster (tempo +1)",
   "metronome.action.tempoDown": "Slower (tempo −1)",
   "metronome.action.tap": "Tap tempo",
-  "metronome.settings.tempo": "Metronome tempo (BPM)",
+  "metronome.settings.tempo": "Metronome tempo",
   "metronome.settings.beats": "Beats per bar",
   "metronome.settings.unit": "Beat unit",
   "metronome.settings.accents": "Accent per beat",
@@ -40,7 +40,7 @@
   "metronome.countIn.bars.one": "{count} bar",
   "metronome.countIn.bars.other": "{count} bars",
   "metronome.settings.subdivision": "Subdivision",
-  "metronome.settings.swing": "Swing (%)",
+  "metronome.settings.swing": "Swing",
   "metronome.settings.sound": "Click sound",
   "metronome.settings.silent": "Silent mode (no sound)",
   "metronome.settings.vibrate": "Vibrate on each beat",
@@ -57,5 +57,16 @@
   "metronome.sound.tick": "Tick",
   "metronome.silent.label": "Silent mode",
   "metronome.vibrate.label": "Vibrate",
-  "metronome.vibrate.missing": "This device or browser cannot vibrate."
+  "metronome.vibrate.missing": "This device or browser cannot vibrate.",
+  "metronome.feature.tempo.hint": "The tempo field and its buttons.",
+  "metronome.feature.tap.hint": "Tap the beat to set the tempo.",
+  "metronome.feature.meter.hint": "Beats per bar and beat unit.",
+  "metronome.settings.tempo.hint": "Beats per minute of the beat unit.",
+  "metronome.settings.beats.hint": "The top number of the time signature.",
+  "metronome.settings.unit.hint": "The bottom number of the time signature.",
+  "metronome.settings.countIn.hint": "Bars of clicks before the music starts. 0 for none.",
+  "metronome.settings.subdivision.hint": "Extra clicks between the beats.",
+  "metronome.settings.swing.hint": "50 is straight, 75 is 3:1. Works with eighths and sixteenths.",
+  "metronome.settings.silent.hint": "The visual beat keeps time.",
+  "metronome.settings.vibrate.hint": "Only where the device can vibrate."
 }

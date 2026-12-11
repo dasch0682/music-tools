@@ -203,6 +203,9 @@
       {#if rows.features.length > 0}
         <section data-testid="drawer-features">
           <h3>{t('settings.section.visibility')}</h3>
+          <p class="hint" data-testid="settings-visibility-intro">
+            {t('settings.visibility.intro')}
+          </p>
           <SettingsPanel
             {settings}
             defs={rows.features}

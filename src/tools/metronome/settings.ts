@@ -13,6 +13,8 @@ export const tempoSetting: SettingDef<number> = {
   default: DEFAULT_TEMPO,
   levels: LEVELS,
   labelKey: 'metronome.settings.tempo',
+  hintKey: 'metronome.settings.tempo.hint',
+  unitKey: 'settings.unit.bpm',
   min: MIN_TEMPO,
   max: MAX_TEMPO,
   step: 1,
@@ -25,6 +27,7 @@ export const beatsSetting: SettingDef<number> = {
   default: 4,
   levels: LEVELS,
   labelKey: 'metronome.settings.beats',
+  hintKey: 'metronome.settings.beats.hint',
   min: MIN_BEATS,
   max: MAX_BEATS,
   step: 1,
@@ -37,6 +40,7 @@ export const unitSetting: SettingDef<number> = {
   default: 4,
   levels: LEVELS,
   labelKey: 'metronome.settings.unit',
+  hintKey: 'metronome.settings.unit.hint',
   options: BEAT_UNITS.map((u) => ({ value: u, labelKey: `metronome.unit.${u}` })),
 };
 
@@ -60,6 +64,7 @@ export const countInSetting: SettingDef<number> = {
   default: 0,
   levels: LEVELS,
   labelKey: 'metronome.settings.countIn',
+  hintKey: 'metronome.settings.countIn.hint',
   min: 0,
   max: 4,
   step: 1,
@@ -72,6 +77,7 @@ export const subdivisionSetting: SettingDef<Subdivision> = {
   default: 'none',
   levels: LEVELS,
   labelKey: 'metronome.settings.subdivision',
+  hintKey: 'metronome.settings.subdivision.hint',
   options: SUBDIVISIONS.map((v) => ({ value: v, labelKey: `metronome.subdivision.${v}` })),
 };
 
@@ -82,6 +88,8 @@ export const swingSetting: SettingDef<number> = {
   default: MIN_SWING,
   levels: LEVELS,
   labelKey: 'metronome.settings.swing',
+  hintKey: 'metronome.settings.swing.hint',
+  unitKey: 'settings.unit.percent',
   min: MIN_SWING,
   max: MAX_SWING,
   step: 1,
@@ -104,6 +112,7 @@ export const silentSetting: SettingDef<boolean> = {
   default: false,
   levels: LEVELS,
   labelKey: 'metronome.settings.silent',
+  hintKey: 'metronome.settings.silent.hint',
 };
 
 /** Vibrate on each beat where the device can (T19). */
@@ -113,6 +122,7 @@ export const vibrateSetting: SettingDef<boolean> = {
   default: false,
   levels: LEVELS,
   labelKey: 'metronome.settings.vibrate',
+  hintKey: 'metronome.settings.vibrate.hint',
 };
 
 export const metronomeSettings: readonly SettingDef[] = [

@@ -37,10 +37,12 @@ export function targetScope(target: SettingsTarget): SettingScope {
 /**
  * Whether the generic UI can show this setting: not `hidden`, and either a picker is given for
  * it (see `pickers.ts`, SPEC §13 D6) or its type has a generic control (boolean, number, enum,
- * or string with options). Other `json` and free-text strings need their own control.
+ * or string with options). A setting with a single option is not listed. Other `json` and free-text strings need their own control.
  */
 export function isListed(def: SettingDef, pickers: Pickers = {}): boolean {
   if (def.hidden) return false;
+  // A choice with a single option has nothing to choose (T40): it comes back with a second one.
+  if (def.options !== undefined && def.options.length < 2) return false;
   if (pickers[def.id]) return true;
   if (def.type === 'json') return false;
   if (def.type === 'string' || def.type === 'enum') return (def.options?.length ?? 0) > 0;

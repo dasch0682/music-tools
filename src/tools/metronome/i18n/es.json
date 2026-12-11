@@ -1,6 +1,6 @@
 {
   "metronome.name": "Metrónomo",
-  "metronome.feature.tempo": "Tempo",
+  "metronome.feature.tempo": "Control del tempo",
   "metronome.feature.tap": "Tempo por toques",
   "metronome.feature.meter": "Compás",
   "metronome.action.toggle": "Iniciar / detener",
@@ -9,7 +9,7 @@
   "metronome.action.tempoUp": "Más rápido (tempo +1)",
   "metronome.action.tempoDown": "Más lento (tempo −1)",
   "metronome.action.tap": "Tempo por toques",
-  "metronome.settings.tempo": "Tempo del metrónomo (BPM)",
+  "metronome.settings.tempo": "Tempo del metrónomo",
   "metronome.settings.beats": "Pulsos por compás",
   "metronome.settings.unit": "Unidad de pulso",
   "metronome.settings.accents": "Acento por pulso",
@@ -40,7 +40,7 @@
   "metronome.countIn.bars.one": "{count} compás",
   "metronome.countIn.bars.other": "{count} compases",
   "metronome.settings.subdivision": "Subdivisión",
-  "metronome.settings.swing": "Swing (%)",
+  "metronome.settings.swing": "Swing",
   "metronome.settings.sound": "Sonido del clic",
   "metronome.settings.silent": "Modo silencioso (sin sonido)",
   "metronome.settings.vibrate": "Vibrar en cada pulso",
@@ -57,5 +57,16 @@
   "metronome.sound.tick": "Tic",
   "metronome.silent.label": "Modo silencioso",
   "metronome.vibrate.label": "Vibrar",
-  "metronome.vibrate.missing": "Este dispositivo o navegador no puede vibrar."
+  "metronome.vibrate.missing": "Este dispositivo o navegador no puede vibrar.",
+  "metronome.feature.tempo.hint": "El campo del tempo y sus botones.",
+  "metronome.feature.tap.hint": "Toca el pulso para fijar el tempo.",
+  "metronome.feature.meter.hint": "Pulsos por compás y unidad de pulso.",
+  "metronome.settings.tempo.hint": "Pulsos por minuto de la unidad de pulso.",
+  "metronome.settings.beats.hint": "El número de arriba del compás.",
+  "metronome.settings.unit.hint": "El número de abajo del compás.",
+  "metronome.settings.countIn.hint": "Compases de clics antes de empezar. 0 para ninguno.",
+  "metronome.settings.subdivision.hint": "Clics adicionales entre los pulsos.",
+  "metronome.settings.swing.hint": "50 es recto, 75 es 3:1. Funciona con corcheas y semicorcheas.",
+  "metronome.settings.silent.hint": "El pulso visual sigue marcando el tiempo.",
+  "metronome.settings.vibrate.hint": "Solo si el dispositivo puede vibrar."
 }
