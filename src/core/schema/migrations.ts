@@ -163,6 +163,21 @@ export const MIGRATIONS: readonly MigrationStep[] = [
       'tuner.feature.sensitivity',
     ],
   },
+  {
+    from: 10,
+    to: 11,
+    summary:
+      'Simplification: the app keeps only the Tuner, the Metronome and the Drone. The Recorder and Looper feature switches and the data space and per-file limits are removed. Their values are dropped; nothing is renamed or converted.',
+    removed: [
+      'core.storage.maxDataMb',
+      'core.storage.maxFileMb',
+      'looper.feature.tracks',
+      'recorder.feature.export',
+      'recorder.feature.looper',
+      'recorder.feature.meter',
+      'recorder.feature.takes',
+    ],
+  },
 ];
 
 /**

@@ -84,10 +84,6 @@ describe('settings route (SPEC §13 D23)', () => {
 
 describe('settings route with a setting id (T44)', () => {
   it('gives drawer and id; unknown drawer → home; unknown id → drawer only', () => {
-    expect(parseSettingsHash('#/settings/storage/core.storage.maxDataMb')).toEqual({
-      drawer: 'storage',
-      id: 'core.storage.maxDataMb',
-    });
     expect(parseSettingsHash('#/settings/storage/settingsFile')).toEqual({
       drawer: 'storage',
       id: 'settingsFile',
@@ -104,14 +100,12 @@ describe('settings route with a setting id (T44)', () => {
   });
 
   it('a share link is not a settings route', () => {
-    expect(parseSettingsHash('#share=abc/settings/storage/core.storage.maxDataMb')).toBeUndefined();
+    expect(parseSettingsHash('#share=abc/settings/storage/settingsFile')).toBeUndefined();
     expect(parseSettingsHash('#share=settings')).toBeUndefined();
   });
 
   it('builds links with settingsHref', () => {
-    expect(settingsHref('storage', 'core.storage.maxDataMb')).toBe(
-      '#/settings/storage/core.storage.maxDataMb',
-    );
+    expect(settingsHref('storage', 'settingsFile')).toBe('#/settings/storage/settingsFile');
     expect(settingsHref('music')).toBe('#/settings/music');
     expect(settingsHref()).toBe('#/settings');
   });
@@ -125,12 +119,12 @@ describe('settings route with a setting id (T44)', () => {
   });
 
   it('reached by URL, the id stays in the route and Back walks up', () => {
-    window.history.replaceState(null, '', '#/settings/storage/core.storage.maxDataMb');
+    window.history.replaceState(null, '', '#/settings/storage/settingsFile');
     const seen = vi.fn();
     const router = createSettingsRouter(window, seen);
     router.sync();
-    expect(seen).toHaveBeenLastCalledWith({ drawer: 'storage', id: 'core.storage.maxDataMb' });
-    expect(window.location.hash).toBe('#/settings/storage/core.storage.maxDataMb');
+    expect(seen).toHaveBeenLastCalledWith({ drawer: 'storage', id: 'settingsFile' });
+    expect(window.location.hash).toBe('#/settings/storage/settingsFile');
     router.openDrawer('music', 'core.music.a4');
     expect(window.location.hash).toBe('#/settings/music/core.music.a4');
     expect(seen).toHaveBeenLastCalledWith({ drawer: 'music', id: 'core.music.a4' });

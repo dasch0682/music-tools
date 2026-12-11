@@ -57,13 +57,13 @@ describe('AppMenu (T32, T42)', () => {
     }
   });
 
-  it('holds only the preset switcher, presets, hands-free, feedback and settings (SPEC §13 D29)', () => {
+  it('holds only the preset switcher, presets, hands-free and settings (SPEC §13 D29)', () => {
     render({ onPresets: vi.fn(), onFeedback: vi.fn() });
     click('open-menu');
     const items = [...document.querySelectorAll<HTMLElement>('.actions [data-testid]')].map(
       (b) => b.dataset.testid,
     );
-    expect(items).toEqual(['open-presets', 'open-handsfree', 'open-feedback', 'open-settings']);
+    expect(items).toEqual(['open-presets', 'open-handsfree', 'open-settings']);
     expect(q('switch-all')).not.toBeNull();
     for (const id of ['open-backup', 'open-restore', 'open-settings-file', 'open-history']) {
       expect(q(id), id).toBeNull();
@@ -113,7 +113,7 @@ describe('AppMenu (T32, T42)', () => {
   it('offers only the items that have a handler, runs one and closes', () => {
     const { onSettings } = render();
     click('open-menu');
-    for (const id of ['open-presets', 'open-backup', 'open-settings-file', 'open-feedback']) {
+    for (const id of ['open-presets', 'open-backup', 'open-settings-file']) {
       expect(q(id), id).toBeNull();
     }
     click('open-settings');

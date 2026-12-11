@@ -6,7 +6,7 @@ Issue: #5 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 
 **Blocked by:** T01 (#1)
 
-**Blocks:** T06 (#6), T09 (#9), T22 (#22), L14 (#39), T26 (#61)
+**Blocks:** T06 (#6)
 
 ## Acceptance
 - [x] Versioned schema with migrations

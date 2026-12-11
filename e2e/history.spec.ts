@@ -6,7 +6,7 @@ const ES = 'Todas las herramientas';
 const FR = 'Tous les outils';
 const EN = 'All tools';
 /** Current settings schema version (`SETTINGS_SCHEMA_VERSION` in src/core/schema/version.ts). */
-const SCHEMA = 10;
+const SCHEMA = 11;
 
 async function chooseLanguage(page: Page, code: 'es' | 'fr') {
   await page.goto('./');

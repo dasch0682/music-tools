@@ -1,12 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import type { SettingScope, SettingsApi } from '../../core/settings';
-  import {
-    createToolFeatures,
-    type ToolContext,
-    type ToolDefinition,
-    type ToolHandoff,
-  } from '../../core/tools';
+  import { createToolFeatures, type ToolContext, type ToolDefinition } from '../../core/tools';
   import { toolMode, type PresetsApi } from '../../core/presets';
   import { PresetManager } from '../presets';
   import {
@@ -20,19 +15,9 @@
   } from '../settings';
   import { FRAGMENT_KEY, extractShareText } from '../../core/sharing';
   import { ImportDialog } from '../sharing';
-  import { BackupDialog } from '../backup';
-  import { CleanupHelper, provideCleanup } from '../cleanup';
   import { HistoryManager, SettingsFileDialog } from '../history';
   import type { SettingsHistoryApi } from '../../core/history';
   import { HandsFreeHelp, TapZone } from '../handsfree';
-  import { FeedbackDialog } from '../feedback';
-  import {
-    buildContext,
-    buildSnapshot,
-    readEnvironment,
-    type FeedbackContext,
-    type FeedbackSnapshot,
-  } from '../../core/feedback';
   import {
     TOGGLE_ACTION,
     isTypingTarget,
@@ -42,7 +27,6 @@
     resolveAction,
     tapZoneEnabled,
   } from '../../core/handsfree';
-  import type { StorageApi } from '../../core/storage';
   import type { AudioCoreApi } from '../../core/audio';
   import LaunchScreen from './LaunchScreen.svelte';
   import TabBar from './TabBar.svelte';
@@ -70,8 +54,6 @@
     settings?: SettingsApi | undefined;
     /** Preset manager (T07); when given with `settings`, the top-bar menu opens it. */
     presetsApi?: PresetsApi | undefined;
-    /** Storage for backup and restore (T09); when given, the top-bar menu opens the backup dialog. */
-    storage?: StorageApi | undefined;
     /** Settings file and history (T27); when given, the top-bar menu opens the settings file dialog. */
     settingsHistory?: SettingsHistoryApi | undefined;
     /** Shared audio engine, handed to tools through their context (T13, T15). */
@@ -90,7 +72,6 @@
     onToolLeft,
     settings,
     presetsApi,
-    storage,
     settingsHistory,
     audio,
   }: Props = $props();
@@ -128,8 +109,6 @@
           if (!hasActionOrigin()) return;
           if (!route) setTimeout(restoreActionFocus, 0);
           else {
-            cleanupOpen = false;
-            backupOpen = false;
             handsFreeOpen = false;
           }
         });
@@ -137,13 +116,6 @@
   if (settings) router?.sync();
   $effect(() => (settings ? router?.listen() : undefined));
   let presetsOpen = $state(false);
-  let backupOpen = $state(false);
-  /** The backup dialog was opened by "Restore a backup": focus its restore part. */
-  let backupRestore = $state(false);
-  let cleanupOpen = $state(false);
-  // Anything below (a tool whose recording the space limit blocked) can open the helper.
-  // svelte-ignore state_referenced_locally
-  if (storage) provideCleanup(() => (cleanupOpen = true));
   let settingsFileOpen = $state(false);
   /** After a dialog opened from the Storage drawer closes, its entry gets the focus back. */
   function returnFocus(testid: string) {
@@ -153,30 +125,6 @@
   }
   let historyOpen = $state(false);
   let handsFreeOpen = $state(false);
-  // Feedback form (T30): the context and the settings snapshot are captured from the screen the
-  // user came from, at the moment the form opens. Nothing is stored.
-  let feedback: { context: FeedbackContext; snapshot: FeedbackSnapshot | undefined } | undefined =
-    $state.raw();
-  function openFeedback() {
-    const tool = activeTool;
-    const mode = tool ? contextFor(tool).mode : undefined;
-    const context = buildContext(
-      {
-        view: view.kind === 'launch' ? 'launch' : view.kind === 'all' ? 'all-tools' : 'preset',
-        tool: tool?.id,
-        mode,
-      },
-      language,
-      readEnvironment(window),
-    );
-    const snapshot = settings
-      ? buildSnapshot({
-          entries: settings.entries(),
-          presets: presetsApi ? presetsApi.list() : [],
-        })
-      : undefined;
-    feedback = { context, snapshot };
-  }
   const currentPreset = $derived.by(() => {
     const v = view;
     return v.kind === 'preset' ? presets.find((p) => p.id === v.id) : undefined;
@@ -271,12 +219,9 @@
       if (
         settingsOpen ||
         presetsOpen ||
-        backupOpen ||
-        cleanupOpen ||
         settingsFileOpen ||
         historyOpen ||
         handsFreeOpen ||
-        feedback ||
         incoming
       )
         return;
@@ -324,32 +269,6 @@
     return settings.subscribe(tapZoneEnabled, scopeFor(tool), (v) => (tapZoneOn = v));
   });
 
-  // Hand-offs between tools (T23 "Open in looper"): waiting per receiving tool until its tab
-  // registers a handler. Kept outside `contextFor`, like the action handlers.
-  const pendingHandoffs: Record<string, ToolHandoff[]> = {};
-  const handoffHandlers: Record<string, ((h: ToolHandoff) => void)[]> = {};
-
-  function openIn(from: string, toolId: string, handoff: ToolHandoff): boolean {
-    if (toolId === from || !tools.some((x) => x.id === toolId)) return false;
-    const listeners = handoffHandlers[toolId] ?? [];
-    if (listeners.length > 0) for (const h of [...listeners]) h(handoff);
-    else pendingHandoffs[toolId] = [...(pendingHandoffs[toolId] ?? []), handoff];
-    // Its tab in this view when it is there, otherwise in All tools.
-    if (!visibleTools.some((x) => x.id === toolId)) open({ kind: 'all' });
-    selectedTool = toolId;
-    return true;
-  }
-
-  function onHandoff(toolId: string, handler: (h: ToolHandoff) => void): () => void {
-    handoffHandlers[toolId] = [...(handoffHandlers[toolId] ?? []), handler];
-    const waiting = pendingHandoffs[toolId] ?? [];
-    pendingHandoffs[toolId] = [];
-    for (const h of waiting) handler(h);
-    return () => {
-      handoffHandlers[toolId] = (handoffHandlers[toolId] ?? []).filter((x) => x !== handler);
-    };
-  }
-
   function contextFor(tool: ToolDefinition): ToolContext {
     const scope = scopeFor(tool);
     const key = `${switcherValue}/${tool.id}`;
@@ -381,10 +300,6 @@
       },
       settings,
       audio,
-      storage,
-      canOpen: (id) => id !== tool.id && tools.some((x) => x.id === id),
-      openIn: (id, handoff) => openIn(tool.id, id, handoff),
-      onHandoff: (handler) => onHandoff(tool.id, handler),
       mini: (id) => {
         const other = tools.find((x) => x.id === id);
         if (!other?.mini || other.id === tool.id) return undefined;
@@ -425,7 +340,6 @@
       : undefined}
     onPresets={settings && presetsApi ? () => (presetsOpen = true) : undefined}
     onHandsFree={settings && activeTool ? () => (handsFreeOpen = true) : undefined}
-    onFeedback={openFeedback}
   />
   <main class="content">
     {#if view.kind === 'launch'}
@@ -489,20 +403,6 @@
   {/key}
 {/if}
 
-{#if storage && backupOpen}
-  <BackupDialog
-    {storage}
-    {t}
-    focusRestore={backupRestore}
-    onClose={() => {
-      const entry = backupRestore ? 'open-restore' : 'open-backup';
-      backupOpen = false;
-      backupRestore = false;
-      returnFocus(entry);
-    }}
-  />
-{/if}
-
 {#if settingsHistory && settingsFileOpen}
   <SettingsFileDialog
     history={settingsHistory}
@@ -553,34 +453,11 @@
     tools={visibleTools}
     preset={currentPreset}
     {presets}
-    {storage}
-    onCleanup={storage ? () => (cleanupOpen = true) : undefined}
-    onBackup={storage ? () => (backupOpen = true) : undefined}
-    onRestore={storage
-      ? () => {
-          backupRestore = true;
-          backupOpen = true;
-        }
-      : undefined}
     onSettingsFile={settingsHistory ? () => (settingsFileOpen = true) : undefined}
     onHistory={settingsHistory ? () => (historyOpen = true) : undefined}
-    onFeedback={openFeedback}
     {t}
     pickers={corePickers({ presets, t })}
     onClose={() => router?.close()}
-  />
-{/if}
-
-{#if storage && cleanupOpen}
-  <CleanupHelper {storage} {t} onClose={() => (cleanupOpen = false)} />
-{/if}
-
-{#if feedback}
-  <FeedbackDialog
-    {t}
-    context={feedback.context}
-    snapshot={feedback.snapshot}
-    onClose={() => (feedback = undefined)}
   />
 {/if}
 

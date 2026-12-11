@@ -21,8 +21,6 @@
     onPresets?: (() => void) | undefined;
     /** Opens the hands-free help of the shown tool (T14); no menu item when omitted. */
     onHandsFree?: (() => void) | undefined;
-    /** Opens the feedback form (T30); no menu item when omitted. */
-    onFeedback?: (() => void) | undefined;
   }
   let {
     presets,
@@ -36,7 +34,6 @@
     onSettings,
     onPresets,
     onHandsFree,
-    onFeedback,
   }: Props = $props();
 </script>
 
@@ -55,7 +52,7 @@
       {/each}
     </div>
   {/if}
-  <AppMenu {presets} {value} {t} {onSwitch} {onPresets} {onHandsFree} {onFeedback} {onSettings} />
+  <AppMenu {presets} {value} {t} {onSwitch} {onPresets} {onHandsFree} {onSettings} />
 </header>
 
 <style>

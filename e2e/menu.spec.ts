@@ -44,7 +44,7 @@ test('the top bar is at most 56px high and names the tool on screen', async ({
   await expect(title).toHaveText('Music Training');
   expect(await barHeight(page)).toBeLessThanOrEqual(56);
   await page.getByTestId('launch-all').tap();
-  for (const name of ['Tuner', 'Metronome', 'Drone', 'Recorder', 'Looper']) {
+  for (const name of ['Tuner', 'Metronome', 'Drone']) {
     await page.getByRole('tab', { name }).tap();
     await expect(title).toHaveText(name);
     expect(await barHeight(page), name).toBeLessThanOrEqual(56);
@@ -79,7 +79,6 @@ test('every action of the old toolbar takes 2 taps, the language switch 1', asyn
   const dialogs = [
     ['open-presets', 'presets-screen', 'presets-close'],
     ['open-handsfree', 'handsfree-help', 'handsfree-close'],
-    ['open-feedback', 'feedback-dialog', 'feedback-close'],
     ['open-settings', 'settings-screen', 'settings-close'],
   ] as const;
   for (const [item, dialog, close] of dialogs) {
@@ -123,8 +122,8 @@ test('menu button and items are at least 44x44px', async ({ page }, testInfo) =>
     ...(await page.getByTestId('app-menu').getByRole('button').all()),
     ...(await page.locator('header.topbar [data-testid^="lang-"]').all()),
   ];
-  // Menu button, 2 views, 4 actions, 3 languages.
-  expect(targets).toHaveLength(10);
+  // Menu button, 2 views, 3 actions, 3 languages.
+  expect(targets).toHaveLength(9);
   for (const target of targets) {
     const box = await size(target);
     const name = (await target.getAttribute('data-testid')) ?? '';
@@ -155,7 +154,6 @@ test('keyboard: Tab moves through the items, Enter activates, Escape returns to 
     'switch-all',
     'open-presets',
     'open-handsfree',
-    'open-feedback',
     'open-settings',
   ]) {
     await page.keyboard.press('Tab');
@@ -192,7 +190,7 @@ for (const lang of ['en', 'fr', 'es']) {
     await page.getByTestId('launch-all').tap();
     await page.getByTestId('open-menu').tap();
     const items = await page.getByTestId('app-menu').getByRole('button').all();
-    expect(items).toHaveLength(6);
+    expect(items).toHaveLength(5);
     for (const item of items) {
       const fits = await item.evaluate(
         (el) =>
@@ -213,11 +211,9 @@ for (const lang of ['en', 'fr', 'es']) {
   });
 }
 
-// Backup, settings file and history live in Storage and backup, not in the menu (T43, D29).
+// The settings file and history live in their settings drawer, not in the menu (T43, D29).
 for (const lang of ['en', 'fr'] as const) {
-  test(`Storage and backup drawer: order, groups and touch targets (${lang})`, async ({
-    page,
-  }, testInfo) => {
+  test(`settings file drawer: order and touch targets (${lang})`, async ({ page }, testInfo) => {
     await startWith(page, lang, []);
     await page.getByTestId('open-menu').tap();
     for (const id of ['open-backup', 'open-restore', 'open-settings-file', 'open-history']) {
@@ -226,17 +222,8 @@ for (const lang of ['en', 'fr'] as const) {
     await page.keyboard.press('Escape');
     await openStorageDrawer(page);
 
-    // Top to bottom: note, data space + cleanup, both limits, data group, settings group, footer.
-    const order = [
-      page.getByTestId('settings-app-wide'),
-      page.getByTestId('data-space'),
-      page.getByTestId('open-cleanup'),
-      page.locator('#setting-core-storage-maxDataMb'),
-      page.locator('#setting-core-storage-maxFileMb'),
-      page.getByTestId('group-data'),
-      page.getByTestId('group-settings'),
-      page.getByTestId('storage-two-files'),
-    ];
+    // Top to bottom: note, then the settings file and history entries.
+    const order = [page.getByTestId('settings-app-wide'), page.getByTestId('group-settings')];
     let previous = -1;
     for (const target of order) {
       await target.scrollIntoViewIfNeeded();
@@ -253,12 +240,10 @@ for (const lang of ['en', 'fr'] as const) {
       expect(top).toBeGreaterThan(previous);
       previous = top;
     }
-    await expect(page.getByTestId('setting-hint')).toHaveCount(2);
-    await expect(page.getByTestId('group-data').locator('button')).toHaveCount(2);
     await expect(page.getByTestId('group-settings').locator('button')).toHaveCount(2);
 
     // Each entry is at least 44x44 and its label fits at 360 px.
-    for (const id of ['open-backup', 'open-restore', 'open-settings-file', 'open-history']) {
+    for (const id of ['open-settings-file', 'open-history']) {
       const entry = page.getByTestId(id);
       await entry.scrollIntoViewIfNeeded();
       const box = await size(entry);
@@ -272,20 +257,16 @@ for (const lang of ['en', 'fr'] as const) {
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     );
     expect(overflow).toBe(false);
-    await shot(page, testInfo, `t43-storage-${lang}-top`);
-    await page.getByTestId('storage-two-files').scrollIntoViewIfNeeded();
-    await shot(page, testInfo, `t43-storage-${lang}-entries`);
+    await shot(page, testInfo, `t43-storage-${lang}`);
   });
 }
 
-test('the Storage entries open their dialogs and give the focus back to the entry', async ({
+test('the settings file entries open their dialogs and give the focus back to the entry', async ({
   page,
 }, testInfo) => {
   await startWith(page, 'en', []);
   await openStorageDrawer(page);
   const cases = [
-    ['open-backup', 'backup-dialog', 'backup-close'],
-    ['open-restore', 'backup-dialog', 'backup-close'],
     ['open-settings-file', 'sf-dialog', 'sf-close'],
     ['open-history', 'hm-dialog', 'hm-close'],
   ] as const;
@@ -293,7 +274,6 @@ test('the Storage entries open their dialogs and give the focus back to the entr
     await page.getByTestId(entry).scrollIntoViewIfNeeded();
     await page.getByTestId(entry).tap();
     await expect(page.getByTestId(dialog)).toBeVisible();
-    if (entry === 'open-restore') await expect(page.getByTestId('restore-file')).toBeFocused();
     await shot(page, testInfo, `t43-${entry}`);
     await page.getByTestId(close).tap();
     await expect(page.getByTestId(dialog)).toHaveCount(0);

@@ -5,7 +5,7 @@
  */
 
 export const DRAWER_GROUPS = [
-  { id: 'tools', drawers: ['tuner', 'metronome', 'drone', 'recorder', 'looper'] },
+  { id: 'tools', drawers: ['tuner', 'metronome', 'drone'] },
   { id: 'common', drawers: ['music', 'handsfree', 'display'] },
   { id: 'app', drawers: ['language', 'storage', 'help'] },
 ] as const;
@@ -35,20 +35,18 @@ export const SETTINGS_MAP: Readonly<Record<DrawerId, readonly string[]>> = {
     ...ids('drone', ['sound', 'volume', 'fadeIn', 'fadeOut']),
     ...ids('drone.feature', ['note', 'sound', 'volume', 'fade', 'reference']),
   ],
-  recorder: ids('recorder.feature', ['takes', 'export', 'looper', 'meter']),
-  looper: ids('looper.feature', ['tracks']),
   music: ids('core.music', ['a4', 'transposition', 'noteNaming', 'temperament']),
   handsfree: ids('core.handsfree', ['keyboard', 'pedal', 'tapZone']),
   display: ['core.theme', 'core.textSize', 'core.wakeLock.timeoutMinutes'],
   language: ['core.language.enabled', 'core.defaultPreset'],
-  storage: ids('core.storage', ['maxDataMb', 'maxFileMb']),
+  storage: [],
   help: [],
 };
 
 /**
  * Shared music values a tool drawer also shows as the tool's own values, at "Preset X" or "All
  * tools" scope only (SPEC §13 D21, D25). Only the tools whose code reads them: the Tuner does not
- * read the temperament; the Metronome, Recorder and Looper read none (the Metronome's mini drone
+ * read the temperament; the Metronome reads none (the Metronome's mini drone
  * reads them in the Drone's scope). Everyone else edits them in Notes and tuning.
  */
 export const TOOL_MUSIC: Readonly<Partial<Record<DrawerId, readonly string[]>>> = {
@@ -60,14 +58,14 @@ export const TOOL_MUSIC: Readonly<Partial<Record<DrawerId, readonly string[]>>> 
  * Tool drawers that also show one Hands-free row (the three switches behind a button, at Preset X
  * or All tools scope; SPEC §13 D28, T42): tools with hands-free actions (SPEC §8, §13 D25; `drawers.test.ts` checks it against the registry).
  */
-export const HANDSFREE_TOOLS: readonly DrawerId[] = ['tuner', 'metronome', 'drone', 'recorder'];
+export const HANDSFREE_TOOLS: readonly DrawerId[] = ['tuner', 'metronome', 'drone'];
 
 /**
  * Entries (buttons, not settings) of a drawer that a route can point to (T44), by id; the Storage
  * drawer's entries (SPEC §13 D29).
  */
 export const ENTRY_IDS: Readonly<Partial<Record<DrawerId, readonly string[]>>> = {
-  storage: ['backup', 'restore', 'settingsFile', 'history'],
+  storage: ['settingsFile', 'history'],
 };
 
 /** Ids a route can name in a drawer: its settings, the shared music values it shows, its entries. */
@@ -85,8 +83,6 @@ export const isFeatureSetting = (id: string): boolean => id.split('.')[1] === 'f
  */
 export const UNITS: Readonly<Record<string, string>> = {
   'core.music.a4': 'settings.unit.hz',
-  'core.storage.maxDataMb': 'settings.unit.mb',
-  'core.storage.maxFileMb': 'settings.unit.mb',
   'core.wakeLock.timeoutMinutes': 'settings.unit.minutes',
 };
 
@@ -98,8 +94,6 @@ export const HINTS: Readonly<Record<string, string>> = {
   'core.music.a4': 'core.music.hint.a4',
   'core.music.transposition': 'core.music.hint.transposition',
   'core.music.noteNaming': 'core.music.hint.noteNaming',
-  'core.storage.maxDataMb': 'core.storage.hint.maxDataMb',
-  'core.storage.maxFileMb': 'core.storage.hint.maxFileMb',
   'core.wakeLock.timeoutMinutes': 'core.wakelock.hint.timeoutMinutes',
 };
 

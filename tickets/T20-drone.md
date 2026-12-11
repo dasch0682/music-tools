@@ -4,9 +4,9 @@ Issue: #20 · Labels: `scope:mvp`, `phase:1`, `tool:drone`
 
 **Goal:** Sustained reference tone.
 
-**Blocked by:** T12 (#12), T13 (#13), T11 (#11)
+**Blocked by:** T12 (#11), T13 (#12), T11 (#10)
 
-**Blocks:** T21 (#21), L03 (#28)
+**Blocks:** T21 (#20), L03 (#24)
 
 ## Acceptance
 - [x] Note + octave, transposition-aware picker

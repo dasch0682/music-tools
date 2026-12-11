@@ -133,15 +133,11 @@ describe('keys used in source', () => {
 
   it('has the converted count texts as plural keys in EN, ES and FR (T37)', () => {
     const converted = [
-      'cleanup.confirm.text',
-      'cleanup.deleted',
-      'cleanup.row.used',
       'history.notice.unknown',
       'history.notice.invalid',
       'history.notice.pieces',
       'history.manager.safetyHint',
       'shell.launch.toolCount',
-      'backup.restore.audioCount',
       'sharing.import.values',
       'sharing.import.skipped',
       'sharing.import.unknownTools',

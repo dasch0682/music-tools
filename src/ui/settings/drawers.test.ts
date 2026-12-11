@@ -229,7 +229,7 @@ describe('scope selector (SPEC §13 D25)', () => {
       (document.querySelector('[data-testid="settings-link-music"]') as HTMLElement).click();
       expect(onDrawer).toHaveBeenCalledWith('music');
     }
-    for (const drawer of ['metronome', 'recorder', 'looper'] as const) {
+    for (const drawer of ['metronome'] as const) {
       render(settings, drawer, 'preset');
       expect(shared(), drawer).toEqual([]);
       pick('app');
@@ -290,11 +290,9 @@ describe('scope selector (SPEC §13 D25)', () => {
     // The value of preset X's slot is not the value of the All tools slot.
     render(settings, 'metronome', 'all');
     expect(status()).toBe('Same as everywhere');
-    // Not offered at Whole app, nor for a tool without actions.
+    // Not offered at Whole app.
     render(settings, 'metronome', 'preset');
     pick('app');
-    expect(document.querySelector('[data-testid="drawer-handsfree"]')).toBeNull();
-    render(settings, 'looper', 'preset');
     expect(document.querySelector('[data-testid="drawer-handsfree"]')).toBeNull();
   });
 
@@ -321,9 +319,6 @@ describe('no capability of the old target select is lost (SPEC §13 D25)', () =>
    */
   const EXCEPTIONS: [tool: string, ids: readonly string[], drawer: DrawerId][] = [
     ['metronome', MUSIC, 'music'],
-    ['recorder', MUSIC, 'music'],
-    ['looper', MUSIC, 'music'],
-    ['looper', HANDSFREE, 'handsfree'],
   ];
   const isException = (tool: string | undefined, id: string) =>
     EXCEPTIONS.some(([t, ids]) => t === tool && ids.includes(id));

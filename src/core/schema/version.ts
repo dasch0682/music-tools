@@ -18,9 +18,10 @@
  * feature switch (T24). Version 9 replaces the
  * additional languages with the ordered list of enabled languages incl. the default (D16).
  * Version 10 removes the visibility switches of the Tuner's and Metronome's Advanced settings
- * panel controls (D27).
+ * panel controls (D27). Version 11 removes the Recorder and Looper feature switches and the data
+ * limits: the app keeps only the Tuner, the Metronome and the Drone.
  */
-export const SETTINGS_SCHEMA_VERSION = 10;
+export const SETTINGS_SCHEMA_VERSION = 11;
 
 /** Version of this app (`package.json`), recorded in every settings payload. */
 export const APP_VERSION: string = __APP_VERSION__;

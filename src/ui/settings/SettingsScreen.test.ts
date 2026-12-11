@@ -419,14 +419,12 @@ describe('settings home (SPEC §13 D23)', () => {
       'Tuner',
       'Metronome',
       'Drone',
-      'Recorder',
-      'Looper',
       'Notes and tuning',
       'Hands-free',
       'Display',
       'Language and startup',
-      'Storage and backup',
-      'Help and feedback',
+      'Settings file and history',
+      'About',
     ]);
     expect(target.querySelector('[data-testid="settings-scope"]')).toBeNull();
   });

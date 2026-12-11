@@ -16,8 +16,6 @@ const TOOLS = [
   ['tuner', 'Tuner'],
   ['metronome', 'Metronome'],
   ['drone', 'Drone'],
-  ['recorder', 'Recorder'],
-  ['looper', 'Looper'],
 ] as const;
 
 /** Screenshot as evidence: saved under `test-results/` (uploaded by CI) and attached. */
@@ -98,14 +96,14 @@ test.describe('install', () => {
 
   test('manifest icons are served as PNG at their declared sizes', async ({ page, request }) => {
     await page.goto('./');
-    const res = await request.get('/mustrain/manifest.webmanifest');
+    const res = await request.get('/music-tools/manifest.webmanifest');
     const manifest = (await res.json()) as {
       display: string;
       start_url: string;
       icons: { src: string; sizes: string; type: string }[];
     };
     expect(manifest.display).toBe('standalone');
-    expect(manifest.start_url).toBe('/mustrain/');
+    expect(manifest.start_url).toBe('/music-tools/');
     for (const icon of manifest.icons) {
       const img = await request.get(icon.src);
       expect(img.ok(), icon.src).toBe(true);

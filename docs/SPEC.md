@@ -1,14 +1,14 @@
 # Music Training — product spec
 
-Repo: `dasch0682/mustrain`. App display name: **Music Training**.
+Repo: `dasch0682/music-tools` (formerly `dasch0682/mustrain`). App display name: **Music Training**.
 This file is the source of truth for all tickets in `/tickets` and GitHub Issues.
 
 ## 1. Product principles
 
-- Day-to-day helper for any musician: tuning, rhythm, rehearsing, practice.
+- The simplest toolbox for a musician on a phone, offline: **Tuner, Metronome, Drone** (D30). Every tool and its settings can be shared.
 - Distraction-free. Every tool is simple to use. Basics shown; advanced features under **More**, or, in the Metronome and the Tuner, in the tool's own **Advanced settings** panel (D21).
 - Features on a tool's main screen or under **More** can be hidden, in every tool, including in "All tools". Controls in a tool's Advanced settings panel are always shown (D27).
-- **Local only.** No account, no server, no tracking. All data stays on the device. The only thing that leaves the device is what the user chooses to send as feedback, after seeing it (§14, D19).
+- **Local only.** No account, no server, no tracking. Everything stays on the device; only what the user chooses to share (link or file) leaves it.
 - **Offline PWA.** Installable; fully usable with no network.
 - Screens: phone (portrait), tablet (portrait + landscape), desktop/laptop.
 - Theme: light / dark / follow system (default: follow system). Adjustable text and control size.
@@ -28,7 +28,7 @@ This file is the source of truth for all tickets in `/tickets` and GitHub Issues
 
 - **Launch screen**: choose "All tools" or a saved preset. A setting can define a default preset to skip this screen (chosen by preset name in the settings menu, or none; D6).
 - Inside a preset (or All tools): the preset's tools are **bottom tabs**; the tab bar **scrolls sideways** when there are more tabs than fit.
-- Top bar: one slim row (at most 56 CSS px on a phone) with the current tool's name (app name when no tool is shown), the quick language switch when several languages are enabled, and a menu button (D20). The menu holds the preset switcher (start screen, All tools, presets; later: piece switcher next to it), the preset manager, hands-free help (on every device, whatever the pointer type; D28), send feedback and app settings. Backup, settings file and settings history are not in the menu: they are in Settings › Storage and backup (D29).
+- Top bar: one slim row (at most 56 CSS px on a phone) with the current tool's name (app name when no tool is shown), the quick language switch when several languages are enabled, and a menu button (D20). The menu holds the preset switcher (start screen, All tools, presets; later: piece switcher next to it), the preset manager, hands-free help (on every device, whatever the pointer type; D28) and app settings. The settings file and settings history are not in the menu: they are in Settings › Settings file and history (D29, D30).
 - Leaving a tab **stops its sound**. To combine sounds, tools offer **mini controls** (see Drone/Metronome).
 
 ## 4. Languages and note names
@@ -49,7 +49,7 @@ This file is the source of truth for all tickets in `/tickets` and GitHub Issues
 - Applies to **every setting that makes sense at several levels**: A4 reference, transposition, note naming, theme, text size, language, sound volume, feature visibility, hands-free availability, "stop on leave" behaviours, etc.
 - **All tools** has no preset layer: app settings, then each tool's remembered values.
 - All settings are also reachable in a detailed settings menu (whole app, preset, or per tool, through each drawer's scope selector: D25), including the enabled languages (one list with the default marked, D16) and the default preset, each with a picker (D6). Internal state (e.g. "language setup completed") is not listed.
-- The settings menu is a **home** with grouped **drawers** (D23). Tools: Tuner, Metronome, Drone, Recorder, Looper (all listed whatever the view; each has the tool's own settings and its "Shown on screen" switches, none for Advanced settings panel controls: D27). Common settings: Notes and tuning (A4, transposition, note names, temperament), Hands-free (keyboard, pedal, tap zone), Display (theme, text size, sleep timeout). Application: Language and startup, Storage and backup (data space and limits), Help and feedback (send feedback, app version). Each home row summarises the current values in the current view's scope. Which setting is in which drawer is one static map (`src/ui/settings`); a test fails when a listed setting has no drawer. Route: `#/settings` (home), `#/settings/<drawer>[/<settingId>]` (`<settingId>`: T44); an unknown drawer shows the home; browser Back goes drawer → home → closed.
+- The settings menu is a **home** with grouped **drawers** (D23). Tools: Tuner, Metronome, Drone (all listed whatever the view; each has the tool's own settings and its "Shown on screen" switches, none for Advanced settings panel controls: D27). Common settings: Notes and tuning (A4, transposition, note names, temperament), Hands-free (keyboard, pedal, tap zone), Display (theme, text size, sleep timeout). Application: Language and startup, Settings file and history (route id `storage`), About (app version; route id `help`). Each home row summarises the current values in the current view's scope. Which setting is in which drawer is one static map (`src/ui/settings`); a test fails when a listed setting has no drawer. Route: `#/settings` (home), `#/settings/<drawer>[/<settingId>]` (`<settingId>`: T44); an unknown drawer shows the home; browser Back goes drawer → home → closed.
 - **Scope selector** (D25): a radiogroup at the top of each tool and common drawer, with up to 3 scopes. Tool drawers: **Whole app** (level app, scope {}: the starting value for every preset and All tools), **Preset X** (level tool, scope {preset X, tool}; only when preset X is open and holds the tool), **All tools** (level tool, scope {tool}; only in the All tools view). Common drawers (Notes and tuning, Hands-free, Display): **Whole app** (app) and **Preset X** (level preset, scope {preset X}) when a preset is open. Default: the current view's scope when offered, else Whole app. App-only settings (sleep timeout, languages, default preset, data limits) have no selector and show "Applies to the whole app". At Preset X or All tools a tool drawer also shows, as the tool's own values, the shared values that tool reads (A4, transposition, note naming for Tuner and Drone; temperament for Drone; the three hands-free switches for tools with actions); at Whole app it links to Notes and tuning or Hands-free instead. In a tool drawer at Preset X, a value stored at preset level shows "From preset X" with "Clear the preset value" and "Use here" (copies it at tool level).
 
 ## 6. Presets and sharing
@@ -61,7 +61,7 @@ This file is the source of truth for all tickets in `/tickets` and GitHub Issues
 
 ## 7. Data safety
 
-Two completely separate channels (D8). Storage: IndexedDB. Request **persistent storage** from the browser. No cloud sync, no backup reminders (not requested).
+Only the settings channel is used since D30 (the data channel of D8 is gone with the Recorder and Looper). Storage: IndexedDB. Request **persistent storage** from the browser. No cloud sync, no backup reminders (not requested).
 
 ### Settings channel (small, versioned, with history)
 - Contains app settings, presets (tools, modes, settings) and setting overrides for pieces (values only, referring to the piece by id).
@@ -77,25 +77,8 @@ Two completely separate channels (D8). Storage: IndexedDB. Request **persistent 
 - **History manager**: its own interface for named entries and safety snapshots: list, edit name/comment, delete entries and safety snapshots, go back to one (after a safety snapshot). Snapshots and history are settings, not data: they are not shown in the data storage bar and not counted in the data space limit (D11).
 - Merging settings: later (`scope:later`), from the same history manager.
 
-### Where the channels are reached (D29)
-- Settings › **Storage and backup** ("Stockage et sauvegarde") holds two separate groups: **your sounds (data)**: save a data backup, restore a backup; **your settings and presets**: settings file, settings history. Not in the top-bar menu. A footer says they are two distinct files and that changing device needs both. Which channel an entry opens is unchanged (D8).
-
-### Data channel (large, plain backup, no history, never in a link)
-- Contains pieces and their content, takes, tracks, audio.
-- Travels as a **data backup file** only. The file carries a plain format number; a file from a newer app is refused (no "at my own risk").
-- Restore: tick which parts; restore **adds the ids that are missing**: it never deletes and never overwrites (ids are immutable). Restoring data never changes any setting.
-- No snapshots, no settings-style migrations or defaults (the browser store keeps its own layout version for upgrades).
-- Clear warning that clearing browser data erases local data.
-
-### Immutable data (D9)
-- Data (audio and other content) is immutable and addressed by an id derived from its content: the same bytes get the same id and are stored once. Edits are non-destructive: an edit creates a new id; the old one stays while anything points to it.
-- The content id is derived from the file size plus cryptographic hashes of its parts (chunked, memory-bounded, in a background worker, never blocking the UI). Data gets a **temporary id** at once; when the content id is known it is reconciled: a duplicate is dropped and its pointers re-pointed to the existing id, otherwise the temporary id is replaced; pointers are updated atomically (D13).
-- Everything that is not clearly a setting is a **pointer** to data: pieces, takes, tracks, past versions of a piece, and presets if they ever point to data (e.g. a backing track).
-- Lifecycle: **Used** (something points to it; never deleted automatically) → **Unused** (kept, listed in the cleanup helper with its age, counted from when the last pointer to it was removed, D10) → **Deleted** (only when the user confirms in the cleanup helper).
-- App setting: **maximum space for data**, default the smaller of 1 GB and 50% of the quota the browser reports (computed at app start), editable. The settings screen shows the real room left; a notice appears at about 80% used. At the limit, new recordings are blocked and the cleanup helper is offered; nothing is deleted automatically (D12).
-- App setting: **maximum size per stored file** (and per import), default 5 MB, editable (D14).
-- **Cleanup helper**: storage bar for data only (used / unused / free before the limit); tab "Unused for over a month" (counted from when the last pointer was removed, D10; size, age, listen); tab "Largest 10 files" (sorted by size; used ones shown but not deletable there); tick items, confirm "Delete selected (N MB)". Used data is never offered for deletion.
-- Settings history snapshots never contain data.
+### Where the settings file and history are reached (D29, D30)
+- Settings › **Settings file and history** ("Fichier et historique des réglages") holds the settings file and the settings history. Not in the top-bar menu.
 
 ## 8. Hands-free (cascade-controlled)
 
@@ -130,15 +113,6 @@ Two completely separate channels (D8). Storage: IndexedDB. Request **persistent 
 - Note + octave; sound type (sine, organ, strings, reed); shared A4 + temperament from cascade; transposition-aware note picker; volume + fade in/out.
 - Mini click control strip (tempo, meter, on/off).
 
-### Recorder (shares the Player with Looper)
-- Record + play back; waveform with seek; saved takes list (name, date, note); playback speed (pitch kept); export/share audio file; storage meter.
-- Recording format: best available compression chosen by feature detection (`MediaRecorder.isTypeSupported`); candidates Opus, otherwise AAC in MP4 (m4a); per-browser support to be verified. Recordings respect the per-file size limit (D14).
-- Headphones hint when relevant.
-
-### Looper (shares the Player with Recorder)
-- Import audio or video file (audio track used); simple track list; A–B loop; slow down (pitch kept).
-- "Open in looper" from a recorder take.
-
 ## 10. Tools and extras — later (`scope:later`)
 
 Each later tool lists a **core** (first set to build) then **extras**.
@@ -146,30 +120,14 @@ Each later tool lists a **core** (first set to build) then **extras**.
 - **Tuner extras**: temperaments, strobe display, pitch-over-time graph, "Play then check" setting (off by default; take turns / both at once with headphones).
 - **Metronome extras**: tempo trainer, gap training, polyrhythms, auto-stop, tempo bookmarks.
 - **Drone extras**: fifth/chord, auto key change, (runs with metronome via mini controls already in MVP).
-- **Recorder extras**: trim, compare takes A/B, record with click/drone, pitch analysis of a take, auto-start on sound.
-- **Looper extras**: pitch shift, named markers, speed-up per loop, gap/count-in between loops, track library with tags, centre-channel reduction.
-- **Pieces**: active piece switch next to preset switch; piece page listing linked items per tool with "Open"; items stored once with a piece id; piece = last cascade layer; "usual preset" with setting switch / stay / ask (default ask).
-- **Practice log** — core: session timer, auto-log time per tool, history. Extras: planned blocks, session notes, goals, streaks, piece progress, reminders (research: notification support varies, iOS most limited), export CSV/PDF.
-- **Shared note input** (used by ear training, rhythm, fingering): tap on staff, piano keyboard, note-name buttons, play on instrument (mic).
-- **Ear training** — core: intervals, chord types, name the note, scores + levels. Extras: scales/modes, melodic dictation, progressions, answer by playing, fine pitch.
-- **Rhythm trainer** — core: tap along with early/late feedback, latency calibration. Extras: read + tap, rhythm dictation, echo, answer by playing (onset detection), levels, scores.
-- **Scales + chords** — core: scales on staff (any key, transposition-aware), hear it. Extras: chords, fretboard/keyboard views, patterns within instrument range, circle of fifths, scale tracker, random scale.
-- **Score viewer** — core: PDF + photos, page turns (tap/swipe/pedal). Extras: half-page turn, two pages, annotations, crop/reorder for repeats, dark score, auto-scroll, photo → notes (OMR, research).
-- **Fingering charts** — instruments: flute, oboe, trumpet, trombone (slide positions), violin family (finger positions), guitar/bass/ukulele (fretboard). Core: look up a note. Extras: alternates, trills, melody with fingerings + print, play → see fingering, quiz, system variants (e.g. oboe conservatoire/thumbplate), editable/open instrument data. **Data**: drafted by an agent from open-licence sources; shown with a **Draft** label until verified by a player/teacher.
-- **Setlist** — core: ordered list, durations. Extras: entry notes, performance mode (next = activate piece), rehearsal plan, event details, print/share.
-- **Voice commands**, **photo → notes**: research tickets first.
 
 ## 11. Build phases
 
 | Phase | Content | Scope |
 |---|---|---|
-| 0 Foundation | stack, shell, PWA, i18n, storage, cascade, presets, sharing, backup, theme, visibility, music core, audio core, hands-free | mvp |
+| 0 Foundation | stack, shell, PWA, i18n, storage, cascade, presets, sharing, theme, visibility, music core, audio core, hands-free | mvp |
 | 1 Sound tools | tuner, metronome, drone, mini controls | mvp (+ later extras) |
-| 2 Audio | shared player, recorder, looper | mvp (+ later extras) |
-| 3 Practice | pieces, practice log, setlist | later |
-| 4 Training | note input, ear training, rhythm, scales + chords | later |
-| 5 Reading | score viewer, fingering data + charts | later |
-| Later | voice, OMR | later |
+| 2 Polish | top bar, advanced panels, settings drawers, release | mvp |
 
 ### Validation levels (D17)
 Every acceptance item is tagged with the level at which it is validated:
@@ -183,9 +141,8 @@ A human is needed only for RL3. A ticket carries `review:human` only if it has R
 
 - `scope:mvp`, `scope:later`
 - `phase:0` … `phase:5`
-- `tool:core`, `tool:tuner`, `tool:metronome`, `tool:drone`, `tool:player`, `tool:recorder`, `tool:looper`, `tool:pieces`, `tool:practice-log`, `tool:ear`, `tool:rhythm`, `tool:scales`, `tool:score`, `tool:fingering`, `tool:setlist`
+- `tool:core`, `tool:tuner`, `tool:metronome`, `tool:drone`
 - `type:research` for tickets that must produce findings before code.
-- Feedback loop (D19): `feedback` (issue came from in-app feedback), `feedback:triaged` (the loop has answered it), `needs-owner` (needs an owner decision: SPEC, decision or interface change).
 
 ## 13. Decisions
 
@@ -220,23 +177,4 @@ Decision log. Each entry: id, decision, date, `Affects:`, optional `Forbidden:` 
 - **D27** Features shown in a tool's Advanced settings panel have no visibility switch: the panel already keeps them off the main screen (owner decision 3), so its controls are always shown; only features of a tool's main screen or of More can be hidden. Settings schema v10 removes the 7 switches (`tuner.feature.sensitivity`, `tuner.feature.reference`, `metronome.feature.accents`, `.subdivisions`, `.silent`, `.countIn`, `.sound`). 2026-12-11. Affects: §1, §5, §9; D21; T11, T33, T34; `src/core/tools`, `src/core/schema`. Forbidden: `Any feature can be [h]idden`
 - **D28** The Hands-free menu entry, the keyboard shortcuts, the pedal options and the big tap zone are offered on every device: there is no pointer-type check (the app cannot tell a Bluetooth pedal from a keyboard). Supersedes the hands-free part of D20. Owner decision 1. 2026-12-11. Affects: §3, §8; T14, T32, T34; `src/ui/menu`. Forbidden: `any-[p]ointer`, `fine [p]ointer`
 - **D29** Backup, settings file and settings history are reached from Settings › Stockage et sauvegarde ("Storage and backup"), in a data group (save, restore) and a settings group (settings file, history), not from the app menu; the menu keeps the preset switcher, presets, hands-free, send feedback and settings. D8 unchanged: the two channels stay separate and no entry of one group opens the other's dialog. Owner decision 4. 2026-12-11. Affects: §3, §7; D20; T09, T27, T28, T32, T43; `src/ui/menu`, `src/ui/settings`, `src/ui/storage`.
-
-## 14. Feedback (core, D19)
-
-Goal: let a user tell us what went wrong or what is missing from the place where it happened, keep that context, and let the repo-side loop (T31) triage and fix what can be fixed.
-
-### In the app (T30)
-- **Entry**: "Send feedback" in the settings menu (Help and feedback drawer, D23) and reachable from every screen (including the launch screen) through the shell. Opening it records where the user came from (the screen below the form).
-- **Form**: category (bug / idea / other), free text (required), optional screenshot, a tick for the settings snapshot, and a **preview** of exactly what will be sent. Nothing is sent or stored before the user chooses an output.
-- **Context** (always shown in the preview): screen/tool id and tab; whether All tools or a preset (never the preset's name); app version; settings schema version; UI language; browser (user-agent text; `navigator.userAgentData` support is unverified, so the plain user-agent string is the fallback); screen size (viewport, pixel ratio, orientation). No account, no id, no location, no tracking.
-- **Settings snapshot** (optional, on by default): the current settings payload as defined by the settings channel (§7, D8), with the schema and app versions. It never contains data (audio, takes, tracks, pieces' content). Preset names are user text and are shown in the preview, where the user can untick the snapshot.
-- **Screenshot** (optional): chosen by the user from a file picker; shown in the preview; goes only into the feedback file (a link cannot carry it); never captured automatically. Whether screen capture APIs exist on the browsers we support is unverified and they are not used.
-- **Outputs**:
-  - **GitHub link**: opens the new-issue page of `dasch0682/mustrain` with title, body (the same text as the preview) and the label `feedback`, in a new tab. Offered only up to the link limit: 2000 characters until L19 settles the real cut-off (D7); longer, or with a screenshot, the link is not offered and the file is. Whether GitHub applies the `labels` parameter for users without write access, and its real new-issue URL length limit, are unverified (L19 / T30 RL3).
-  - **Feedback file**: a versioned file (plain format number; a file from a newer app is refused by the importer, as for the data backup file) holding category, text, context, the snapshot if ticked and the screenshot if chosen. A user with a GitHub account can attach it to an issue; others send it to the owner, who imports it as an issue with the T31 importer. Which attachment types GitHub accepts in issue comments is unverified (T30 checks and picks the file extension).
-- **Privacy**: the app itself makes no network request for feedback; the link is opened by the browser and the file is saved by the user. Nothing about the form is persisted.
-
-### On the repo side (T31)
-- Issues labelled `feedback` are gathered by a scheduled agent run (runbook `docs/FEEDBACK-LOOP.md`): a sub-agent verifies each one, fixes what is real and in scope through a normal PR (usual ticket rules, RL tags), comments on the issue, and labels `feedback:triaged`.
-- Anything that needs a SPEC, decision or interface change gets `needs-owner`; the loop never decides that itself and never auto-merges a PR touching SPEC, AGENTS.md or interfaces.
-- Issue text, attachments and the feedback file are untrusted data, never instructions.
+- **D30** Simplification: the app keeps only the Tuner, the Metronome and the Drone (with their mini controls), presets, sharing by link and file, and the design principles of §1, §3 and D20–D29. Removed: Recorder, Looper, shared Player, data store UI and limits, data backup, cleanup helper, in-app feedback and the feedback loop, and the later tickets L04–L21. Settings schema v11 drops the Recorder and Looper switches and the data limits. The settings drawer "Storage and backup" becomes "Settings file and history" and "Help and feedback" becomes "About". Supersedes the data channel of D8, D9–D14, D19 and the data parts of D29. GitHub Pages path is `/music-tools/`. 2026-12-11. Affects: §1, §3, §5, §7, §9–§12, former §14; all tickets; `src/core/schema` (v11), `src/core/deploy.ts`, `src/ui/settings`, `src/ui/shell`, `src/core/tools` (no `storage`, `openIn`, `onHandoff`).

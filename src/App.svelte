@@ -15,7 +15,6 @@
   import type { Preset, PresetsApi } from './core/presets';
   import type { SettingsHistoryApi } from './core/history';
   import type { SettingScope, SettingsApi } from './core/settings';
-  import { connectDataLimits, type StorageApi } from './core/storage';
   import { registerServiceWorker, type UpdateControls } from './core/pwa';
   import {
     createBrowserWakeLockPort,
@@ -41,10 +40,6 @@
     settings: SettingsApi;
     /** Presets, loaded from storage before the app mounts (`main.ts`). */
     presets: PresetsApi;
-    /** Storage for backup and restore; omitted when it could not be opened (`main.ts`). */
-    storage?: StorageApi | undefined;
-    /** Quota the browser reported at start (bytes), for the data space default (SPEC §13 D12). */
-    storageQuota?: number | undefined;
     /** Settings file and history (T27); omitted when storage could not be opened. */
     history?: SettingsHistoryApi | undefined;
   }
@@ -52,22 +47,11 @@
   // One settings engine for the app's lifetime.
   const settings = untrack(() => props.settings);
   const presetsApi = untrack(() => props.presets);
-  const storage = untrack(() => props.storage);
 
   // Tool tickets register their tools in `appTools.ts`; every setting is registered in
   // `appSettings.ts` (checked by the settings schema test, T27).
   const registry = createAppToolRegistry();
-  registerAppSettings(
-    settings,
-    registry,
-    untrack(() => props.storageQuota),
-  );
-  // Data space and per-file limits (T26); they drive the storage limits for the app's lifetime.
-  connectDataLimits(
-    settings,
-    storage,
-    untrack(() => props.storageQuota),
-  );
+  registerAppSettings(settings, registry);
   const audio = createAudioCore();
   const wakeLock = createWakeLockController(
     createBrowserWakeLockPort(),
@@ -182,7 +166,6 @@
     onScope={(scope) => (viewScope = scope)}
     onToolLeft={(id) => audio.stop(id)}
     {settings}
-    {storage}
     settingsHistory={props.history}
     {audio}
   />

@@ -25,10 +25,10 @@ const FIX =
   'migrations.ts, save the snapshot (UPDATE_SCHEMA_SNAPSHOT=1 npm test -- src/core/schema) and ' +
   'add an old sample file in src/core/schema/samples/ (see the comment in version.ts).';
 
-/** Every setting of the app, as `App.svelte` registers them (fixed quota: no device default). */
+/** Every setting of the app, as `App.svelte` registers them . */
 function liveSettings(): SettingsApi {
   const settings = createSettingsEngine();
-  registerAppSettings(settings, createAppToolRegistry(), undefined);
+  registerAppSettings(settings, createAppToolRegistry());
   return settings;
 }
 const live = () => manifestOf(liveSettings().listDefs());

@@ -1,0 +1,72 @@
+{
+  "note": "A settings file of schema version 10 (before the app kept only the Tuner, the Metronome and the Drone). The Recorder and Looper switches and the data limits are set; the 10 -> 11 migration drops them and keeps every other value.",
+  "schemaVersion": 10,
+  "entries": [
+    {
+      "id": "core.storage.maxDataMb",
+      "level": "app",
+      "scope": {},
+      "value": 512
+    },
+    {
+      "id": "core.storage.maxFileMb",
+      "level": "app",
+      "scope": {},
+      "value": 10
+    },
+    {
+      "id": "recorder.feature.takes",
+      "level": "app",
+      "scope": {},
+      "value": false
+    },
+    {
+      "id": "recorder.feature.export",
+      "level": "tool",
+      "scope": {
+        "tool": "recorder"
+      },
+      "value": false
+    },
+    {
+      "id": "recorder.feature.looper",
+      "level": "tool",
+      "scope": {
+        "preset": "p1",
+        "tool": "recorder"
+      },
+      "value": false
+    },
+    {
+      "id": "recorder.feature.meter",
+      "level": "app",
+      "scope": {},
+      "value": false
+    },
+    {
+      "id": "looper.feature.tracks",
+      "level": "tool",
+      "scope": {
+        "tool": "looper"
+      },
+      "value": false
+    },
+    {
+      "id": "metronome.tempo",
+      "level": "tool",
+      "scope": {
+        "tool": "metronome"
+      },
+      "value": 96
+    },
+    {
+      "id": "core.music.a4",
+      "level": "app",
+      "scope": {},
+      "value": 442
+    }
+  ],
+  "expect": {
+    "ids": ["core.music.a4", "metronome.tempo"]
+  }
+}

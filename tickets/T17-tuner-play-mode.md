@@ -4,9 +4,9 @@ Issue: #17 · Labels: `scope:mvp`, `phase:1`, `tool:tuner`
 
 **Goal:** Separate sub-mode sounding a reference note.
 
-**Blocked by:** T15 (#15)
+**Blocked by:** T15 (#14)
 
-**Blocks:** T25 (#25), L01 (#26)
+**Blocks:** T25 (#21), L01 (#22)
 
 ## Acceptance
 - [x] Pick note/octave; plays target note

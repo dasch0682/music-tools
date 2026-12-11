@@ -4,9 +4,9 @@ Issue: #18 · Labels: `scope:mvp`, `phase:1`, `tool:metronome`
 
 **Goal:** Accurate metronome.
 
-**Blocked by:** T13 (#13), T11 (#11)
+**Blocked by:** T13 (#12), T11 (#10)
 
-**Blocks:** T19 (#19), L12 (#37)
+**Blocks:** T19 (#18)
 
 ## Acceptance
 - [x] Look-ahead scheduler, no drift

@@ -26,6 +26,6 @@
     }
   ],
   "expect": {
-    "ids": ["recorder.feature.meter", "core.music.a4"]
+    "ids": ["core.music.a4"]
   }
 }

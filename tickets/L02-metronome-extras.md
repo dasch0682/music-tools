@@ -4,7 +4,7 @@ Issue: #27 · Labels: `scope:later`, `phase:1`, `tool:metronome`
 
 **Goal:** Training features.
 
-**Blocked by:** T19 (#19)
+**Blocked by:** T19 (#18)
 
 **Blocks:** none
 

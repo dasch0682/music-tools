@@ -6,7 +6,7 @@ Issue: #1 · Labels: `scope:mvp`, `phase:0`, `tool:core`, `type:research`
 
 **Blocked by:** none
 
-**Blocks:** T02 (#2), T03 (#3), T05 (#5), T12 (#12), T13 (#13), L15 (#40)
+**Blocks:** T02 (#2), T03 (#3), T05 (#5), T12 (#11), T13 (#12)
 
 ## Acceptance
 - [x] ADR in docs/adr/0001-stack.md comparing at least Svelte, React, vanilla TS + Web Components; justify choice

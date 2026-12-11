@@ -6,7 +6,7 @@ Issue: #11 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 
 **Blocked by:** T06 (#6), T02 (#2)
 
-**Blocks:** T15 (#15), T18 (#18), T20 (#20), T23 (#23), T24 (#24)
+**Blocks:** T15 (#14), T18 (#17), T20 (#19)
 
 ## Acceptance
 - [x] Each tool feature flagged basic or advanced

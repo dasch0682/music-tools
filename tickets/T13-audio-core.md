@@ -6,7 +6,7 @@ Issue: #13 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 
 **Blocked by:** T01 (#1)
 
-**Blocks:** T15 (#15), T18 (#18), T20 (#20), T22 (#22), L11 (#36), L21 (#67)
+**Blocks:** T15 (#14), T18 (#17), T20 (#19)
 
 ## Acceptance
 - [x] AudioContext lifecycle and user-gesture unlock

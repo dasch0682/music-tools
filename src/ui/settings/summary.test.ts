@@ -4,7 +4,6 @@ import { createAppToolRegistry } from '../../appTools';
 import { allTables, createTranslate } from '../../core/i18n';
 import { APP_VERSION } from '../../core/schema/version';
 import { createSettingsEngine } from '../../core/settings';
-import { createStubStorage } from '../../core/storage';
 import { corePickers } from './pickers';
 import { drawerSummary } from './summary';
 
@@ -24,7 +23,6 @@ describe('home row summaries (SPEC §13 D23)', () => {
     expect(drawerSummary('display', input)).toBe('Follow system · Standard · Sleep 10 min');
     expect(drawerSummary('tuner', input)).toBe('Chromatic (all notes) · Sensitivity 50');
     expect(drawerSummary('drone', input)).toBe('Organ · Volume 60');
-    expect(drawerSummary('recorder', input)).toBe('Elements shown: 4/4');
     expect(drawerSummary('music', input)).toContain('A4 440 Hz');
     expect(drawerSummary('handsfree', input)).toBe('Keyboard on · Pedal on · Tap zone off');
     expect(drawerSummary('language', input)).toBe('English · No default preset');
@@ -41,12 +39,5 @@ describe('home row summaries (SPEC §13 D23)', () => {
     expect(drawerSummary('metronome', input)).toMatch(/^120 BPM/);
     expect(drawerSummary('display', { ...input, preset: 'p1' })).toMatch(/^Dark/);
     expect(drawerSummary('language', input)).toBe('English · Starts with Guitar');
-  });
-
-  it('storage: used and limit in MB', async () => {
-    const storage = createStubStorage();
-    const space = await storage.dataSpace();
-    const text = drawerSummary('storage', { settings: setup(), t, space });
-    expect(text).toMatch(/^0\.0 of [\d.]+ MB used$/);
   });
 });

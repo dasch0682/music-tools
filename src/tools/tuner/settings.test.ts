@@ -18,7 +18,7 @@ import { CHROMATIC, TUNINGS } from './tunings';
 
 function appSettings() {
   const settings = createSettingsEngine();
-  registerAppSettings(settings, createAppToolRegistry(), undefined);
+  registerAppSettings(settings, createAppToolRegistry());
   return settings;
 }
 const tuner = { tool: 'tuner' };

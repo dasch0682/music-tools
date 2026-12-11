@@ -21,25 +21,3 @@ export {
   dataSpaceStatus,
   isDataError,
 } from './data';
-export {
-  DATA_SPACE_CAP_MB,
-  DATA_SPACE_QUOTA_SHARE,
-  connectDataLimits,
-  defaultMaxDataMb,
-  maxDataMbSetting,
-  maxFileMb,
-} from './settings';
-export {
-  LARGEST_COUNT,
-  UNUSED_AFTER_MS,
-  ageDays,
-  barSegments,
-  deletableChosen,
-  isDeletable,
-  largest,
-  selectedBytes,
-  unusedDays,
-  unusedOverMonth,
-  unusedSince,
-  type BarSegments,
-} from './cleanup';

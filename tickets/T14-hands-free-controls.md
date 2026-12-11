@@ -6,7 +6,7 @@ Issue: #14 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 
 **Blocked by:** T06 (#6), T02 (#2)
 
-**Blocks:** T25 (#25), L14 (#39), L17 (#42)
+**Blocks:** T25 (#21)
 
 ## Acceptance
 - [x] Keyboard shortcuts per tool, listed in help
