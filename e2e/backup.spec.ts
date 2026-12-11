@@ -17,6 +17,7 @@ test('the data backup warns about data loss, holds no settings, and restoring it
   await page.getByTestId('first-done').click();
   await expect(page.getByTestId('launch-all')).toContainText('Todas las herramientas');
 
+  await page.getByTestId('open-menu').click();
   await page.getByTestId('open-backup').click();
   await expect(page.getByTestId('backup-warning')).toBeVisible();
   const download = page.waitForEvent('download');
@@ -29,6 +30,7 @@ test('the data backup warns about data loss, holds no settings, and restoring it
   const tablet = await context.newPage();
   await startApp(tablet);
   await expect(tablet.getByTestId('launch-all')).toContainText('All tools');
+  await tablet.getByTestId('open-menu').click();
   await tablet.getByTestId('open-backup').click();
   await expect(tablet.getByTestId('backup-warning')).toContainText('erases');
   await tablet.getByTestId('restore-file').setInputFiles(file);
@@ -52,6 +54,7 @@ test('a settings file moves the language from phone to tablet (settings channel)
   await page.getByTestId('first-lang-es').click();
   await page.getByTestId('first-next').click();
   await page.getByTestId('first-done').click();
+  await page.getByTestId('open-menu').click();
   await page.getByTestId('open-settings-file').click();
   const download = page.waitForEvent('download');
   await page.getByTestId('sf-save').click();
@@ -60,6 +63,7 @@ test('a settings file moves the language from phone to tablet (settings channel)
   const context = await browser.newContext();
   const tablet = await context.newPage();
   await startApp(tablet);
+  await tablet.getByTestId('open-menu').click();
   await tablet.getByTestId('open-settings-file').click();
   await tablet.getByTestId('sf-file').setInputFiles(file);
   await tablet.getByTestId('sf-apply').click();
@@ -87,6 +91,7 @@ test('restore adds only missing ids in a real browser, never deletes or replaces
   await page.getByTestId('first-lang-es').click();
   await page.getByTestId('first-next').click();
   await page.getByTestId('first-done').click();
+  await page.getByTestId('open-menu').click();
   await page.getByTestId('open-backup').click();
   const download = page.waitForEvent('download');
   await page.getByTestId('backup-save').click();
@@ -104,6 +109,7 @@ test('restore adds only missing ids in a real browser, never deletes or replaces
     await st.whenSettled();
   });
   await startApp(tablet);
+  await tablet.getByTestId('open-menu').click();
   await tablet.getByTestId('open-backup').click();
   await expect(tablet.getByTestId('backup-warning')).toContainText('erases');
   await tablet.getByTestId('restore-file').setInputFiles(file);
@@ -136,6 +142,7 @@ test('a data backup file from a newer format is refused with no way around it', 
   page,
 }) => {
   await startApp(page);
+  await page.getByTestId('open-menu').click();
   await page.getByTestId('open-backup').click();
   const header = Buffer.from(JSON.stringify({ app: 'mustrain-backup', v: 999, items: {} }));
   const prefix = Buffer.alloc(12);

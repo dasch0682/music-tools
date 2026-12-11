@@ -10,7 +10,7 @@ Issue: #2 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 
 ## Acceptance
 - [x] Launch screen lists All tools + presets; optional default preset skips it
-- [x] Top bar: preset switcher, quick language switch when >1 language
+- [x] Top bar: tool name, menu (holds the preset switcher, SPEC §13 D20), quick language switch when >1 language
 - [x] Bottom tabs scroll sideways when they overflow
 - [x] Responsive: phone portrait, tablet both orientations, desktop
 - [x] Tool plug-in contract: id, name, icon, basic/advanced features, settings schema

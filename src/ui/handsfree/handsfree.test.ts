@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import { createSettingsEngine } from '../../core/settings';
 import {
@@ -72,7 +72,26 @@ const press = (key: string, init: KeyboardEventInit = {}, el: EventTarget = docu
   return e;
 };
 
+/** Hands-free is an item of the top-bar menu, offered with a fine pointer (T32). */
+function openHandsFree(q: (sel: string) => HTMLElement | null) {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  q('[data-testid="open-menu"]')?.click();
+  flushSync();
+  q('[data-testid="open-handsfree"]')?.click();
+  flushSync();
+  vi.unstubAllGlobals();
+}
+
 describe('hands-free in the shell', () => {
+  it('leaves keys alone inside the open top-bar menu', () => {
+    const { q } = render();
+    q('[data-testid="open-menu"]')?.click();
+    flushSync();
+    const e = press(' ', {}, q('[data-testid="open-settings"]') as HTMLElement);
+    expect(e.defaultPrevented).toBe(false);
+    expect(q('[data-testid="last-action"]')?.textContent).toBe('');
+  });
+
   it('keyboard shortcuts trigger the shown tool actions', () => {
     const { q } = render();
     const e = press(' ');
@@ -92,8 +111,7 @@ describe('hands-free in the shell', () => {
     press(' ', { ctrlKey: true });
     press(' ', { repeat: true });
     expect(q('[data-testid="last-action"]')?.textContent).toBe('');
-    q('[data-testid="open-handsfree"]')?.click();
-    flushSync();
+    openHandsFree(q);
     press(' ');
     expect(q('[data-testid="last-action"]')?.textContent).toBe('');
   });
@@ -103,7 +121,11 @@ describe('hands-free in the shell', () => {
     q('[data-tool-id="tuner"]')?.click();
     flushSync();
     expect(press(' ').defaultPrevented).toBe(false);
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    q('[data-testid="open-menu"]')?.click();
+    flushSync();
     expect(q('[data-testid="open-handsfree"]')).not.toBeNull();
+    vi.unstubAllGlobals();
   });
 
   it('keyboard availability follows the cascade (tool level wins over app)', async () => {
@@ -145,8 +167,7 @@ describe('hands-free in the shell', () => {
 describe('hands-free help', () => {
   it('lists keyboard shortcuts of the tool and the wake lock rule', () => {
     const { q } = render();
-    q('[data-testid="open-handsfree"]')?.click();
-    flushSync();
+    openHandsFree(q);
     expect(q('[data-testid="shortcut-toggle"]')?.textContent).toContain('Space');
     expect(q('[data-testid="shortcut-tempoUp"]')?.textContent).toContain('ArrowUp');
     expect(q('[data-testid="handsfree-wakelock"]')?.textContent).toContain('10 minutes');
@@ -155,8 +176,7 @@ describe('hands-free help', () => {
 
   it('learns a pedal key per tool and clears it', async () => {
     const { q, settings } = render();
-    q('[data-testid="open-handsfree"]')?.click();
-    flushSync();
+    openHandsFree(q);
     expect(q('[data-testid="pedal-key-toggle"]')?.textContent).toContain('Not set');
     q('[data-testid="pedal-learn-toggle"]')?.click();
     flushSync();
@@ -180,8 +200,7 @@ describe('hands-free help', () => {
 
   it('Escape while learning cancels without closing', () => {
     const { q } = render();
-    q('[data-testid="open-handsfree"]')?.click();
-    flushSync();
+    openHandsFree(q);
     q('[data-testid="pedal-learn-toggle"]')?.click();
     flushSync();
     press('Escape', {}, q('[data-testid="handsfree-help"]') as HTMLElement);

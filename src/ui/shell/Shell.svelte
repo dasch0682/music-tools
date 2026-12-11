@@ -57,13 +57,13 @@
     onScope?: (scope: SettingScope) => void;
     /** Called when a tool's tab is left (other tab, other preset, launch screen): stop its sound. */
     onToolLeft?: (toolId: string) => void;
-    /** Settings cascade; when given, the top bar opens the detailed settings menu (SPEC §5). */
+    /** Settings cascade; when given, the top-bar menu opens the detailed settings menu (SPEC §5). */
     settings?: SettingsApi | undefined;
-    /** Preset manager (T07); when given with `settings`, the top bar opens it. */
+    /** Preset manager (T07); when given with `settings`, the top-bar menu opens it. */
     presetsApi?: PresetsApi | undefined;
-    /** Storage for backup and restore (T09); when given, the top bar opens the backup dialog. */
+    /** Storage for backup and restore (T09); when given, the top-bar menu opens the backup dialog. */
     storage?: StorageApi | undefined;
-    /** Settings file and history (T27); when given, the top bar opens the settings file dialog. */
+    /** Settings file and history (T27); when given, the top-bar menu opens the settings file dialog. */
     settingsHistory?: SettingsHistoryApi | undefined;
     /** Shared audio engine, handed to tools through their context (T13, T15). */
     audio?: AudioCoreApi | undefined;
@@ -244,7 +244,9 @@
       )
         return;
       if (isTypingTarget(e.target)) return;
-      if ((e.target as Element | null)?.closest?.('[role="dialog"]')) return;
+      // Nor those in a dialog or in the open top-bar menu.
+      const target = e.target as Element | null;
+      if (target?.closest?.('[role="dialog"], [data-app-menu][data-open="true"]')) return;
       const scope = scopeFor(tool);
       const action = resolveAction(
         {
@@ -375,6 +377,7 @@
     {languages}
     {language}
     {t}
+    title={activeTool ? t(activeTool.nameKey) : undefined}
     {onSwitch}
     {onLanguage}
     onSettings={settings ? () => (settingsOpen = true) : undefined}

@@ -1,0 +1,110 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { flushSync, mount, unmount } from 'svelte';
+import { allTables, createTranslate } from '../../core/i18n';
+import AppMenu from './AppMenu.svelte';
+
+let app: ReturnType<typeof mount> | undefined;
+afterEach(() => {
+  if (app) unmount(app);
+  app = undefined;
+  document.body.innerHTML = '';
+  vi.unstubAllGlobals();
+});
+
+function render(extra: Record<string, unknown> = {}) {
+  const onSwitch = vi.fn();
+  const onHandsFree = vi.fn();
+  const onSettings = vi.fn();
+  app = mount(AppMenu, {
+    target: document.body,
+    props: {
+      presets: [{ id: 'p1', name: 'Guitar' }],
+      value: 'all',
+      t: createTranslate(() => 'en', allTables),
+      onSwitch,
+      onHandsFree,
+      onSettings,
+      ...extra,
+    },
+  });
+  flushSync();
+  return { onSwitch, onHandsFree, onSettings };
+}
+const q = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+const click = (id: string) => {
+  q(id)?.click();
+  flushSync();
+};
+const stubPointer = (fine: boolean) =>
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn((query: string) => ({ matches: fine && query === '(any-pointer: fine)' })),
+  );
+
+describe('AppMenu (T32)', () => {
+  it('has Hands-free with a fine pointer, and not in the DOM without one', () => {
+    stubPointer(true);
+    render();
+    click('open-menu');
+    expect(q('open-handsfree')).not.toBeNull();
+    click('open-menu');
+    stubPointer(false);
+    click('open-menu');
+    expect(q('open-handsfree')).toBeNull();
+    expect(q('open-settings')).not.toBeNull();
+  });
+
+  it('leaves Hands-free out where matchMedia does not exist', () => {
+    vi.stubGlobal('matchMedia', undefined);
+    render();
+    click('open-menu');
+    expect(q('open-handsfree')).toBeNull();
+  });
+
+  it('exposes aria-expanded, and Escape closes it and focuses the button', () => {
+    render();
+    const button = q('open-menu') as HTMLElement;
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    click('open-menu');
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    q('open-settings')?.focus();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    flushSync();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(q('open-settings')).toBeNull();
+    expect(document.activeElement).toBe(button);
+  });
+
+  it('offers only the items that have a handler, runs one and closes', () => {
+    const { onSettings } = render();
+    click('open-menu');
+    for (const id of ['open-presets', 'open-backup', 'open-settings-file', 'open-feedback']) {
+      expect(q(id), id).toBeNull();
+    }
+    click('open-settings');
+    expect(onSettings).toHaveBeenCalledOnce();
+    expect(q('app-menu')?.hidden).toBe(true);
+  });
+
+  it('switches view and marks the current one', () => {
+    const { onSwitch } = render();
+    click('open-menu');
+    expect(q('switch-all')?.getAttribute('aria-current')).toBe('page');
+    expect(q('switch-preset-p1')?.getAttribute('aria-current')).toBeNull();
+    click('switch-preset-p1');
+    expect(onSwitch).toHaveBeenCalledWith('preset:p1');
+  });
+
+  it('closes on a tap on the backdrop and when focus leaves it', () => {
+    render();
+    click('open-menu');
+    click('menu-backdrop');
+    expect(q('app-menu')?.hidden).toBe(true);
+    const outside = document.body.appendChild(document.createElement('button'));
+    click('open-menu');
+    q('open-settings')?.focus();
+    outside.focus();
+    flushSync();
+    expect(q('app-menu')?.hidden).toBe(true);
+  });
+});

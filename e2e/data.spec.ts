@@ -288,6 +288,7 @@ test('the by-hand benchmark of the phone checklist runs on a picked file', async
 
 test('settings show the data space, the real room left and both limits', async ({ page }) => {
   await startApp(page);
+  await page.getByTestId('open-menu').click();
   await page.getByTestId('open-settings').click();
   await expect(page.getByTestId('data-space')).toBeVisible();
   await expect(page.getByTestId('data-space-summary')).toContainText('Data: 0.0 MB of');
@@ -305,6 +306,7 @@ test('settings show the data space, the real room left and both limits', async (
   await space.blur();
   await expect(page.getByTestId('data-space-summary')).toContainText('of 300.0 MB');
   await page.reload();
+  await page.getByTestId('open-menu').click();
   await page.getByTestId('open-settings').click();
   await expect(page.getByTestId('data-space-summary')).toContainText('of 300.0 MB');
 });

@@ -3,6 +3,7 @@ import { startApp } from './helpers';
 
 test('the preset manager opens from the top bar and has no presets at first', async ({ page }) => {
   await startApp(page);
+  await page.getByTestId('open-menu').click();
   await page.getByTestId('open-presets').click();
   await expect(page.getByTestId('presets-screen')).toBeVisible();
   await expect(page.getByTestId('presets-empty')).toBeVisible();
