@@ -15,7 +15,7 @@ test('theme and text size change from the settings menu and survive a reload', a
   await expect(page).not.toHaveURL(/#/);
 
   await page.reload();
-  await expect(page.getByTestId('launch-all')).toBeVisible();
+  await expect(page.getByTestId('tabbar')).toBeVisible();
   await expect(html).toHaveAttribute('data-theme', 'dark');
   await expect(html).toHaveCSS('font-size', '20px');
 });

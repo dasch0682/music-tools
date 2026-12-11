@@ -11,8 +11,6 @@ import Probe from './TestTool.svelte';
 import MiniHost from './TestMiniHost.svelte';
 import TestMini from '../../core/tools/TestMini.svelte';
 import { allTables, createTranslate } from '../../core/i18n';
-import { defaultPreset } from './settings';
-import type { PresetSummary } from './types';
 
 const tool = (id: string): ToolDefinition => ({
   id,
@@ -33,7 +31,6 @@ const tools = ['tuner', 'metronome', 'drone'].map((id) =>
       }
     : tool(id),
 );
-const presets: PresetSummary[] = [{ id: 'p1', name: 'Guitar', toolIds: ['drone', 'tuner'] }];
 
 let app: ReturnType<typeof mount> | undefined;
 afterEach(() => {
@@ -51,7 +48,6 @@ function render(extra: Record<string, unknown> = {}) {
     target,
     props: {
       tools,
-      presets,
       languages: ['en', 'es', 'fr'],
       language: 'en',
       t: createTranslate(() => language, allTables),
@@ -80,7 +76,7 @@ const inMenu = (target: Element, id: string) => {
 };
 
 describe('Shell', () => {
-  it("gives a tab another tool's mini strip, in that tool's scope of the same preset (T21)", () => {
+  it("gives a tab another tool's mini strip, in that tool's scope (T21)", () => {
     const withMini = tools.map((x) =>
       x.id === 'drone'
         ? { ...x, mini: TestMini as never }
@@ -88,61 +84,31 @@ describe('Shell', () => {
           ? { ...x, component: MiniHost as never }
           : x,
     );
-    const { target } = render({ tools: withMini, defaultPresetId: 'p1' });
+    const { target } = render({ tools: withMini });
     click(q(target, '[data-tool-id="tuner"]'));
     const mini = q(target, '[data-testid="test-mini"]');
     expect(mini?.dataset.tool).toBe('drone');
     expect(mini?.dataset.host).toBe('tuner');
-    expect(JSON.parse(mini?.dataset.scope ?? '{}')).toEqual({ preset: 'p1', tool: 'drone' });
+    expect(JSON.parse(mini?.dataset.scope ?? '{}')).toEqual({ tool: 'drone' });
     expect(q(target, '[data-testid="mini-missing"]')?.textContent).toBe('no');
     expect(q(target, '[data-testid="mini-own"]')?.textContent).toBe('no');
   });
 
-  it('lists All tools and presets on the launch screen', () => {
+  it('opens on every tool as a tab, in order, with no launch screen (D31)', () => {
     const { target } = render();
-    expect(q(target, '[data-testid="launch-all"]')).not.toBeNull();
-    expect(q(target, '[data-testid="launch-preset-p1"]')?.textContent).toContain('Guitar');
-    expect(q(target, '[role="tablist"]')).toBeNull();
-  });
-
-  it('opens All tools with every tool as a tab, in order', () => {
-    const { target } = render();
-    click(q(target, '[data-testid="launch-all"]'));
-    const tabs = [...target.querySelectorAll('[role="tab"]')];
-    expect(tabs.map((t) => (t as HTMLElement).dataset.toolId)).toEqual([
-      'tuner',
-      'metronome',
-      'drone',
-    ]);
-    expect(q(target, '[data-testid="tool-panel"]')?.textContent).toContain('tuner');
-  });
-
-  it('opens a preset with its own tools and switches tabs', () => {
-    const { target } = render();
-    click(q(target, '[data-testid="launch-preset-p1"]'));
-    const tabs = [...target.querySelectorAll<HTMLElement>('[role="tab"]')];
-    expect(tabs.map((t) => t.dataset.toolId)).toEqual(['drone', 'tuner']);
-    click(tabs[1] ?? null);
-    expect(q(target, '[data-testid="tool-panel"]')?.textContent).toContain('tuner');
-  });
-
-  it('skips the launch screen with a default preset', () => {
-    const { target } = render({ defaultPresetId: 'p1' });
     expect(q(target, '[data-testid="launch-all"]')).toBeNull();
-    expect(target.querySelectorAll('[role="tab"]')).toHaveLength(2);
+    const tabs = [...target.querySelectorAll<HTMLElement>('[role="tab"]')];
+    expect(tabs.map((t) => t.dataset.toolId)).toEqual(['tuner', 'metronome', 'drone']);
+    expect(q(target, '[data-testid="tool-panel"]')?.textContent).toContain('tuner');
+    expect(inMenu(target, 'switch-all')).toBeNull();
   });
 
-  it('ignores a default preset that does not exist', () => {
-    const { target } = render({ defaultPresetId: 'gone' });
-    expect(q(target, '[data-testid="launch-all"]')).not.toBeNull();
-  });
-
-  it('switches preset from the top bar and reports the tool left', () => {
+  it('switches tabs and reports the tool left', () => {
     const onToolLeft = vi.fn();
-    const { target } = render({ defaultPresetId: 'p1', onToolLeft });
-    menu(target, 'switch-all');
-    expect(target.querySelectorAll('[role="tab"]')).toHaveLength(3);
-    expect(onToolLeft).toHaveBeenCalledWith('drone');
+    const { target } = render({ onToolLeft });
+    click(q(target, '[data-tool-id="drone"]'));
+    expect(q(target, '[data-testid="tool-panel"]')?.textContent).toContain('drone');
+    expect(onToolLeft).toHaveBeenCalledWith('tuner');
   });
 
   it('shows the quick language switch only with more than one language', () => {
@@ -157,98 +123,82 @@ describe('Shell', () => {
     expect(q(one.target, '[role="group"]')).toBeNull();
   });
 
-  it('names the tool on screen in the top bar, else the app (T32)', () => {
-    const { target } = render({ defaultPresetId: 'p1' });
+  it('names the tool on screen in the top bar (T32)', () => {
+    const { target } = render();
     const title = () => q(target, '[data-testid="topbar-title"]')?.textContent;
     const t = createTranslate(() => 'en', allTables);
-    expect(title()).toBe(t('drone.name'));
-    click(q(target, '[data-tool-id="tuner"]'));
     expect(title()).toBe(t('tuner.name'));
-    menu(target, 'switch-launch');
-    expect(title()).toBe('Music Training');
+    click(q(target, '[data-tool-id="drone"]'));
+    expect(title()).toBe(t('drone.name'));
   });
 
   it('keeps the tab bar horizontally scrollable', () => {
-    const { target } = render({ defaultPresetId: 'p1' });
+    const { target } = render();
     expect(q(target, '[role="tablist"]')).not.toBeNull();
     // Overflow styles live in TabBar.svelte; jsdom does not apply component CSS, so e2e checks it.
   });
 
   it('reports when a tool tab is shown', () => {
     const onToolShown = vi.fn();
-    const { target } = render({ onToolShown });
+    render({ onToolShown });
     flushSync();
-    expect(onToolShown).toHaveBeenLastCalledWith(false);
-    click(q(target, '[data-testid="launch-all"]'));
     expect(onToolShown).toHaveBeenLastCalledWith(true);
   });
 
-  describe('modes, presets and All tools (T07)', () => {
+  describe('modes and memories (T07, D31)', () => {
     function withPresets() {
       const settings = createSettingsEngine();
       settings.register(toolMode);
-      settings.register(defaultPreset);
       let n = 0;
       const api = createPresets({ settings, newId: () => `q${++n}` });
       return { settings, api };
     }
     const mode = (target: Element) => q(target, '[data-testid="mode"]')?.textContent;
+    const body = () => document.body;
 
-    it('All tools keeps the tool list locked: every tool, no edit controls', () => {
+    it('remembers a tool mode', () => {
       const { settings, api } = withPresets();
-      const { target } = render({ settings, presetsApi: api, presets: [] });
-      click(q(target, '[data-testid="launch-all"]'));
-      expect(target.querySelectorAll('[role="tab"]')).toHaveLength(3);
-      expect(inMenu(target, 'open-presets')).not.toBeNull();
-      // The only preset UI is the manager, which edits presets, never the All tools list.
-      menu(target, 'open-presets');
-      expect(q(document.body, '[data-testid="preset-row-q1"]')).toBeNull();
-      expect(target.querySelectorAll('[role="tab"]')).toHaveLength(3);
-    });
-
-    it('remembers a tool mode in All tools across a view change', () => {
-      const { settings, api } = withPresets();
-      const { target } = render({ settings, presetsApi: api, presets: [] });
-      click(q(target, '[data-testid="launch-all"]'));
+      const { target } = render({ settings, presetsApi: api });
       expect(mode(target)).toBe('a');
       click(q(target, '[data-testid="pick-mode-b"]'));
       expect(mode(target)).toBe('b');
-      menu(target, 'switch-launch');
-      click(q(target, '[data-testid="launch-all"]'));
-      expect(mode(target)).toBe('b');
       expect(settings.get(toolMode, { tool: 'tuner' })).toBe('b');
-    });
-
-    it('a preset keeps its own mode, saved from All tools, apart from All tools', async () => {
-      const { settings, api } = withPresets();
-      await settings.set(toolMode, 'tool', 'b', { tool: 'tuner' });
-      const p = await api.saveAs({ name: 'T', toolIds: ['tuner'], source: { kind: 'all' } });
-      const { target } = render({
-        settings,
-        presetsApi: api,
-        presets: [{ id: p.id, name: 'T', toolIds: ['tuner'] }],
-        defaultPresetId: p.id,
-      });
-      expect(mode(target)).toBe('b');
-      await settings.set(toolMode, 'tool', 'a', { tool: 'tuner' });
-      expect(settings.get(toolMode, { preset: p.id, tool: 'tuner' })).toBe('b');
     });
 
     it('ignores a stored mode the tool does not have', async () => {
       const { settings, api } = withPresets();
       await settings.set(toolMode, 'tool', 'zzz', { tool: 'tuner' });
-      const { target } = render({ settings, presetsApi: api, presets: [] });
-      click(q(target, '[data-testid="launch-all"]'));
+      const { target } = render({ settings, presetsApi: api });
       expect(mode(target)).toBe('a');
     });
 
-    it('goes back to the launch screen when the preset in use disappears', () => {
-      const { target } = render({ defaultPresetId: 'p1' });
-      expect(target.querySelectorAll('[role="tab"]')).toHaveLength(2);
-      if (app) unmount(app);
-      app = undefined;
-      const stillThere = render({ defaultPresetId: 'p1', presets: [] });
-      expect(q(stillThere.target, '[data-testid="launch-all"]')).not.toBeNull();
+    it('memorizes, then recalls a memory: the tool reloads its mode, the top bar names it', async () => {
+      const { settings, api } = withPresets();
+      const onToolLeft = vi.fn();
+      const { target } = render({ settings, presetsApi: api, onToolLeft });
+      click(q(target, '[data-testid="pick-mode-b"]'));
+      menu(target, 'open-presets');
+      const name = q(body(), '[data-testid="preset-name"]') as HTMLInputElement;
+      name.value = 'Practice';
+      name.dispatchEvent(new Event('input'));
+      flushSync();
+      click(q(body(), '[data-testid="preset-save"]'));
+      await new Promise((r) => setTimeout(r, 0));
+      flushSync();
+      expect(api.list().map((p) => [p.name, p.toolIds])).toEqual([
+        ['Practice', ['tuner', 'metronome', 'drone']],
+      ]);
+      click(q(body(), '[data-testid="presets-close"]'));
+      await settings.set(toolMode, 'tool', 'a', { tool: 'tuner' });
+      menu(target, 'open-presets');
+      click(q(body(), '[data-testid="preset-recall-q1"]'));
+      await new Promise((r) => setTimeout(r, 0));
+      flushSync();
+      expect(q(body(), '[data-testid="presets-screen"]')).toBeNull();
+      expect(mode(target)).toBe('b');
+      expect(settings.get(toolMode, { tool: 'tuner' })).toBe('b');
+      expect(q(target, '[data-testid="topbar-memory"]')?.textContent).toBe('Memory: Practice');
+      expect(onToolLeft).toHaveBeenCalledWith('tuner');
     });
   });
 

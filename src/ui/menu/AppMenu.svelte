@@ -1,37 +1,20 @@
 <script lang="ts">
   import type { Translate } from '../../core/i18n';
 
-  interface Preset {
-    id: string;
-    name: string;
-  }
   interface Props {
-    presets: readonly Preset[];
-    /** Current view: `launch`, `all`, or `preset:<id>`. */
-    value: string;
     t: Translate;
-    onSwitch: (value: string) => void;
     /** Each item below is left out of the menu when its handler is omitted. */
     onPresets?: (() => void) | undefined;
     /** Offered on every device, whatever the pointer type (SPEC §13 D28). */
     onHandsFree?: (() => void) | undefined;
     onSettings?: (() => void) | undefined;
   }
-  let { presets, value, t, onSwitch, onPresets, onHandsFree, onSettings }: Props = $props();
+  let { t, onPresets, onHandsFree, onSettings }: Props = $props();
 
   let open = $state(false);
   let root: HTMLElement | undefined = $state();
   let button: HTMLButtonElement | undefined = $state();
 
-  const views = $derived([
-    { value: 'launch', testid: 'switch-launch', label: t('menu.launch') },
-    { value: 'all', testid: 'switch-all', label: t('shell.launch.allTools') },
-    ...presets.map((p) => ({
-      value: `preset:${p.id}`,
-      testid: `switch-preset-${p.id}`,
-      label: p.name,
-    })),
-  ]);
   const items = $derived(
     [
       { testid: 'open-presets', label: t('presets.open'), run: onPresets },
@@ -106,19 +89,6 @@
     hidden={!open}
   >
     {#if open}
-      <ul aria-label={t('shell.topbar.presetSwitcher')}>
-        {#each views as view (view.value)}
-          <li>
-            <button
-              type="button"
-              class="item"
-              data-testid={view.testid}
-              aria-current={view.value === value ? 'page' : undefined}
-              onclick={() => activate(() => onSwitch(view.value))}>{view.label}</button
-            >
-          </li>
-        {/each}
-      </ul>
       <ul class="actions">
         {#each items as item (item.testid)}
           <li>
@@ -188,9 +158,6 @@
     margin: 0;
     padding: 0.25rem;
   }
-  .actions {
-    border-top: 1px solid var(--shell-border);
-  }
   .item {
     width: 100%;
     min-height: max(44px, 2.75rem);
@@ -200,10 +167,5 @@
     background: none;
     border: 0;
     border-left: 3px solid transparent;
-  }
-  .item[aria-current='page'] {
-    border-left-color: var(--shell-accent);
-    color: var(--shell-accent);
-    font-weight: 600;
   }
 </style>

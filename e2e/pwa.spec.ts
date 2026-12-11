@@ -20,6 +20,6 @@ test('works with the network off after the first load', async ({ page, context }
   await context.setOffline(true);
   await page.reload();
   await passFirstLaunch(page);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Music Training');
-  await expect(page.getByTestId('launch-all')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tuner');
+  await expect(page.getByTestId('tabbar')).toBeVisible();
 });

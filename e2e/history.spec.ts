@@ -2,18 +2,18 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test';
 import { openStorageDrawer, startApp } from './helpers';
 
-const ES = 'Todas las herramientas';
-const FR = 'Tous les outils';
-const EN = 'All tools';
+const ES = 'Afinador';
+const FR = 'Accordeur';
+const EN = 'Tuner';
 /** Current settings schema version (`SETTINGS_SCHEMA_VERSION` in src/core/schema/version.ts). */
-const SCHEMA = 11;
+const SCHEMA = 12;
 
 async function chooseLanguage(page: Page, code: 'es' | 'fr') {
   await page.goto('./');
   await page.getByTestId(`first-lang-${code}`).click();
   await page.getByTestId('first-next').click();
   await page.getByTestId('first-done').click();
-  await expect(page.getByTestId('launch-all')).toBeVisible();
+  await expect(page.getByTestId('tabbar')).toBeVisible();
 }
 
 /** A settings file made by another "device" (fresh browser context) in the given language. */
@@ -79,7 +79,7 @@ test('Accept as is moves settings between devices at once; Undo brings the old o
 }, info) => {
   const spanish = await settingsFileFrom(browser, info, 'es');
   await startApp(page);
-  await expect(page.getByTestId('launch-all')).toContainText(EN);
+  await expect(page.getByTestId('tabbar')).toContainText(EN);
 
   await openFileDialog(page);
   await chooseFile(page, spanish);
@@ -91,18 +91,18 @@ test('Accept as is moves settings between devices at once; Undo brings the old o
   await expect(page.getByTestId('sf-done')).toBeVisible();
   await page.getByTestId('sf-close').click();
   // Live: no reload needed.
-  await expect(page.getByTestId('launch-all')).toContainText(ES);
+  await expect(page.getByTestId('tabbar')).toContainText(ES);
 
   // The change is stored: it survives a reload.
   await page.reload();
-  await expect(page.getByTestId('launch-all')).toContainText(ES);
+  await expect(page.getByTestId('tabbar')).toContainText(ES);
 
   // Undo stays available after the reload, until the next "Accept as is".
   await openFileDialog(page);
   await page.getByTestId('sf-undo').click();
   await expect(page.getByTestId('sf-done')).toBeVisible();
   await page.getByTestId('sf-close').click();
-  await expect(page.getByTestId('launch-all')).toContainText(EN);
+  await expect(page.getByTestId('tabbar')).toContainText(EN);
 
   // No named entry was made by "Accept as is"; the safety snapshots are listed.
   await openManager(page);
@@ -126,7 +126,7 @@ test('Keep in history makes a named entry that survives a reload; going back tak
   await page.getByTestId('sf-apply').click();
   await expect(page.getByTestId('sf-done')).toBeVisible();
   await page.getByTestId('sf-close').click();
-  await expect(page.getByTestId('launch-all')).toContainText(ES);
+  await expect(page.getByTestId('tabbar')).toContainText(ES);
 
   // Replace it with French, accepted as is: the named entry stays.
   await openFileDialog(page);
@@ -135,10 +135,10 @@ test('Keep in history makes a named entry that survives a reload; going back tak
   await page.getByTestId('sf-apply').click();
   await expect(page.getByTestId('sf-done')).toBeVisible();
   await page.getByTestId('sf-close').click();
-  await expect(page.getByTestId('launch-all')).toContainText(FR);
+  await expect(page.getByTestId('tabbar')).toContainText(FR);
 
   await page.reload();
-  await expect(page.getByTestId('launch-all')).toContainText(FR);
+  await expect(page.getByTestId('tabbar')).toContainText(FR);
   await openManager(page);
   const named = page.locator('[data-testid="hm-item"][data-kind="named"]');
   await expect(named).toHaveCount(1);
@@ -155,7 +155,7 @@ test('Keep in history makes a named entry that survives a reload; going back tak
   );
   await page.getByTestId('hm-close').click();
   await page.getByTestId('sf-close').click();
-  await expect(page.getByTestId('launch-all')).toContainText(ES);
+  await expect(page.getByTestId('tabbar')).toContainText(ES);
 
   // The newest safety snapshot holds the French state: go back to it.
   await openManager(page);
@@ -167,7 +167,7 @@ test('Keep in history makes a named entry that survives a reload; going back tak
   await expect(page.getByTestId('hm-went')).toBeVisible();
   await page.getByTestId('hm-close').click();
   await page.getByTestId('sf-close').click();
-  await expect(page.getByTestId('launch-all')).toContainText(FR);
+  await expect(page.getByTestId('tabbar')).toContainText(FR);
 
   // Edit the name and comment.
   await openManager(page);
@@ -184,7 +184,7 @@ test('Keep in history makes a named entry that survives a reload; going back tak
   await expect(page.getByTestId('hm-named-empty')).toBeVisible();
   await page.getByTestId('hm-close').click();
   await page.getByTestId('sf-close').click();
-  await expect(page.getByTestId('launch-all')).toContainText(FR);
+  await expect(page.getByTestId('tabbar')).toContainText(FR);
 
   // Everything above was stored: after a reload the entry is still gone, the snapshots remain.
   await page.reload();
@@ -230,15 +230,15 @@ test('an older file is upgraded with a notice; a newer one is refused until "Loa
   await expect(page.getByTestId('sf-notices')).toContainText(`Upgraded from v0 to v${SCHEMA}`);
   await page.getByTestId('sf-apply').click();
   await expect(page.getByTestId('sf-done')).toBeVisible();
-  await expect(page.getByTestId('launch-all')).toContainText(ES);
+  await expect(page.getByTestId('tabbar')).toContainText(ES);
 
   // Back to English through undo, then try the newer file.
   await page.getByTestId('sf-undo').click();
-  await expect(page.getByTestId('launch-all')).toContainText(EN);
+  await expect(page.getByTestId('tabbar')).toContainText(EN);
   await chooseFile(page, newer);
   await expect(page.getByTestId('sf-refused')).toContainText('newer version');
   await expect(page.getByTestId('sf-apply')).toHaveCount(0);
-  await expect(page.getByTestId('launch-all')).toContainText(EN);
+  await expect(page.getByTestId('tabbar')).toContainText(EN);
   await page.getByTestId('sf-load-anyway').click();
   await expect(page.getByTestId('sf-notices')).toContainText('Made by a newer version');
   await expect(page.getByTestId('sf-notices')).toContainText(
@@ -246,7 +246,7 @@ test('an older file is upgraded with a notice; a newer one is refused until "Loa
   );
   await page.getByTestId('sf-apply').click();
   await expect(page.getByTestId('sf-done')).toBeVisible();
-  await expect(page.getByTestId('launch-all')).toContainText(ES);
+  await expect(page.getByTestId('tabbar')).toContainText(ES);
 });
 
 test('a file that is not a settings file changes nothing', async ({ page }, info) => {

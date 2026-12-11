@@ -47,6 +47,13 @@ export interface PresetsApi {
   rename(id: string, name: string): Promise<void>;
   /** Copy of the preset with all its settings, placed right after it. */
   duplicate(id: string, name: string): Promise<Preset>;
+  /**
+   * Load the memory (SPEC §13 D31): its tool values replace those of All tools for its tools
+   * (hands-free switches stay), and its Notes and tuning values are set for the whole app.
+   */
+  recall(id: string): Promise<void>;
+  /** Replace the memory's values with the current ones (as "Save as preset" from All tools). */
+  update(id: string): Promise<void>;
   /** Removes the preset and every cascade value scoped to it. */
   remove(id: string): Promise<void>;
   /** Move to `index` in the list (clamped). */

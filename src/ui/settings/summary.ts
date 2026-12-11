@@ -77,12 +77,6 @@ export function drawerSummary(drawer: DrawerId, input: SummaryInput): string {
               .map((code) => picked('core.language.enabled', code) ?? String(code))
               .join(', '),
           ),
-          ...part('core.defaultPreset', (id) => {
-            const name = id ? picked('core.defaultPreset', id) : undefined;
-            return name === undefined
-              ? t('settings.summary.noPreset')
-              : t('settings.summary.preset', { name });
-          }),
         ];
       case 'storage':
         return [];

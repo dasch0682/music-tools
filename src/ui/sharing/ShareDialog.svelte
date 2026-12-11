@@ -2,13 +2,7 @@
   import { onMount } from 'svelte';
   import { BASE_PATH } from '../../core/deploy';
   import type { Translate } from '../../core/i18n';
-  import {
-    SHARE_FILE_EXTENSION,
-    SHARE_FILE_TYPE,
-    makeLink,
-    payloadToFileText,
-    type SharePayload,
-  } from '../../core/sharing';
+  import { makeLink, type SharePayload } from '../../core/sharing';
 
   interface Props {
     payload: SharePayload;
@@ -39,16 +33,15 @@
       note = t('sharing.share.copyFailed');
     }
   }
-  function saveFile() {
-    const blob = new Blob([payloadToFileText(payload)], { type: SHARE_FILE_TYPE });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${payload.name.replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '') || 'preset'}${SHARE_FILE_EXTENSION}`;
-    document.body.append(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+  // The phone's share sheet (messages, mail…) when the browser has one (D31); else copy.
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  async function share() {
+    try {
+      await navigator.share({ title: payload.name, url: link });
+    } catch (e) {
+      // Closing the share sheet is not an error; anything else falls back to copying.
+      if (!(e instanceof DOMException && e.name === 'AbortError')) await copy();
+    }
   }
 
   let dialog: HTMLElement | undefined = $state();
@@ -81,9 +74,16 @@
           onfocus={(e) => e.currentTarget.select()}
         />
       </label>
-      <button type="button" data-testid="share-copy" onclick={() => void copy()}>
-        {t('sharing.share.copy')}
-      </button>
+      <div class="actions">
+        {#if canShare}
+          <button type="button" data-testid="share-send" onclick={() => void share()}>
+            {t('sharing.share.send')}
+          </button>
+        {/if}
+        <button type="button" data-testid="share-copy" onclick={() => void copy()}>
+          {t('sharing.share.copy')}
+        </button>
+      </div>
     {:else if ready}
       <p class="hint" data-testid="share-too-long">{t('sharing.share.tooLong')}</p>
     {/if}
@@ -91,9 +91,6 @@
       <p class="hint" role="status" data-testid="share-note">{note}</p>
     {/if}
     <div class="actions">
-      <button type="button" data-testid="share-file" onclick={saveFile}>
-        {t('sharing.share.file')}
-      </button>
       <button type="button" data-testid="share-close" onclick={onClose}>
         {t('sharing.share.close')}
       </button>

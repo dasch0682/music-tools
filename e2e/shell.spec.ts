@@ -13,10 +13,10 @@ test('first launch: pick default language, optional extras, then quick switch', 
   await page.getByTestId('first-next').click();
   await page.getByTestId('extra-lang-fr').check();
   await page.getByTestId('first-done').click();
-  await expect(page.getByTestId('launch-all')).toContainText('Todas las herramientas');
+  await expect(page.getByTestId('tabbar')).toContainText('Afinador');
   await expect(page.getByTestId('lang-en')).toHaveCount(0);
   await page.getByTestId('lang-fr').click();
-  await expect(page.getByTestId('launch-all')).toContainText('Tous les outils');
+  await expect(page.getByTestId('tabbar')).toContainText('Accordeur');
 });
 
 for (const [name, size] of [
@@ -37,7 +37,6 @@ for (const [name, size] of [
 
 test('tab bar scrolls sideways when tabs overflow', async ({ page }) => {
   await startApp(page);
-  await page.getByTestId('launch-all').click();
   // No tools are registered yet: inject overflowing tabs to check the bar's CSS.
   const scrolls = await page.getByTestId('tabbar').evaluate((bar) => {
     for (let i = 0; i < 20; i++) {
@@ -61,7 +60,7 @@ test('settings persist across reloads; the settings menu opens from the top bar'
   await page.getByTestId('first-lang-fr').click();
   await page.getByTestId('first-next').click();
   await page.getByTestId('first-done').click();
-  await expect(page.getByTestId('launch-all')).toContainText('Tous les outils');
+  await expect(page.getByTestId('tabbar')).toContainText('Accordeur');
   // Writes are persisted asynchronously: wait until the setup flag is stored before reloading.
   await expect
     .poll(() =>
@@ -89,7 +88,7 @@ test('settings persist across reloads; the settings menu opens from the top bar'
     .toBe(true);
   await page.reload();
   await expect(page.getByTestId('first-launch')).toHaveCount(0);
-  await expect(page.getByTestId('launch-all')).toContainText('Tous les outils');
+  await expect(page.getByTestId('tabbar')).toContainText('Accordeur');
   await page.getByTestId('open-menu').click();
   await page.getByTestId('open-settings').click();
   await expect(page.getByTestId('settings-screen')).toBeVisible();

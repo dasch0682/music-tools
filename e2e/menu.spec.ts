@@ -18,7 +18,7 @@ async function startWith(page: Page, lang: string, extras: string[]) {
   await page.getByTestId('first-next').click();
   for (const code of extras) await page.getByTestId(`extra-lang-${code}`).check();
   await page.getByTestId('first-done').click();
-  await expect(page.getByTestId('launch-all')).toBeVisible();
+  await expect(page.getByTestId('tabbar')).toBeVisible();
 }
 
 async function size(target: Locator) {
@@ -41,9 +41,8 @@ test('the top bar is at most 56px high and names the tool on screen', async ({
 }, testInfo) => {
   await startWith(page, 'en', ['es', 'fr']);
   const title = page.getByTestId('topbar-title');
-  await expect(title).toHaveText('Music Training');
+  await expect(title).toHaveText('Tuner');
   expect(await barHeight(page)).toBeLessThanOrEqual(56);
-  await page.getByTestId('launch-all').tap();
   for (const name of ['Tuner', 'Metronome', 'Drone']) {
     await page.getByRole('tab', { name }).tap();
     await expect(title).toHaveText(name);
@@ -52,13 +51,11 @@ test('the top bar is at most 56px high and names the tool on screen', async ({
   await page.getByRole('tab', { name: 'Metronome' }).tap();
   await shot(page, testInfo, 't32-1-top-bar');
 
-  // Also with the largest text size (an app setting: changed from the start screen).
-  await twoTaps(page, 'switch-launch');
+  // Also with the largest text size (an app setting).
   await twoTaps(page, 'open-settings');
   await openDrawer(page, 'display');
   await page.locator('#setting-core-textSize').selectOption({ label: 'Extra large' });
   await page.getByTestId('settings-close').tap();
-  await page.getByTestId('launch-all').tap();
   await page.getByRole('tab', { name: 'Metronome' }).tap();
   expect(await barHeight(page)).toBeLessThanOrEqual(56);
   const overflow = await page.evaluate(
@@ -73,7 +70,6 @@ test('every action of the old toolbar takes 2 taps, the language switch 1', asyn
 }, testInfo) => {
   await startWith(page, 'en', ['fr']);
 
-  await twoTaps(page, 'switch-all');
   await expect(page.getByTestId('tool-panel')).toBeVisible();
 
   const dialogs = [
@@ -90,20 +86,15 @@ test('every action of the old toolbar takes 2 taps, the language switch 1', asyn
     await expect(page.getByTestId(dialog)).toHaveCount(0);
   }
 
-  // The view switcher also reaches a saved preset and the start screen.
+  // A memory is recalled in two taps after the menu (D31).
   await twoTaps(page, 'open-presets');
   await page.getByTestId('preset-name').fill('Warm-up');
   await page.getByTestId('preset-save').tap();
   await expect(page.getByTestId('presets-list')).toContainText('Warm-up');
-  await page.getByTestId('presets-close').tap();
-  await twoTaps(page, 'switch-launch');
-  await expect(page.getByTestId('launch-all')).toBeVisible();
+  await page.locator('[data-testid^="preset-recall-"]').tap();
+  await expect(page.getByTestId('presets-screen')).toHaveCount(0);
+  await expect(page.getByTestId('topbar-memory')).toHaveText('Memory: Warm-up');
   await page.getByTestId('open-menu').tap();
-  const preset = page.getByTestId('app-menu').getByRole('button', { name: 'Warm-up' });
-  await preset.tap();
-  await expect(page.getByTestId('tool-panel')).toBeVisible();
-  await page.getByTestId('open-menu').tap();
-  await expect(preset).toHaveAttribute('aria-current', 'page');
 
   // One tap switches the language, even with the menu open.
   await page.getByTestId('lang-fr').tap();
@@ -115,15 +106,14 @@ test('every action of the old toolbar takes 2 taps, the language switch 1', asyn
 
 test('menu button and items are at least 44x44px', async ({ page }, testInfo) => {
   await startWith(page, 'en', ['es', 'fr']);
-  await page.getByTestId('launch-all').tap();
   await page.getByTestId('open-menu').tap();
   const targets = [
     page.getByTestId('open-menu'),
     ...(await page.getByTestId('app-menu').getByRole('button').all()),
     ...(await page.locator('header.topbar [data-testid^="lang-"]').all()),
   ];
-  // Menu button, 2 views, 3 actions, 3 languages.
-  expect(targets).toHaveLength(9);
+  // Menu button, 3 actions, 3 languages.
+  expect(targets).toHaveLength(7);
   for (const target of targets) {
     const box = await size(target);
     const name = (await target.getAttribute('data-testid')) ?? '';
@@ -141,7 +131,6 @@ test('keyboard: Tab moves through the items, Enter activates, Escape returns to 
   page,
 }, testInfo) => {
   await startApp(page);
-  await page.getByTestId('launch-all').tap();
   await page.getByRole('tab', { name: 'Metronome' }).tap();
   const button = page.getByTestId('open-menu');
   await expect(button).toHaveAttribute('aria-expanded', 'false');
@@ -149,13 +138,7 @@ test('keyboard: Tab moves through the items, Enter activates, Escape returns to 
   await page.keyboard.press('Enter');
   await expect(button).toHaveAttribute('aria-expanded', 'true');
 
-  for (const item of [
-    'switch-launch',
-    'switch-all',
-    'open-presets',
-    'open-handsfree',
-    'open-settings',
-  ]) {
+  for (const item of ['open-presets', 'open-handsfree', 'open-settings']) {
     await page.keyboard.press('Tab');
     await expect(page.getByTestId(item)).toBeFocused();
   }
@@ -177,7 +160,6 @@ test('Hands-free is in the menu whatever the pointer type (T42, SPEC §13 D28)',
   page,
 }, testInfo) => {
   await startApp(page);
-  await page.getByTestId('launch-all').tap();
   await page.getByTestId('open-menu').tap();
   await expect(page.getByTestId('open-settings')).toBeVisible();
   await expect(page.getByTestId('open-handsfree')).toHaveCount(1);
@@ -187,10 +169,9 @@ test('Hands-free is in the menu whatever the pointer type (T42, SPEC §13 D28)',
 for (const lang of ['en', 'fr', 'es']) {
   test(`menu labels are not truncated in ${lang}`, async ({ page }, testInfo) => {
     await startWith(page, lang, []);
-    await page.getByTestId('launch-all').tap();
     await page.getByTestId('open-menu').tap();
     const items = await page.getByTestId('app-menu').getByRole('button').all();
-    expect(items).toHaveLength(5);
+    expect(items).toHaveLength(3);
     for (const item of items) {
       const fits = await item.evaluate(
         (el) =>

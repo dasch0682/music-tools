@@ -1,63 +1,65 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { Translate } from '../../core/i18n';
-  import type { Preset, PresetSource, PresetsApi } from '../../core/presets';
+  import type { Preset, PresetsApi } from '../../core/presets';
   import type { SettingsApi } from '../../core/settings';
-  import { buildPayload, buildPresetPayload, type SharePayload } from '../../core/sharing';
-  import { ImportDialog, ShareDialog } from '../sharing';
-  import { defaultPreset } from '../shell/settings';
+  import { buildPresetPayload, type SharePayload } from '../../core/sharing';
+  import { ShareDialog } from '../sharing';
 
+  /**
+   * Memories (SPEC §13 D31): a snapshot of every tool's values, recalled in one tap. Stored as
+   * presets with every tool; "Memorize" copies from the tools, "Recall" copies back.
+   */
   interface Props {
     api: PresetsApi;
     settings: SettingsApi;
-    /** Every registered tool (names for the checkboxes), in "All tools" order. */
+    /** Every registered tool, in tab order: a memory records them all. */
     tools: readonly { id: string; nameKey: string }[];
-    /** Where "Save as preset" copies from: All tools, or the preset being used. */
-    source: PresetSource;
-    /** Tools of the current view; ticked by default in the save form. */
-    currentToolIds: readonly string[];
     t: Translate;
+    /** Name of the memory recalled last, marked in the list. */
+    recalled?: string | undefined;
+    /** Called after a memory was recalled, so the tools reload its values. */
+    onRecalled?: (name: string) => void;
     onClose: () => void;
   }
-  let { api, settings, tools, source, currentToolIds, t, onClose }: Props = $props();
+  let { api, settings, tools, t, recalled, onRecalled, onClose }: Props = $props();
 
   let presets: Preset[] = $state([]);
   onMount(() => api.subscribe((list) => (presets = list)));
 
-  // svelte-ignore state_referenced_locally
-  let defaultId = $state(settings.get(defaultPreset));
-  // Only an existing preset can be the default; anything else means "show the launch screen".
-  const defaultValue = $derived(presets.some((p) => p.id === defaultId) ? defaultId : '');
-  function pickDefault(id: string) {
-    defaultId = id;
-    void settings.set(defaultPreset, 'app', id);
-  }
-
   let error = $state('');
-  async function run(job: () => Promise<unknown>) {
+  let done = $state('');
+  async function run(job: () => Promise<unknown>, message = '') {
     error = '';
+    done = '';
     try {
       await job();
+      done = message;
     } catch {
       error = t('presets.error');
     }
   }
 
-  // Save form.
+  // Memorize form.
   let name = $state('');
-  // svelte-ignore state_referenced_locally
-  let picked = $state<string[]>(currentToolIds.length > 0 ? [...currentToolIds] : []);
-  const sourceName = $derived(
-    source.kind === 'all' ? '' : (presets.find((p) => p.id === source.id)?.name ?? ''),
-  );
-  const canSave = $derived(name.trim() !== '' && picked.length > 0);
+  const canSave = $derived(name.trim() !== '');
   async function save() {
     if (!canSave) return;
-    const toolIds = tools.filter((tool) => picked.includes(tool.id)).map((tool) => tool.id);
-    await run(async () => {
-      await api.saveAs({ name, toolIds, source });
-      name = '';
-    });
+    const saved = name.trim();
+    await run(
+      async () => {
+        await api.saveAs({ name, toolIds: tools.map((x) => x.id), source: { kind: 'all' } });
+        name = '';
+      },
+      t('presets.saved', { name: saved }),
+    );
+  }
+  async function recall(p: Preset) {
+    await run(() => api.recall(p.id));
+    if (!error) {
+      onRecalled?.(p.name);
+      onClose();
+    }
   }
 
   // Row actions. `editing` = rename in progress, `deleting` = waiting for the confirmation.
@@ -76,27 +78,11 @@
   }
   async function confirmDelete(id: string) {
     deleting = undefined;
-    await run(async () => {
-      await api.remove(id);
-      if (settings.get(defaultPreset) === id) await settings.set(defaultPreset, 'app', '');
-      if (defaultId === id) defaultId = '';
-    });
+    await run(() => api.remove(id));
   }
 
-  // Sharing (T08): link / file export of a preset or of the current configuration, and import.
+  // Sharing (T08, D31): a link to a memory.
   let sharing: SharePayload | undefined = $state();
-  let importing = $state(false);
-  function shareCurrent() {
-    const name = source.kind === 'all' ? t('shell.launch.allTools') : sourceName;
-    sharing = buildPayload(settings, {
-      name,
-      toolIds:
-        picked.length > 0
-          ? tools.filter((x) => picked.includes(x.id)).map((x) => x.id)
-          : [...currentToolIds],
-      source,
-    });
-  }
 
   let dialog: HTMLElement | undefined = $state();
   $effect(() => {
@@ -127,11 +113,7 @@
 
     <section aria-labelledby="presets-save-title">
       <h3 id="presets-save-title">{t('presets.save.title')}</h3>
-      <p class="hint">
-        {source.kind === 'all'
-          ? t('presets.save.fromAll')
-          : t('presets.save.fromPreset', { name: sourceName })}
-      </p>
+      <p class="hint">{t('presets.save.hint')}</p>
       <form
         onsubmit={(e) => {
           e.preventDefault();
@@ -142,35 +124,13 @@
           <span>{t('presets.save.name')}</span>
           <input data-testid="preset-name" type="text" bind:value={name} autocomplete="off" />
         </label>
-        <fieldset>
-          <legend>{t('presets.save.tools')}</legend>
-          {#each tools as tool (tool.id)}
-            <label class="check">
-              <input
-                type="checkbox"
-                data-testid={`preset-tool-${tool.id}`}
-                value={tool.id}
-                bind:group={picked}
-              />
-              <span>{t(tool.nameKey)}</span>
-            </label>
-          {/each}
-        </fieldset>
         <button type="submit" data-testid="preset-save" disabled={!canSave}
           >{t('presets.save.button')}</button
         >
       </form>
-      <div class="actions left">
-        <button
-          type="button"
-          data-testid="share-current"
-          disabled={picked.length === 0}
-          onclick={shareCurrent}>{t('sharing.share.current')}</button
-        >
-        <button type="button" data-testid="import-open" onclick={() => (importing = true)}
-          >{t('sharing.import.button')}</button
-        >
-      </div>
+      {#if done}
+        <p class="hint" role="status" data-testid="presets-done">{done}</p>
+      {/if}
     </section>
 
     <section aria-labelledby="presets-list-title">
@@ -208,8 +168,15 @@
                   >
                 </form>
               {:else}
-                <strong class="pname">{p.name}</strong>
-                <span class="hint">{t('shell.launch.toolCount', { count: p.toolIds.length })}</span>
+                <button
+                  type="button"
+                  class="pname"
+                  data-testid={`preset-recall-${p.id}`}
+                  aria-current={p.name === recalled ? 'true' : undefined}
+                  onclick={() => void recall(p)}
+                  ><strong>{p.name}</strong>
+                  <span class="hint">{t('presets.row.recall')}</span></button
+                >
               {/if}
               {#if deleting === p.id}
                 <div class="actions">
@@ -243,6 +210,13 @@
                   >
                   <button
                     type="button"
+                    data-testid={`preset-update-${p.id}`}
+                    onclick={() =>
+                      void run(() => api.update(p.id), t('presets.updated', { name: p.name }))}
+                    >{t('presets.row.update')}</button
+                  >
+                  <button
+                    type="button"
                     data-testid={`preset-share-${p.id}`}
                     onclick={() => (sharing = buildPresetPayload(settings, p))}
                     >{t('sharing.share.button')}</button
@@ -251,14 +225,6 @@
                     type="button"
                     data-testid={`preset-rename-${p.id}`}
                     onclick={() => startRename(p)}>{t('presets.row.rename')}</button
-                  >
-                  <button
-                    type="button"
-                    data-testid={`preset-duplicate-${p.id}`}
-                    onclick={() =>
-                      void run(() =>
-                        api.duplicate(p.id, t('presets.row.copyName', { name: p.name })),
-                      )}>{t('presets.row.duplicate')}</button
                   >
                   <button
                     type="button"
@@ -275,31 +241,11 @@
         </ul>
       {/if}
     </section>
-
-    <section aria-labelledby="presets-default-title">
-      <h3 id="presets-default-title">{t('presets.default.title')}</h3>
-      <label class="field">
-        <span class="hint">{t('presets.default.hint')}</span>
-        <select
-          data-testid="preset-default"
-          value={defaultValue}
-          onchange={(e) => pickDefault(e.currentTarget.value)}
-        >
-          <option value="">{t('presets.default.none')}</option>
-          {#each presets as p (p.id)}
-            <option value={p.id}>{p.name}</option>
-          {/each}
-        </select>
-      </label>
-    </section>
   </div>
 </div>
 
 {#if sharing}
   <ShareDialog payload={sharing} {t} onClose={() => (sharing = undefined)} />
-{/if}
-{#if importing}
-  <ImportDialog presets={api} {settings} {tools} {t} onClose={() => (importing = false)} />
 {/if}
 
 <style>
@@ -355,20 +301,6 @@
     gap: 0.25rem;
     width: 100%;
   }
-  fieldset {
-    margin: 0;
-    padding: 0.4rem 0.6rem;
-    border: 1px solid var(--shell-border);
-    border-radius: 0.5rem;
-    width: 100%;
-    box-sizing: border-box;
-  }
-  .check {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 2.5rem;
-  }
   .rows {
     list-style: none;
     margin: 0;
@@ -387,16 +319,20 @@
     border-radius: 0.5rem;
   }
   .pname {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 44px;
+    text-align: left;
     overflow-wrap: anywhere;
+  }
+  .pname[aria-current='true'] {
+    border-color: var(--shell-accent);
   }
   .inline {
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-  }
-  .actions.left {
-    margin-left: 0;
-    margin-top: 0.5rem;
   }
   .actions {
     display: flex;
@@ -406,7 +342,6 @@
     margin-left: auto;
   }
   input[type='text'],
-  select,
   button {
     min-height: 2.5rem;
     font: inherit;
@@ -425,10 +360,6 @@
     width: auto;
     flex: 1 1 10rem;
   }
-  input[type='checkbox'] {
-    width: 1.25rem;
-    height: 1.25rem;
-  }
   button {
     cursor: pointer;
   }
@@ -437,7 +368,6 @@
     cursor: default;
   }
   input:focus-visible,
-  select:focus-visible,
   button:focus-visible {
     outline: 2px solid var(--shell-accent);
     outline-offset: 1px;

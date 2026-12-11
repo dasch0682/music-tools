@@ -26,11 +26,12 @@ no account, no server, no tracking.
 
 ### App
 
-- Launch screen with **All tools** and saved **presets**; tools as bottom tabs that scroll
-  sideways; leaving a tab stops its sound.
-- Presets: save from the current set-up, rename, duplicate, delete, reorder; default preset to
-  skip the launch screen; share a preset by link (nothing is sent to a server) or by file.
-- Settings cascade (app, preset, tool), with a settings home that groups one drawer per tool
+- Opens straight on the tools, as bottom tabs that scroll sideways; leaving a tab stops its
+  sound.
+- **Memories**: save the current settings of every tool under a name, recall them in one tap,
+  update, rename, reorder, delete; share one by link through the phone's share sheet (nothing
+  is sent to a server).
+- Settings cascade (app, tool), with a settings home that groups one drawer per tool
   and per area (a link such as `#/settings/display` opens one; Back goes up); main-screen and **More**
   features can be shown or hidden; basics shown, the rest under **More** (Metronome and Tuner:
   in each tool's **Advanced settings** panel, always shown there).

@@ -36,15 +36,16 @@ export const hasScopeSelector = (drawer: DrawerId): boolean =>
   isToolDrawer(drawer) || COMMON_DRAWERS.includes(drawer);
 
 /**
- * Scopes offered in a drawer, in display order. Tool drawers: Whole app, plus Preset X when
- * preset X is open and holds the tool, or All tools in the All tools view. Common drawers: Whole
- * app, plus Preset X when a preset is open. App-only drawers: none.
+ * Scopes offered in a drawer, in display order. Since D31 the app has one view (All tools), so a
+ * drawer offers one scope and shows no selector: tool drawers All tools (the tool's values),
+ * common drawers Whole app. A preset view (no longer opened) keeps the D25 choices: Whole app,
+ * plus Preset X (tool drawers: when preset X holds the tool). App-only drawers: none.
  */
 export function scopeChoices(drawer: DrawerId, view: SettingsView): ScopeChoice[] {
   if (!hasScopeSelector(drawer)) return [];
   if (!isToolDrawer(drawer)) return view.preset !== undefined ? ['app', 'preset'] : ['app'];
   if (view.preset !== undefined) return view.tools.includes(drawer) ? ['app', 'preset'] : ['app'];
-  return view.tools.length > 0 ? ['app', 'all'] : ['app'];
+  return view.tools.length > 0 ? ['all'] : ['app'];
 }
 
 /** The current view's scope when the drawer offers it, else Whole app. */

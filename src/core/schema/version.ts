@@ -19,9 +19,10 @@
  * additional languages with the ordered list of enabled languages incl. the default (D16).
  * Version 10 removes the visibility switches of the Tuner's and Metronome's Advanced settings
  * panel controls (D27). Version 11 removes the Recorder and Looper feature switches and the data
- * limits: the app keeps only the Tuner, the Metronome and the Drone.
+ * limits: the app keeps only the Tuner, the Metronome and the Drone. Version 12 removes the
+ * default preset: presets become memories and the app opens on its tools (D31).
  */
-export const SETTINGS_SCHEMA_VERSION = 11;
+export const SETTINGS_SCHEMA_VERSION = 12;
 
 /** Version of this app (`package.json`), recorded in every settings payload. */
 export const APP_VERSION: string = __APP_VERSION__;

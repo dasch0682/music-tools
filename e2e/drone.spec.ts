@@ -30,7 +30,6 @@ test('drone sounds the picked note with its sound type and stops on leaving the 
     };
   });
   await startApp(page);
-  await page.getByTestId('launch-all').click();
   await page.getByRole('tab', { name: 'Drone' }).click();
   await expect(page.getByTestId('drone')).toBeVisible();
 

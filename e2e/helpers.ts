@@ -7,7 +7,7 @@ import { expect, type Page } from '@playwright/test';
 export async function passFirstLaunch(page: Page) {
   await page.getByTestId('first-next').click();
   await page.getByTestId('first-done').click();
-  await expect(page.getByTestId('launch-all')).toBeVisible();
+  await expect(page.getByTestId('tabbar')).toBeVisible();
 }
 
 export async function startApp(page: Page) {

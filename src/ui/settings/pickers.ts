@@ -1,6 +1,5 @@
-import { LANGUAGES, enabledLanguagesSetting, language, type Translate } from '../../core/i18n';
+import { LANGUAGES, enabledLanguagesSetting, language } from '../../core/i18n';
 import type { SettingDef } from '../../core/settings';
-import { defaultPreset } from '../shell/settings';
 
 /** One choice of a picker. `label` is shown as is (already translated, or a name). */
 export interface PickerOption {
@@ -29,25 +28,15 @@ export type Pickers = Readonly<Record<string, Picker>>;
 
 /**
  * Pickers of the core settings that need one (SPEC §13 D6, D16): the enabled languages (several,
- * in their stored order) with the default language marked among them, and the default preset
- * (none, or one of the existing presets by name). Language names come from code, not
+ * in their stored order) with the default language marked among them. Language names come from code, not
  * translations (SPEC §4).
  */
-export function corePickers(input: {
-  presets: readonly { id: string; name: string }[];
-  t: Translate;
-}): Pickers {
+export function corePickers(): Pickers {
   return {
     [enabledLanguagesSetting.id]: {
       multiple: true,
       options: LANGUAGES.map((l) => ({ value: l.code, label: l.name })),
       marker: { setting: language, labelKey: 'core.i18n.settings.defaultMarker' },
-    },
-    [defaultPreset.id]: {
-      options: [
-        { value: '', label: input.t('settings.picker.noPreset') },
-        ...input.presets.map((p) => ({ value: p.id, label: p.name })),
-      ],
     },
   };
 }

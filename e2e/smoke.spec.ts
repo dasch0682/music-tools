@@ -5,6 +5,6 @@ test('app loads under /music-tools/', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await startApp(page);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Music Training');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tuner');
   expect(errors).toEqual([]);
 });

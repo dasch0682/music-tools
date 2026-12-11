@@ -12,8 +12,8 @@
     /** Registered tools: only these can be imported; names for the preview. */
     tools: readonly { id: string; nameKey: string }[];
     t: Translate;
-    /** Link, fragment or file text to preview at once (e.g. the page's `#share=…`). */
-    initialText?: string | undefined;
+    /** Link or fragment to preview at once (the page's `#share=…`; D31: no paste, no file). */
+    initialText: string;
     onClose: () => void;
     /**
      * Settings history (T27): a safety snapshot of the settings and presets is taken before the
@@ -25,7 +25,6 @@
   }
   let { presets, settings, tools, t, initialText, onClose, history, onImported }: Props = $props();
 
-  let text = $state('');
   let checked: CheckedShare | undefined = $state();
   let name = $state('');
   let error = $state('');
@@ -52,15 +51,6 @@
       error = t(`sharing.import.error.${code}`);
     }
   }
-  async function onFile(e: Event) {
-    const file = (e.currentTarget as HTMLInputElement).files?.[0];
-    if (!file) return;
-    try {
-      await preview(await file.text());
-    } catch {
-      error = t('sharing.import.error.format');
-    }
-  }
   async function confirm() {
     if (!checked || name.trim() === '') return;
     try {
@@ -75,10 +65,7 @@
   }
 
   onMount(() => {
-    if (initialText) {
-      text = initialText;
-      void preview(initialText);
-    }
+    void preview(initialText);
   });
   let dialog: HTMLElement | undefined = $state();
   $effect(() => {
@@ -105,30 +92,6 @@
         {t('sharing.share.close')}
       </button>
     {:else}
-      <form
-        onsubmit={(e) => {
-          e.preventDefault();
-          void preview(text);
-        }}
-      >
-        <label class="field">
-          <span>{t('sharing.import.paste')}</span>
-          <input data-testid="import-text" type="text" autocomplete="off" bind:value={text} />
-        </label>
-        <button type="submit" data-testid="import-preview" disabled={text.trim() === ''}>
-          {t('sharing.import.pasteButton')}
-        </button>
-      </form>
-      <label class="field">
-        <span>{t('sharing.import.file')}</span>
-        <input
-          data-testid="import-file"
-          type="file"
-          accept=".json,application/json"
-          onchange={(e) => void onFile(e)}
-        />
-      </label>
-
       {#if error}
         <p class="error" role="alert" data-testid="import-error">{error}</p>
       {/if}
@@ -227,7 +190,6 @@
     margin: 0 0 0.4rem;
     font-size: 1rem;
   }
-  form,
   section {
     display: flex;
     flex-direction: column;

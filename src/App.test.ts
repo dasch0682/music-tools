@@ -23,24 +23,24 @@ const click = (el: HTMLElement | null) => {
 };
 
 describe('App', () => {
-  it('runs the first-launch language flow, then shows the launch screen in that language', () => {
+  it('runs the first-launch language flow, then shows the tools in that language', () => {
     const target = document.createElement('div');
     document.body.append(target);
     app = mount(App, { target, props: stubProps() });
     flushSync();
     expect(q(target, 'first-launch')).not.toBeNull();
-    expect(q(target, 'launch-all')).toBeNull();
+    expect(q(target, 'tabbar')).toBeNull();
     click(q(target, 'first-lang-es'));
     click(q(target, 'first-next'));
     click(q(target, 'extra-lang-fr'));
     click(q(target, 'first-done'));
-    expect(q(target, 'launch-all')?.textContent).toContain('Todas las herramientas');
+    expect(q(target, 'tabbar')?.textContent).toContain('Afinador');
     // Quick switch shows the enabled languages only: ES (default) and FR.
     expect(q(target, 'lang-es')).not.toBeNull();
     expect(q(target, 'lang-fr')).not.toBeNull();
     expect(q(target, 'lang-en')).toBeNull();
     click(q(target, 'lang-fr'));
-    expect(q(target, 'launch-all')?.textContent).toContain('Tous les outils');
+    expect(q(target, 'tabbar')?.textContent).toContain('Accordeur');
   });
 
   it('sets the page language (<html lang>) to the language shown', () => {
@@ -65,7 +65,7 @@ describe('App', () => {
     flushSync();
     click(q(target, 'first-next'));
     click(q(target, 'first-done'));
-    expect(q(target, 'launch-all')).not.toBeNull();
+    expect(q(target, 'tabbar')).not.toBeNull();
     expect(q(target, 'lang-en')).toBeNull();
   });
 
@@ -81,7 +81,7 @@ describe('App', () => {
     app = mount(App, { target, props: { settings, presets: createPresets({ settings }) } });
     flushSync();
     expect(q(target, 'first-launch')).toBeNull();
-    expect(q(target, 'launch-all')?.textContent).toContain('Tous les outils');
+    expect(q(target, 'tabbar')?.textContent).toContain('Accordeur');
   });
 
   it('opens the detailed settings menu from the top bar', () => {
@@ -117,7 +117,7 @@ describe('App', () => {
     radio.dispatchEvent(new Event('change', { bubbles: true }));
     flushSync();
     click(q(target, 'settings-close'));
-    expect(q(target, 'launch-all')?.textContent).toContain('Todas las herramientas');
+    expect(q(target, 'tabbar')?.textContent).toContain('Afinador');
     // es was not enabled: marking it enabled it, English stays enabled.
     expect(q(target, 'lang-en')).not.toBeNull();
     expect(q(target, 'lang-es')).not.toBeNull();
@@ -136,13 +136,13 @@ describe('App', () => {
     ]);
     flushSync();
     expect(q(target, 'first-launch')).toBeNull();
-    expect(q(target, 'launch-all')?.textContent).toContain('Todas las herramientas');
+    expect(q(target, 'tabbar')?.textContent).toContain('Afinador');
     settings.reload([
       { id: 'core.language', level: 'app', scope: {}, value: 'fr' },
       { id: 'core.language.setupDone', level: 'app', scope: {}, value: true },
     ]);
     flushSync();
-    expect(q(target, 'launch-all')?.textContent).toContain('Tous les outils');
+    expect(q(target, 'tabbar')?.textContent).toContain('Accordeur');
   });
 
   it('quick switch moves the default and keeps every other language enabled (SPEC §13 D16)', () => {
@@ -169,7 +169,7 @@ describe('App', () => {
     click(q(target, 'lang-fr'));
     expect(settings.get('core.language')).toBe('fr');
     expect(settings.get('core.language.enabled')).toEqual(['es', 'fr']);
-    expect(q(target, 'launch-all')?.textContent).toContain('Tous les outils');
+    expect(q(target, 'tabbar')?.textContent).toContain('Accordeur');
     // Same order, only the cursor moved.
     expect(buttons()).toEqual([
       ['lang-es', 'false'],

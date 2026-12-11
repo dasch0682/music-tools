@@ -71,13 +71,12 @@ async function setUp(page: Page, lang: Lang) {
   await page.getByTestId(`first-lang-${lang}`).tap();
   await page.getByTestId('first-next').tap();
   await page.getByTestId('first-done').tap();
-  await expect(page.getByTestId('launch-all')).toBeVisible();
+  await expect(page.getByTestId('tabbar')).toBeVisible();
   await expect.poll(() => stored(page, 'core.language.setupDone')).toBe(true);
   await page.reload();
 }
 
 async function openTool(page: Page, tool: Tool, lang: Lang) {
-  await page.getByTestId('launch-all').tap();
   await page.getByRole('tab', { name: TOOLS[tool].names[lang] }).tap();
   await expect(page.getByTestId('tool-panel')).toBeVisible();
 }
@@ -137,7 +136,6 @@ test('other controls are gone from the main views and reachable in the panel', a
   page,
 }, testInfo) => {
   await setUp(page, 'en');
-  await page.getByTestId('launch-all').tap();
   const all = [...TOOLS.Metronome.panel, ...TOOLS.Tuner.panel];
   for (const tool of ['Metronome', 'Tuner'] as const) {
     await page.getByRole('tab', { name: tool }).tap();

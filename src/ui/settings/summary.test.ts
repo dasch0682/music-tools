@@ -8,7 +8,7 @@ import { corePickers } from './pickers';
 import { drawerSummary } from './summary';
 
 const t = createTranslate(() => 'en', allTables);
-const pickers = corePickers({ presets: [{ id: 'p1', name: 'Guitar' }], t });
+const pickers = corePickers();
 
 function setup() {
   const settings = createSettingsEngine();
@@ -25,7 +25,7 @@ describe('home row summaries (SPEC §13 D23)', () => {
     expect(drawerSummary('drone', input)).toBe('Organ · Volume 60');
     expect(drawerSummary('music', input)).toContain('A4 440 Hz');
     expect(drawerSummary('handsfree', input)).toBe('Keyboard on · Pedal on · Tap zone off');
-    expect(drawerSummary('language', input)).toBe('English · No default preset');
+    expect(drawerSummary('language', input)).toBe('English');
     expect(drawerSummary('help', input)).toBe(`Version ${APP_VERSION}`);
   });
 
@@ -33,11 +33,9 @@ describe('home row summaries (SPEC §13 D23)', () => {
     const settings = setup();
     await settings.set<number>('metronome.tempo', 'tool', 90, { preset: 'p1', tool: 'metronome' });
     await settings.set<string>('core.theme', 'preset', 'dark', { preset: 'p1' });
-    await settings.set<string>('core.defaultPreset', 'app', 'p1');
     const input = { settings, t, pickers };
     expect(drawerSummary('metronome', { ...input, preset: 'p1' })).toMatch(/^90 BPM/);
     expect(drawerSummary('metronome', input)).toMatch(/^120 BPM/);
     expect(drawerSummary('display', { ...input, preset: 'p1' })).toMatch(/^Dark/);
-    expect(drawerSummary('language', input)).toBe('English · Starts with Guitar');
   });
 });

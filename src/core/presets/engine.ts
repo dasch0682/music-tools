@@ -32,6 +32,20 @@ export function isPreset(v: unknown): v is Preset {
   );
 }
 
+/**
+ * Shared music values (Notes and tuning) a memory records from the whole app and restores there
+ * (SPEC §13 D31). Stored as the preset's preset-level values.
+ */
+export const MEMORY_APP_SETTINGS: readonly string[] = [
+  'core.music.a4',
+  'core.music.transposition',
+  'core.music.noteNaming',
+  'core.music.temperament',
+];
+
+/** Hands-free switches stay out of memories (D31): they belong to the device, not the music. */
+const inMemory = (id: string) => !id.startsWith('core.handsfree.');
+
 const cleanName = (name: string) => {
   const n = name.trim();
   if (n === '') throw new Error('Preset name is empty');
@@ -74,12 +88,32 @@ export function createPresets(options: PresetsOptions): PresetsApi {
   /** Entries of `source` for `toolIds` to copy into preset `target`. */
   const entriesOf = (source: PresetSource, toolIds: readonly string[]): SettingEntry[] => {
     const fromAll = source.kind === 'all';
-    return settings.entries().filter((e) => {
+    const own = settings.entries().filter((e) => {
+      if (!inMemory(e.id)) return false;
       if (e.level === 'preset') return !fromAll && e.scope.preset === source.id;
       if (e.level !== 'tool' || e.scope.tool === undefined) return false;
       if (!toolIds.includes(e.scope.tool)) return false;
       return fromAll ? e.scope.preset === undefined : e.scope.preset === source.id;
     });
+    if (!fromAll) return own;
+    // From the whole app: the Notes and tuning values in use, default or not.
+    const music: SettingEntry[] = [];
+    for (const id of MEMORY_APP_SETTINGS) {
+      const def = settings.getDef(id);
+      if (def?.levels.includes('preset')) {
+        music.push({ id, level: 'preset', scope: {}, value: settings.get(def) });
+      }
+    }
+    return [...own, ...music];
+  };
+  const clearAll = async (entries: readonly SettingEntry[]) => {
+    for (const e of entries) {
+      try {
+        await settings.clear(e.id, e.level, e.scope);
+      } catch {
+        // Setting no longer registered: its stored value stays, unreachable.
+      }
+    }
   };
   const copyEntries = async (entries: readonly SettingEntry[], target: string) => {
     for (const e of entries) {
@@ -141,13 +175,40 @@ export function createPresets(options: PresetsOptions): PresetsApi {
       const changed = renumber();
       // Wait for the record, then clear the cascade values scoped to it.
       await store(changed, [id]);
-      for (const e of settings.entries({ preset: id })) {
+      await clearAll(settings.entries({ preset: id }));
+    },
+    recall: async (id) => {
+      const p = find(id);
+      const own = settings.entries({ preset: id });
+      // The memory replaces the tools' current values (hands-free switches stay).
+      await clearAll(
+        settings
+          .entries({ level: 'tool' })
+          .filter(
+            (e) =>
+              e.scope.preset === undefined &&
+              e.scope.tool !== undefined &&
+              p.toolIds.includes(e.scope.tool) &&
+              inMemory(e.id),
+          ),
+      );
+      for (const e of own) {
+        const app = e.level === 'preset';
+        if (app && !MEMORY_APP_SETTINGS.includes(e.id)) continue;
         try {
-          await settings.clear(e.id, e.level, e.scope);
+          if (app) await settings.set(e.id, 'app', e.value);
+          else if (e.level === 'tool' && inMemory(e.id)) {
+            await settings.set(e.id, 'tool', e.value, { tool: e.scope.tool as string });
+          }
         } catch {
-          // Setting no longer registered: its stored value stays, unreachable.
+          // A value that no longer fits its setting is skipped.
         }
       }
+    },
+    update: async (id) => {
+      const p = find(id);
+      await clearAll(settings.entries({ preset: id }));
+      await copyEntries(entriesOf({ kind: 'all' }, p.toolIds), id);
     },
     move: async (id, index) => {
       const p = find(id);

@@ -12,9 +12,9 @@
     language as languageSetting,
     languageSetupDone,
   } from './core/i18n';
-  import type { Preset, PresetsApi } from './core/presets';
+  import type { PresetsApi } from './core/presets';
   import type { SettingsHistoryApi } from './core/history';
-  import type { SettingScope, SettingsApi } from './core/settings';
+  import type { SettingsApi } from './core/settings';
   import { registerServiceWorker, type UpdateControls } from './core/pwa';
   import {
     createBrowserWakeLockPort,
@@ -29,7 +29,7 @@
     type ThemeChoice,
   } from './core/theme';
   import { FirstLaunch } from './ui/language';
-  import { Shell, defaultPreset } from './ui/shell';
+  import { Shell } from './ui/shell';
   import { createAppToolRegistry } from './appTools';
   import { registerAppSettings } from './appSettings';
   import UpdatePrompt from './ui/UpdatePrompt.svelte';
@@ -84,15 +84,12 @@
     void settings.set(languageSetupDone, 'app', true);
   }
 
-  // Theme and text size follow the cascade for the view on screen (SPEC §5): a preset's values
-  // apply while that preset is shown; All tools and the launch screen use the app values.
-  let viewScope: SettingScope = $state({});
+  // Theme and text size are app values (SPEC §5; one view since D31).
   let themeValue: ThemeChoice = $state(settings.get(theme));
   let textSizeValue: TextSizeChoice = $state(settings.get(textSize));
   $effect(() => {
-    const scope = viewScope;
-    const offTheme = settings.subscribe(theme, scope, (v) => (themeValue = v));
-    const offSize = settings.subscribe(textSize, scope, (v) => (textSizeValue = v));
+    const offTheme = settings.subscribe(theme, {}, (v) => (themeValue = v));
+    const offSize = settings.subscribe(textSize, {}, (v) => (textSizeValue = v));
     return () => {
       offTheme();
       offSize();
@@ -105,11 +102,6 @@
   $effect(() => {
     document.documentElement.lang = language;
   });
-
-  let presetList: Preset[] = $state([]);
-  const presetSummaries = $derived(
-    presetList.map((p) => ({ id: p.id, name: p.name, toolIds: p.toolIds })),
-  );
 
   // A new version waits until the user accepts; nothing is reloaded under them.
   let update: UpdateControls | undefined = $state();
@@ -124,7 +116,6 @@
     // The enabled list is never empty and always includes the default (SPEC §13 D16).
     const stopConsistency = keepLanguagesConsistent(settings);
     const stopSetup = settings.subscribe(languageSetupDone, {}, (v) => (setupDone = v));
-    const stopPresets = presetsApi.subscribe((list) => (presetList = list));
     // Tests and dev server run without a service worker.
     if (import.meta.env.PROD) registerServiceWorker({ onUpdateReady: (c) => (update = c) });
     // The inactivity timeout is an app setting (SPEC §13 D4); a change applies at once.
@@ -140,7 +131,6 @@
       stopEnabled();
       stopSetup();
       stopConsistency();
-      stopPresets();
       stopTimeout();
       stopResume();
       audio.stopAll();
@@ -155,15 +145,12 @@
 {:else}
   <Shell
     tools={registry.list()}
-    presets={presetSummaries}
     {presetsApi}
-    defaultPresetId={settings.get(defaultPreset) || undefined}
     {languages}
     {language}
     {t}
     onLanguage={pickLanguage}
     onToolShown={(shown) => wakeLock.setToolShown(shown)}
-    onScope={(scope) => (viewScope = scope)}
     onToolLeft={(id) => audio.stop(id)}
     {settings}
     settingsHistory={props.history}

@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { registerAppSettings } from '../../appSettings';
+import { createAppToolRegistry } from '../../appTools';
 import { createPresets, toolMode } from '../presets';
 import { createSettingsEngine, type SettingDef } from '../settings';
 import { SETTINGS_SCHEMA_VERSION } from '../schema';
@@ -367,5 +369,34 @@ describe('share: settings schema version (T27, SPEC §13 D8)', () => {
     const { preview } = await previewShare(link, b.settings, TOOLS);
     expect(preview.upgradedFrom).toBeUndefined();
     expect(preview.entryCount).toBe(1);
+  });
+});
+
+describe('share: memory link size (D31)', () => {
+  it('a memory holding every tool value and the Notes and tuning values fits in a link', async () => {
+    const settings = createSettingsEngine();
+    registerAppSettings(settings, createAppToolRegistry());
+    const presets = createPresets({ settings, newId: () => 'm1' });
+    const toolIds = ['tuner', 'metronome', 'drone'];
+    // Every value stored, as if each setting had been changed once.
+    for (const def of settings.listDefs()) {
+      const tool = toolIds.find((id) => def.id.startsWith(`${id}.`));
+      if (tool && def.levels.includes('tool')) {
+        await settings.set(def, 'tool', def.default, { tool });
+      }
+    }
+    for (const tool of toolIds) await settings.set(toolMode, 'tool', 'listen', { tool });
+    const memory = await presets.saveAs({
+      name: 'A long memory name',
+      toolIds,
+      source: { kind: 'all' },
+    });
+    const { link, fits } = await makeLink(
+      buildPresetPayload(settings, memory),
+      'https://dasch0682.github.io/music-tools/',
+    );
+    console.log('memory link length', link.length);
+    expect(link.length).toBeLessThan(MAX_LINK_LENGTH);
+    expect(fits).toBe(true);
   });
 });

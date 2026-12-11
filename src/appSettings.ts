@@ -6,7 +6,6 @@ import { musicSettings } from './core/music';
 import { textSize, theme } from './core/theme';
 import { registerToolFeatures, type ToolRegistry } from './core/tools';
 import { wakeLockTimeoutMinutes } from './core/wakelock';
-import { defaultPreset } from './ui/shell';
 
 /**
  * Every setting of the app, registered in one place (SPEC §5). The app and the settings schema
@@ -14,7 +13,6 @@ import { defaultPreset } from './ui/shell';
  * schema version bump and migration step fails the tests (SPEC §13 D8).
  */
 export function registerAppSettings(settings: SettingsApi, registry: ToolRegistry): void {
-  settings.register(defaultPreset);
   settings.register(toolMode);
   settings.register(language);
   settings.register(enabledLanguagesSetting);

@@ -42,7 +42,6 @@ const drones = async (page: Page) => (await read(page)).started.filter((o) => o.
 test('Drone tab: the mini click strip clicks along with Play when on', async ({ page }) => {
   await record(page);
   await startApp(page);
-  await page.getByTestId('launch-all').click();
   await page.getByRole('tab', { name: 'Drone' }).click();
   await expect(page.getByTestId('mini-click')).toBeVisible();
 
@@ -83,7 +82,6 @@ test('Metronome tab: the mini drone strip sounds with Start and stops on leaving
 }) => {
   await record(page);
   await startApp(page);
-  await page.getByTestId('launch-all').click();
   await page.getByRole('tab', { name: 'Metronome' }).click();
   // The drone strip sits in the Metronome's Advanced settings panel (T34).
   await page.getByTestId('advanced-open').click();

@@ -24,7 +24,6 @@ test('metronome schedules clicks one beat apart, with accents and count-in', asy
     };
   });
   await startApp(page);
-  await page.getByTestId('launch-all').click();
   await page.getByRole('tab', { name: 'Metronome' }).click();
   await expect(page.getByTestId('metronome')).toBeVisible();
 
@@ -73,7 +72,6 @@ test('metronome subdivisions with swing, click sound and silent mode (T19)', asy
     };
   });
   await startApp(page);
-  await page.getByTestId('launch-all').click();
   await page.getByRole('tab', { name: 'Metronome' }).click();
   await expect(page.getByTestId('metronome')).toBeVisible();
 
@@ -115,7 +113,6 @@ test('metronome subdivisions with swing, click sound and silent mode (T19)', asy
 
 test('metronome tap tempo and settings survive a reload', async ({ page }) => {
   await startApp(page);
-  await page.getByTestId('launch-all').click();
   await page.getByRole('tab', { name: 'Metronome' }).click();
   const tap = page.getByTestId('metronome-tap');
   for (let i = 0; i < 4; i++) {
@@ -153,7 +150,6 @@ test('metronome tap tempo and settings survive a reload', async ({ page }) => {
     )
     .toBe(true);
   await page.reload();
-  await page.getByTestId('launch-all').click();
   await page.getByRole('tab', { name: 'Metronome' }).click();
   await expect(page.getByTestId('metronome-beat')).toHaveCount(5);
   await expect(page.getByTestId('metronome-tempo')).toHaveValue(String(tempo));

@@ -28,27 +28,20 @@
     tapZoneEnabled,
   } from '../../core/handsfree';
   import type { AudioCoreApi } from '../../core/audio';
-  import LaunchScreen from './LaunchScreen.svelte';
   import TabBar from './TabBar.svelte';
   import TopBar from './TopBar.svelte';
   import type { Translate } from '../../core/i18n';
-  import type { PresetSummary, ShellView } from './types';
 
   interface Props {
-    /** All registered tools, in "All tools" order. */
+    /** All registered tools, in tab order. */
     tools: readonly ToolDefinition[];
-    presets: readonly PresetSummary[];
-    /** Preset to open at start; skips the launch screen. Ignored if it does not exist. */
-    defaultPresetId?: string | undefined;
     languages: readonly string[];
     language: string;
     t: Translate;
     onLanguage: (lang: string) => void;
     /** Called when a tool tab is shown (true) or left for a non-tool screen (false). */
     onToolShown?: (shown: boolean) => void;
-    /** Scope of the view on screen: `{ preset }` for a preset, else app-level (theme, T10). */
-    onScope?: (scope: SettingScope) => void;
-    /** Called when a tool's tab is left (other tab, other preset, launch screen): stop its sound. */
+    /** Called when a tool's tab is left for another one: stop its sound. */
     onToolLeft?: (toolId: string) => void;
     /** Settings cascade; when given, the top-bar menu opens the detailed settings menu (SPEC §5). */
     settings?: SettingsApi | undefined;
@@ -61,14 +54,11 @@
   }
   let {
     tools,
-    presets,
-    defaultPresetId,
     languages,
     language,
     t,
     onLanguage,
     onToolShown,
-    onScope,
     onToolLeft,
     settings,
     presetsApi,
@@ -125,83 +115,49 @@
   }
   let historyOpen = $state(false);
   let handsFreeOpen = $state(false);
-  const currentPreset = $derived.by(() => {
-    const v = view;
-    return v.kind === 'preset' ? presets.find((p) => p.id === v.id) : undefined;
-  });
+  /** Name of the memory recalled last in this session (SPEC §13 D31), shown in the top bar. */
+  let recalled: string | undefined = $state();
+  // A recalled memory reloads the tools, so they read its values and modes.
+  let generation = $state(0);
 
-  function initialView(): ShellView {
-    return defaultPresetId && presets.some((p) => p.id === defaultPresetId)
-      ? { kind: 'preset', id: defaultPresetId }
-      : { kind: 'launch' };
-  }
-
-  let view: ShellView = $state(initialView());
+  // One view since D31: every tool, as bottom tabs.
   let selectedTool: string | undefined = $state();
-  // Modes picked in this session, per view and tool. Reads fall back to the stored mode, so a
-  // tool in All tools or in a preset opens in its last mode (written to `core.toolMode`).
+  // Modes picked in this session, per tool. Reads fall back to the stored mode, so a tool opens
+  // in its last mode (written to `core.toolMode`).
   let modes: Record<string, string> = $state({});
 
-  const visibleTools = $derived.by(() => {
-    if (view.kind === 'all') return tools;
-    if (view.kind === 'preset') {
-      const id = view.id;
-      const preset = presets.find((p) => p.id === id);
-      return (preset?.toolIds ?? [])
-        .map((id) => tools.find((tool) => tool.id === id))
-        .filter((tool): tool is ToolDefinition => tool !== undefined);
-    }
-    return [];
-  });
+  const visibleTools = $derived(tools);
   const activeTool = $derived(
     visibleTools.find((tool) => tool.id === selectedTool) ?? visibleTools[0],
   );
-  const switcherValue = $derived(
-    view.kind === 'preset' ? `preset:${view.id}` : view.kind === 'all' ? 'all' : 'launch',
-  );
+  const switcherValue = $derived(`v${generation}`);
 
   $effect(() => {
     onToolShown?.(activeTool !== undefined);
   });
 
-  $effect(() => {
-    onScope?.(view.kind === 'preset' ? { preset: view.id } : {});
-  });
-
-  // The preset in use was deleted: back to the launch screen.
-  $effect(() => {
-    if (view.kind === 'preset' && !currentPreset) open({ kind: 'launch' });
-  });
-
   let shownId: string | undefined;
-  let shownKey = '';
   $effect(() => {
     const id = activeTool?.id;
-    const key = `${switcherValue}/${id}`;
-    if (shownId !== undefined && shownKey !== key) onToolLeft?.(shownId);
+    if (shownId !== undefined && shownId !== id) onToolLeft?.(shownId);
     shownId = id;
-    shownKey = key;
   });
 
-  function open(next: ShellView) {
-    view = next;
-    selectedTool = undefined;
-  }
-  function onSwitch(value: string) {
-    if (value === 'all') open({ kind: 'all' });
-    else if (value.startsWith('preset:')) open({ kind: 'preset', id: value.slice(7) });
-    else open({ kind: 'launch' });
+  function onRecalled(name: string) {
+    if (activeTool) onToolLeft?.(activeTool.id);
+    modes = {};
+    recalled = name;
+    generation++;
   }
 
-  // Action handlers per tab (`<view>/<tool>`). Kept outside `contextFor`, which may run again
+  // Action handlers per tool. Kept outside `contextFor`, which may run again
   // while the tab stays open; handlers registered on an earlier context must keep working.
   const actionHandlers: Record<string, ((actionId: string) => void)[]> = {};
-  const scopeFor = (tool: ToolDefinition): SettingScope =>
-    view.kind === 'preset' ? { preset: view.id, tool: tool.id } : { tool: tool.id };
+  const scopeFor = (tool: ToolDefinition): SettingScope => ({ tool: tool.id });
 
   function runAction(actionId: string): boolean {
     if (!activeTool) return false;
-    const list = actionHandlers[`${switcherValue}/${activeTool.id}`];
+    const list = actionHandlers[activeTool.id];
     if (!list || list.length === 0) return false;
     for (const handler of [...list]) handler(actionId);
     return true;
@@ -271,7 +227,7 @@
 
   function contextFor(tool: ToolDefinition): ToolContext {
     const scope = scopeFor(tool);
-    const key = `${switcherValue}/${tool.id}`;
+    const key = tool.id;
     const valid = (id: string | undefined) =>
       id !== undefined && tool.modes?.some((m) => m.id === id) ? id : undefined;
     const stored = () =>
@@ -324,13 +280,11 @@
 
 <div class="shell">
   <TopBar
-    {presets}
-    value={switcherValue}
     {languages}
     {language}
     {t}
     title={activeTool ? t(activeTool.nameKey) : undefined}
-    {onSwitch}
+    memory={recalled}
     {onLanguage}
     onSettings={settings
       ? () => {
@@ -342,14 +296,7 @@
     onHandsFree={settings && activeTool ? () => (handsFreeOpen = true) : undefined}
   />
   <main class="content">
-    {#if view.kind === 'launch'}
-      <LaunchScreen
-        {presets}
-        {t}
-        onAllTools={() => open({ kind: 'all' })}
-        onPreset={(id) => open({ kind: 'preset', id })}
-      />
-    {:else if activeTool}
+    {#if activeTool}
       {#key `${switcherValue}/${activeTool.id}`}
         {@const Tool = activeTool.component}
         <div class="tool" role="tabpanel" data-testid="tool-panel">
@@ -365,14 +312,12 @@
       <p class="empty">{t('shell.tabs.empty')}</p>
     {/if}
   </main>
-  {#if view.kind !== 'launch'}
-    <TabBar
-      tools={visibleTools}
-      activeId={activeTool?.id}
-      {t}
-      onSelect={(id) => (selectedTool = id)}
-    />
-  {/if}
+  <TabBar
+    tools={visibleTools}
+    activeId={activeTool?.id}
+    {t}
+    onSelect={(id) => (selectedTool = id)}
+  />
 </div>
 
 {#if settings && presetsApi && presetsOpen}
@@ -380,11 +325,9 @@
     api={presetsApi}
     {settings}
     {tools}
-    source={view.kind === 'preset' ? { kind: 'preset', id: view.id } : { kind: 'all' }}
-    currentToolIds={view.kind === 'launch'
-      ? tools.map((tool) => tool.id)
-      : visibleTools.map((tool) => tool.id)}
     {t}
+    {recalled}
+    {onRecalled}
     onClose={() => (presetsOpen = false)}
   />
 {/if}
@@ -451,12 +394,10 @@
     onBack={() => router?.back()}
     {settings}
     tools={visibleTools}
-    preset={currentPreset}
-    {presets}
     onSettingsFile={settingsHistory ? () => (settingsFileOpen = true) : undefined}
     onHistory={settingsHistory ? () => (historyOpen = true) : undefined}
     {t}
-    pickers={corePickers({ presets, t })}
+    pickers={corePickers()}
     onClose={() => router?.close()}
   />
 {/if}
