@@ -32,7 +32,7 @@ describe('metronome settings through the cascade', () => {
     expect(s.get(unitSetting, tool)).toBe(4);
     expect(s.get(accentsSetting, tool)).toEqual([]);
     expect(s.get(countInSetting, tool)).toBe(0);
-    for (const f of ['tempo', 'tap', 'meter', 'accents', 'countIn']) {
+    for (const f of ['tempo', 'tap', 'meter']) {
       expect(s.get(featureSettingId('metronome', f), tool)).toBe(true);
     }
   });
@@ -68,9 +68,6 @@ describe('metronome settings through the cascade', () => {
     expect(s.get(soundSetting, tool)).toBe('beep');
     expect(s.get(silentSetting, tool)).toBe(false);
     expect(s.get(vibrateSetting, tool)).toBe(false);
-    for (const f of ['subdivisions', 'silent', 'sound']) {
-      expect(s.get(featureSettingId('metronome', f), tool)).toBe(true);
-    }
     await s.set(subdivisionSetting, 'app', 'triplets', {});
     await s.set(soundSetting, 'preset', 'wood', { preset: 'p1' });
     await s.set(silentSetting, 'tool', true, inPreset);

@@ -10,12 +10,12 @@ Issue: #100 · Labels: `scope:mvp`, `phase:2`, `tool:core`, `tool:tuner`, `tool:
 
 ## Acceptance
 Levels (SPEC §13 D17): RL1 unit/component test, RL2 browser test with screenshots, RL3 human check.
-- [ ] [RL1] The Tuner declares no `sensitivity` or `reference` feature, the Metronome no `accents`, `subdivisions`, `silent`, `countIn` or `sound` feature; the 7 visibility settings are not registered
-- [ ] [RL1] `SETTINGS_SCHEMA_VERSION` is 10; step 9→10 has a `summary` and lists the 7 ids in `removed`; `src/core/schema/snapshots/v10.json` saved; `schema.ci.test.ts` passes
-- [ ] [RL1] Loading `src/core/schema/samples/v9-before-panel-switches.json` (switches false at app, preset and tool level) gives no entry for the 7 ids, keeps every other value, and gives the notice "Upgraded from v9 to v10"
-- [ ] [RL1] Settings stored on the device at v9 are migrated at start (`migrateStoredSettings`); a share link made at v9 is migrated the same way
-- [ ] [RL2] After loading a v9 settings file that hid all 7, the Tuner panel shows sensitivity (in Listen mode) and A4, and the Metronome panel shows accents, subdivision and swing, silent mode and vibration, count-in and click sound; screenshots at 360x740
-- [ ] [RL2] The Advanced settings button of the Tuner (both modes) and the Metronome (with or without the drone strip) is always shown; T33 checks still pass
-- [ ] [RL1] SPEC §13 D27 recorded with its Forbidden pattern; D21 marked; §1 updated; swept files listed in the PR under "Decision propagation"; `npm run lint` passes the decision check
+- [x] [RL1] The Tuner declares no `sensitivity` or `reference` feature, the Metronome no `accents`, `subdivisions`, `silent`, `countIn` or `sound` feature; the 7 visibility settings are not registered
+- [x] [RL1] `SETTINGS_SCHEMA_VERSION` is 10; step 9→10 has a `summary` and lists the 7 ids in `removed`; `src/core/schema/snapshots/v10.json` saved; `schema.ci.test.ts` passes
+- [x] [RL1] Loading `src/core/schema/samples/v9-before-panel-switches.json` (switches false at app, preset and tool level) gives no entry for the 7 ids, keeps every other value, and gives the notice "Upgraded from v9 to v10"
+- [x] [RL1] Settings stored on the device at v9 are migrated at start (`migrateStoredSettings`); a share link made at v9 is migrated the same way
+- [x] [RL2] After loading a v9 settings file that hid all 7, the Tuner panel shows sensitivity (in Listen mode) and A4, and the Metronome panel shows accents, subdivision and swing, silent mode and vibration, count-in and click sound; screenshots at 360x740
+- [x] [RL2] The Advanced settings button of the Tuner (both modes) and the Metronome (with or without the drone strip) is always shown; T33 checks still pass
+- [x] [RL1] SPEC §13 D27 recorded with its Forbidden pattern; D21 marked; §1 updated; swept files listed in the PR under "Decision propagation"; `npm run lint` passes the decision check
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

@@ -319,125 +319,115 @@
     {t}
     tool={t('metronome.name')}
     {features}
-    ids={['accents', 'subdivisions', 'silent', 'countIn', 'sound']}
-    always={droneStrip !== undefined}
+    ids={[]}
+    always
   >
-    <Feature {features} id="accents">
-      <ol class="beats" aria-label={t('metronome.accents.label')} data-testid="metronome-accents">
-        {#each accents as accent, i (i)}
-          <li>
-            <button
-              type="button"
-              class="beat {accent}"
-              class:now={shown?.beat === i && running}
-              data-testid="metronome-beat"
-              data-accent={accent}
-              data-now={shown?.beat === i && running ? 'true' : undefined}
-              aria-label={t('metronome.accents.beat', {
-                beat: i + 1,
-                accent: t(`metronome.accent.${accent}`),
-              })}
-              onclick={() => cycleAccent(i)}
-            >
-              <span class="num">{i + 1}</span>
-              <span class="label">{t(`metronome.accent.${accent}`)}</span>
-            </button>
-          </li>
-        {/each}
-      </ol>
-      <p class="hint">{t('metronome.accents.hint')}</p>
-    </Feature>
-
-    <Feature {features} id="subdivisions">
-      <div class="row">
-        <label class="detail">
-          <span>{t('metronome.subdivision.label')}</span>
-          <select
-            value={subdivision}
-            data-testid="metronome-subdivision"
-            onchange={(e) => setSubdivision(e.currentTarget.value)}
+    <ol class="beats" aria-label={t('metronome.accents.label')} data-testid="metronome-accents">
+      {#each accents as accent, i (i)}
+        <li>
+          <button
+            type="button"
+            class="beat {accent}"
+            class:now={shown?.beat === i && running}
+            data-testid="metronome-beat"
+            data-accent={accent}
+            data-now={shown?.beat === i && running ? 'true' : undefined}
+            aria-label={t('metronome.accents.beat', {
+              beat: i + 1,
+              accent: t(`metronome.accent.${accent}`),
+            })}
+            onclick={() => cycleAccent(i)}
           >
-            {#each SUBDIVISIONS as v (v)}
-              <option value={v}>{t(`metronome.subdivision.${v}`)}</option>
-            {/each}
-          </select>
-        </label>
-        <label class="detail">
-          <span>{t('metronome.swing.label', { percent: swing })}</span>
-          <input
-            type="range"
-            min={MIN_SWING}
-            max={MAX_SWING}
-            step="1"
-            value={swing}
-            disabled={!swings(subdivision)}
-            data-testid="metronome-swing"
-            oninput={(e) => setSwing(Number(e.currentTarget.value))}
-          />
-        </label>
-      </div>
-      {#if !swings(subdivision)}
-        <p class="hint">{t('metronome.swing.hint')}</p>
-      {/if}
-    </Feature>
+            <span class="num">{i + 1}</span>
+            <span class="label">{t(`metronome.accent.${accent}`)}</span>
+          </button>
+        </li>
+      {/each}
+    </ol>
+    <p class="hint">{t('metronome.accents.hint')}</p>
 
-    <Feature {features} id="silent">
-      <div class="row">
-        <label class="check">
-          <input
-            type="checkbox"
-            checked={silent}
-            data-testid="metronome-silent"
-            onchange={(e) => setSilent(e.currentTarget.checked)}
-          />
-          <span>{t('metronome.silent.label')}</span>
-        </label>
-        <label class="check">
-          <input
-            type="checkbox"
-            checked={vibrateOn}
-            disabled={!vibrationAvailable}
-            data-testid="metronome-vibrate"
-            onchange={(e) => setVibrate(e.currentTarget.checked)}
-          />
-          <span>{t('metronome.vibrate.label')}</span>
-        </label>
-      </div>
-      {#if !vibrationAvailable}
-        <p class="hint" data-testid="metronome-vibrate-missing">{t('metronome.vibrate.missing')}</p>
-      {/if}
-    </Feature>
-
-    <Feature {features} id="countIn">
+    <div class="row">
       <label class="detail">
-        <span>{t('metronome.countIn.label')}</span>
+        <span>{t('metronome.subdivision.label')}</span>
         <select
-          value={countIn}
-          data-testid="metronome-count-in"
-          onchange={(e) => setCountIn(Number(e.currentTarget.value))}
+          value={subdivision}
+          data-testid="metronome-subdivision"
+          onchange={(e) => setSubdivision(e.currentTarget.value)}
         >
-          {#each Array.from({ length: (countInSetting.max ?? 4) + 1 }, (_, i) => i) as n (n)}
-            <option value={n}>
-              {n === 0 ? t('metronome.countIn.off') : t('metronome.countIn.bars', { count: n })}
-            </option>
+          {#each SUBDIVISIONS as v (v)}
+            <option value={v}>{t(`metronome.subdivision.${v}`)}</option>
           {/each}
         </select>
       </label>
-    </Feature>
-    <Feature {features} id="sound">
       <label class="detail">
-        <span>{t('metronome.sound.label')}</span>
-        <select
-          value={sound}
-          data-testid="metronome-sound"
-          onchange={(e) => setSound(e.currentTarget.value)}
-        >
-          {#each SOUNDS as v (v)}
-            <option value={v}>{t(`metronome.sound.${v}`)}</option>
-          {/each}
-        </select>
+        <span>{t('metronome.swing.label', { percent: swing })}</span>
+        <input
+          type="range"
+          min={MIN_SWING}
+          max={MAX_SWING}
+          step="1"
+          value={swing}
+          disabled={!swings(subdivision)}
+          data-testid="metronome-swing"
+          oninput={(e) => setSwing(Number(e.currentTarget.value))}
+        />
       </label>
-    </Feature>
+    </div>
+    {#if !swings(subdivision)}
+      <p class="hint">{t('metronome.swing.hint')}</p>
+    {/if}
+
+    <div class="row">
+      <label class="check">
+        <input
+          type="checkbox"
+          checked={silent}
+          data-testid="metronome-silent"
+          onchange={(e) => setSilent(e.currentTarget.checked)}
+        />
+        <span>{t('metronome.silent.label')}</span>
+      </label>
+      <label class="check">
+        <input
+          type="checkbox"
+          checked={vibrateOn}
+          disabled={!vibrationAvailable}
+          data-testid="metronome-vibrate"
+          onchange={(e) => setVibrate(e.currentTarget.checked)}
+        />
+        <span>{t('metronome.vibrate.label')}</span>
+      </label>
+    </div>
+    {#if !vibrationAvailable}
+      <p class="hint" data-testid="metronome-vibrate-missing">{t('metronome.vibrate.missing')}</p>
+    {/if}
+
+    <label class="detail">
+      <span>{t('metronome.countIn.label')}</span>
+      <select
+        value={countIn}
+        data-testid="metronome-count-in"
+        onchange={(e) => setCountIn(Number(e.currentTarget.value))}
+      >
+        {#each Array.from({ length: (countInSetting.max ?? 4) + 1 }, (_, i) => i) as n (n)}
+          <option value={n}>
+            {n === 0 ? t('metronome.countIn.off') : t('metronome.countIn.bars', { count: n })}
+          </option>
+        {/each}
+      </select>
+    </label>
+    <label class="detail">
+      <span>{t('metronome.sound.label')}</span>
+      <select
+        value={sound}
+        data-testid="metronome-sound"
+        onchange={(e) => setSound(e.currentTarget.value)}
+      >
+        {#each SOUNDS as v (v)}
+          <option value={v}>{t(`metronome.sound.${v}`)}</option>
+        {/each}
+      </select>
+    </label>
 
     {#if droneStrip}
       {@const Mini = droneStrip.component}

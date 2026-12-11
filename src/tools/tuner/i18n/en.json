@@ -7,8 +7,6 @@
   "tuner.feature.note": "Note name",
   "tuner.feature.needle": "Needle",
   "tuner.feature.cents": "Cents and frequency",
-  "tuner.feature.sensitivity": "Microphone sensitivity",
-  "tuner.feature.reference": "A4 reference and transposition",
   "tuner.settings.sensitivity": "Microphone sensitivity",
   "tuner.status.idle": "Tap Listen and play a note",
   "tuner.status.waiting": "Listening… play a note",

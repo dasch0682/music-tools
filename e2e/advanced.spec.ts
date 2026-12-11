@@ -1,3 +1,4 @@
+import { writeFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { closeAdvanced, openAdvanced, startApp } from './helpers';
@@ -77,6 +78,74 @@ test('each tool has its own panel; no advanced control is in the main view', asy
     expect(results.violations).toEqual([]);
     await closeAdvanced(page);
   }
+});
+
+/** A v9 settings file that hid all 7 panel controls (removed switches, SPEC §13 D27). */
+function oldFile() {
+  const hidden = [
+    'tuner.feature.sensitivity',
+    'tuner.feature.reference',
+    ...['accents', 'subdivisions', 'silent', 'countIn', 'sound'].map(
+      (f) => `metronome.feature.${f}`,
+    ),
+  ];
+  return {
+    app: 'mustrain-settings',
+    format: 1,
+    schemaVersion: 9,
+    appVersion: '0.0.1',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    presets: [],
+    entries: [
+      { id: 'core.language', level: 'app', scope: {}, value: 'en' },
+      { id: 'core.language.setupDone', level: 'app', scope: {}, value: true },
+      ...hidden.flatMap((id) => [
+        { id, level: 'app', scope: {}, value: false },
+        { id, level: 'tool', scope: { tool: id.split('.')[0] }, value: false },
+      ]),
+    ],
+  };
+}
+
+test('a v9 file that hid the panel controls: they and the button are all shown', async ({
+  page,
+}, testInfo) => {
+  const path = testInfo.outputPath('v9.mustrain-settings.json');
+  writeFileSync(path, JSON.stringify(oldFile()));
+  await startApp(page);
+  await page.getByTestId('open-menu').click();
+  await page.getByTestId('open-settings-file').click();
+  await page.getByTestId('sf-file').setInputFiles(path);
+  await expect(page.getByTestId('sf-notices')).toContainText('Upgraded from v9 to v10');
+  await page.getByTestId('sf-apply').click();
+  await expect(page.getByTestId('sf-done')).toBeVisible();
+  await page.reload();
+  await page.getByTestId('launch-all').tap();
+
+  await openTool(page, 'Tuner');
+  for (const [mode, shown] of [
+    ['listen', TUNER],
+    ['play', ['tuner-a4']],
+  ] as const) {
+    await page.getByTestId(`tuner-mode-${mode}`).tap();
+    await expect(button(page)).toBeVisible();
+    await openAdvanced(page);
+    for (const id of shown) await expect(panel(page).getByTestId(id)).toBeVisible();
+    if (mode === 'play') await expect(page.getByTestId('tuner-sensitivity')).toHaveCount(0);
+    await shot(page, testInfo, `t38-tuner-${mode}-panel`);
+    await closeAdvanced(page);
+  }
+
+  await openTool(page, 'Metronome');
+  await expect(button(page)).toBeVisible();
+  await openAdvanced(page);
+  for (const id of METRONOME) await expect(page.getByTestId(id)).toBeAttached();
+  await shot(page, testInfo, 't38-metronome-panel-top');
+  for (const id of METRONOME) {
+    await page.getByTestId(id).scrollIntoViewIfNeeded();
+    await expect(page.getByTestId(id)).toBeInViewport();
+  }
+  await shot(page, testInfo, 't38-metronome-panel-bottom');
 });
 
 test('the panel closes with its close button, the backdrop and Escape', async ({

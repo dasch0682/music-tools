@@ -333,5 +333,7 @@ describe('Metronome: mini drone strip (T21)', () => {
   it('shows no strip when the shell gives none', () => {
     render();
     expect(q('test-mini')).toBeNull();
+    // The Advanced settings button is there without the strip too (D27).
+    expect(q('advanced-open')).not.toBeNull();
   });
 });

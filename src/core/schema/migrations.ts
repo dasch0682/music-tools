@@ -148,6 +148,21 @@ export const MIGRATIONS: readonly MigrationStep[] = [
     reinterpreted: ['core.language.enabled'],
     adjust: languagesV9,
   },
+  {
+    from: 9,
+    to: 10,
+    summary:
+      "SPEC §13 D27: controls in a tool's Advanced settings panel are always shown, so their visibility switches (Tuner sensitivity and A4 reference; Metronome accents, subdivisions, silent mode, count-in and click sound) are removed. Their values are dropped; nothing is renamed or converted.",
+    removed: [
+      'metronome.feature.accents',
+      'metronome.feature.countIn',
+      'metronome.feature.silent',
+      'metronome.feature.sound',
+      'metronome.feature.subdivisions',
+      'tuner.feature.reference',
+      'tuner.feature.sensitivity',
+    ],
+  },
 ];
 
 /**
