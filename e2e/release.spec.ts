@@ -150,6 +150,8 @@ test.describe('accessibility', () => {
       await page.getByTestId('open-settings').click();
       await expect(page.getByTestId('settings-screen')).toBeVisible();
       await scan(page, testInfo, `${scheme}-settings`);
+      await page.locator('[data-drawer="metronome"]').click();
+      await scan(page, testInfo, `${scheme}-settings-drawer`);
     });
   }
 

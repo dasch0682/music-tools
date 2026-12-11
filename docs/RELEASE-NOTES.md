@@ -34,14 +34,16 @@ no account, no server, no tracking.
   sideways; leaving a tab stops its sound.
 - Presets: save from the current set-up, rename, duplicate, delete, reorder; default preset to
   skip the launch screen; share a preset by link (nothing is sent to a server) or by file.
-- Settings cascade (app, preset, tool), with a detailed settings menu; every feature can be
+- Settings cascade (app, preset, tool), with a settings home that groups one drawer per tool
+  and per area (a link such as `#/settings/display` opens one; Back goes up); every feature can be
   shown or hidden; basics shown, the rest under **More** (Metronome and Tuner: in each tool's
   **Advanced settings** panel).
 - English, Spanish and French, with a first-launch language choice and a quick switch; note
   names follow the language (letters or solfège) and can be changed.
 - Theme (light, dark, follow system) and text and control size.
 - Hands-free: keyboard shortcuts, foot pedal / page turner keys, big tap zone; the screen stays
-  on while a tool is shown, until the inactivity timeout (default 10 minutes).
+  on while a tool is shown, until the inactivity timeout ("Sleep after" in the Display settings,
+  default 10 minutes).
 - Offline app (PWA): installable, works with no network after the first visit, asks before
   updating to a new version.
 
@@ -55,7 +57,7 @@ no account, no server, no tracking.
   history entries, undo, and migration of settings from older versions.
 - Recordings and imports are stored once by content and never deleted automatically. A data
   space limit (default: the smaller of 1 GB and half of the space the browser reports) and a
-  per-file limit (default 5 MB) can be changed in the settings. At the space limit, new
+  per-file limit (default 5 MB) can be changed in the settings (Storage and backup). At the space limit, new
   recordings are blocked; a recording that reaches a limit stops and is saved, with a notice.
 - Cleanup helper: lists data unused for over a month and the 10 largest files; deletes only
   what you tick and confirm, and never data that is still in use.

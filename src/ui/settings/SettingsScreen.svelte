@@ -1,10 +1,11 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import type { SettingsApi } from '../../core/settings';
   import type { Translate } from '../../core/i18n';
-  import type { StorageApi } from '../../core/storage';
-  import { DataSpace } from '../storage';
-  import SettingsPanel from './SettingsPanel.svelte';
-  import { defsForTarget, type SettingsTarget } from './select';
+  import type { DataSpace, StorageApi } from '../../core/storage';
+  import DrawerView from './DrawerView.svelte';
+  import { DRAWER_GROUPS, drawerNameKey, type DrawerId } from './drawers';
+  import { drawerSummary } from './summary';
   import type { Pickers } from './pickers';
 
   interface Props {
@@ -15,9 +16,9 @@
     toolIds: readonly string[];
     /** Current preset; omitted in "All tools" or on the launch screen. */
     preset?: { id: string; name: string } | undefined;
-    /** Tool shown first; else the whole app. */
+    /** Tool a drawer starts on when it has settings for it; else the whole app. */
     initialTool?: string | undefined;
-    /** Shows the data space and the real room left with the app settings (SPEC §13 D12). */
+    /** Shows the data space and the real room left in the storage drawer (SPEC §13 D12). */
     storage?: Pick<StorageApi, 'dataSpace'> | undefined;
     /** Opens the cleanup helper (T29) from the data space section. */
     onCleanup?: (() => void) | undefined;
@@ -27,6 +28,11 @@
     onClose: () => void;
     /** Choices for settings whose values are not in their definition (`corePickers`). */
     pickers?: Pickers;
+    /** Drawer shown; omitted = the home (SPEC §13 D23; the route is the shell's, `route.ts`). */
+    drawer?: DrawerId | undefined;
+    onDrawer: (id: DrawerId) => void;
+    /** From a drawer back to the home. */
+    onBack: () => void;
   }
   let {
     settings,
@@ -40,28 +46,51 @@
     t,
     onClose,
     pickers = {},
+    drawer,
+    onDrawer,
+    onBack,
   }: Props = $props();
 
-  // Picker value: `app`, `preset`, or `tool:<id>`.
-  let choice = $state(
-    // svelte-ignore state_referenced_locally
-    initialTool !== undefined && tools.some((tool) => tool.id === initialTool)
-      ? `tool:${initialTool}`
-      : 'app',
-  );
-  const target: SettingsTarget = $derived.by(() => {
-    if (choice === 'preset' && preset) return { kind: 'preset', preset: preset.id };
-    if (choice.startsWith('tool:')) {
-      const tool = choice.slice(5);
-      return preset ? { kind: 'tool', tool, preset: preset.id } : { kind: 'tool', tool };
-    }
-    return { kind: 'app' };
+  // Bumped on any setting change, so the home summaries re-read the cascade.
+  let version = $state(0);
+  $effect(() => {
+    const bump = () => untrack(() => version++);
+    const offs = settings.listDefs().map((d) => settings.subscribe(d, {}, bump));
+    return () => offs.forEach((off) => off());
   });
-  const defs = $derived(defsForTarget(settings.listDefs(), target, toolIds, pickers));
+  // Read again each time the home is shown: the data may have changed (cleanup helper).
+  let space: DataSpace | undefined = $state.raw();
+  $effect(() => {
+    void version;
+    if (drawer !== undefined) return;
+    let live = true;
+    void storage?.dataSpace().then(
+      (s) => live && (space = s),
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  });
+  const summary = (id: DrawerId) => {
+    void version;
+    return drawerSummary(id, { settings, t, preset: preset?.id, pickers, space });
+  };
 
   let dialog: HTMLElement | undefined = $state();
+  let heading: HTMLElement | undefined = $state();
+  /** Drawer shown before (`null` = nothing shown yet): its home row gets the focus back. */
+  let last: DrawerId | undefined | null = null;
   $effect(() => {
-    dialog?.focus();
+    const id = drawer;
+    untrack(() => {
+      // The route can be set again with the same drawer (Back events): keep the focus then.
+      if (id === last) return;
+      if (id !== undefined) heading?.focus();
+      else if (last) dialog?.querySelector<HTMLElement>(`[data-drawer="${last}"]`)?.focus();
+      else dialog?.focus();
+      last = id;
+    });
   });
   function onKey(e: KeyboardEvent) {
     if (e.key === 'Escape') onClose();
@@ -80,44 +109,50 @@
     onkeydown={onKey}
   >
     <header>
-      <h2 id="settings-title">{t('settings.title')}</h2>
-      <button type="button" data-testid="settings-close" onclick={onClose}
+      {#if drawer !== undefined}
+        <button type="button" data-testid="settings-back" onclick={onBack}
+          >{t('settings.back')}</button
+        >
+      {:else}
+        <h2 id="settings-title">{t('settings.title')}</h2>
+      {/if}
+      <button type="button" class="close" data-testid="settings-close" onclick={onClose}
         >{t('settings.close')}</button
       >
     </header>
-    <label class="target">
-      <span>{t('settings.target')}</span>
-      <select data-testid="settings-target" bind:value={choice}>
-        <option value="app">{t('settings.target.app')}</option>
-        {#if preset}
-          <option value="preset">{t('settings.target.preset', { name: preset.name })}</option>
-        {/if}
-        {#each tools as tool (tool.id)}
-          <option value={`tool:${tool.id}`}>{t(tool.nameKey)}</option>
-        {/each}
-      </select>
-    </label>
-    <p class="hint">
-      {t(
-        target.kind === 'app'
-          ? 'settings.hint.app'
-          : target.kind === 'preset'
-            ? 'settings.hint.preset'
-            : preset
-              ? 'settings.hint.toolInPreset'
-              : 'settings.hint.toolInAll',
-      )}
-    </p>
-    {#key choice}
-      <SettingsPanel {settings} {defs} {target} {t} {pickers} />
-    {/key}
-    {#if storage && target.kind === 'app'}
-      <DataSpace {storage} {settings} {t} {onCleanup} />
-    {/if}
-    {#if onFeedback}
-      <button type="button" class="feedback" data-testid="settings-feedback" onclick={onFeedback}>
-        {t('core.feedback.open')}
-      </button>
+    {#if drawer !== undefined}
+      <h2 id="settings-title" tabindex="-1" bind:this={heading}>{t(drawerNameKey(drawer))}</h2>
+      {#key drawer}
+        <DrawerView
+          {drawer}
+          {settings}
+          {tools}
+          {toolIds}
+          {preset}
+          {initialTool}
+          {storage}
+          {onCleanup}
+          {onFeedback}
+          {t}
+          {pickers}
+        />
+      {/key}
+    {:else}
+      {#each DRAWER_GROUPS as group (group.id)}
+        <section aria-labelledby={`settings-group-${group.id}`}>
+          <h3 id={`settings-group-${group.id}`}>{t(`settings.group.${group.id}`)}</h3>
+          <ul>
+            {#each group.drawers as id (id)}
+              <li>
+                <button type="button" class="row" data-drawer={id} onclick={() => onDrawer(id)}>
+                  <span class="name">{t(drawerNameKey(id))}</span>
+                  <span class="summary">{summary(id)}</span>
+                </button>
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/each}
     {/if}
   </div>
 </div>
@@ -146,27 +181,39 @@
     flex-direction: column;
     gap: 0.75rem;
   }
-  .dialog:focus-visible {
+  .dialog:focus-visible,
+  h2:focus-visible {
     outline: 2px solid var(--shell-accent);
   }
   header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
+  }
+  .close {
+    margin-left: auto;
   }
   h2 {
     margin: 0;
     font-size: 1.25rem;
   }
-  .target {
+  h3 {
+    margin: 0 0 0.35rem;
+    font-size: 0.875rem;
+    color: var(--shell-muted);
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.35rem;
   }
-  select,
   button {
-    min-height: 2.5rem;
+    min-height: 2.75rem;
     font: inherit;
     color: inherit;
     background: var(--shell-bg);
@@ -174,20 +221,29 @@
     border-radius: 0.5rem;
     padding: 0 0.6rem;
     max-width: 100%;
-  }
-  button {
     cursor: pointer;
   }
-  select:focus-visible,
   button:focus-visible {
     outline: 2px solid var(--shell-accent);
     outline-offset: 1px;
   }
-  .feedback {
-    align-self: flex-start;
+  .row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    padding: 0.35rem 0.6rem;
+    text-align: left;
   }
-  .hint {
-    margin: 0;
+  .name {
+    font-weight: 600;
+  }
+  .summary {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
     color: var(--shell-muted);
     font-size: 0.875rem;
   }

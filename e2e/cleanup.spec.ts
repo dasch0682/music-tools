@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { startApp } from './helpers';
+import { openDrawer, startApp } from './helpers';
 
 /**
  * Cleanup helper (T29; SPEC §7, §13 D9–D12) in a real browser: real IndexedDB, real hash worker.
@@ -63,6 +63,7 @@ async function openHelper(page: Page) {
   await startApp(page);
   await page.getByTestId('open-menu').click();
   await page.getByTestId('open-settings').click();
+  await openDrawer(page, 'storage');
   await page.getByTestId('open-cleanup').click();
   await expect(page.getByTestId('cleanup-helper')).toBeVisible();
 }
@@ -145,9 +146,8 @@ test('nothing is deleted without confirmation; confirmed deletion frees space an
   expect(await helper(page).getByTestId('legend-unused').innerText()).not.toBe(unusedBefore);
 
   // After a reload the file is gone, everything else is untouched.
+  // The storage drawer is in the address: it is open again after a reload.
   await page.reload();
-  await page.getByTestId('open-menu').click();
-  await page.getByTestId('open-settings').click();
   await page.getByTestId('open-cleanup').click();
   await page.getByTestId('cleanup-tab-largest').click();
   const left = await page
@@ -184,6 +184,7 @@ test('the helper works at phone width in the other languages', async ({ page }) 
   await page.getByTestId('first-done').click();
   await page.getByTestId('open-menu').click();
   await page.getByTestId('open-settings').click();
+  await openDrawer(page, 'storage');
   await page.getByTestId('open-cleanup').click();
   await expect(page.locator('#cleanup-title')).toHaveText('Libérer de l’espace');
   await expect(page.getByTestId('cleanup-tab-unused')).toHaveText(

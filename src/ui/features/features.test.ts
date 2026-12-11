@@ -14,7 +14,7 @@ const fake: ToolDefinition = {
   features: [
     { id: 'note', labelKey: 'tuner.f.note', level: 'basic' },
     { id: 'cents', labelKey: 'tuner.f.cents', level: 'advanced' },
-    { id: 'graph', labelKey: 'tuner.f.graph', level: 'advanced' },
+    { id: 'needle', labelKey: 'tuner.f.needle', level: 'advanced' },
   ],
   settings: [],
   component: FakeTool as never,
@@ -61,7 +61,7 @@ describe('feature visibility in the shell (T11)', () => {
     const more = q('[data-testid="more"]');
     expect(more?.textContent).toContain('More');
     expect(more?.contains(q('[data-testid="f-cents"]'))).toBe(true);
-    expect(more?.contains(q('[data-testid="f-graph"]'))).toBe(true);
+    expect(more?.contains(q('[data-testid="f-needle"]'))).toBe(true);
     expect(more?.contains(q('[data-testid="f-note"]'))).toBe(false);
   });
 
@@ -74,7 +74,7 @@ describe('feature visibility in the shell (T11)', () => {
     flushSync();
     expect(q('[data-testid="f-cents"]')).toBeNull();
     expect(q('[data-testid="more"]')).not.toBeNull();
-    await settings.set('tuner.feature.graph', 'app', false);
+    await settings.set('tuner.feature.needle', 'app', false);
     flushSync();
     expect(q('[data-testid="more"]')).toBeNull();
     await settings.set('tuner.feature.note', 'app', false);
@@ -111,6 +111,9 @@ describe('feature visibility in the shell (T11)', () => {
         initialTool: 'tuner',
         t: createTranslate(() => 'en', allTables),
         onClose: () => {},
+        drawer: 'tuner',
+        onDrawer: () => {},
+        onBack: () => {},
       },
     });
     flushSync();
@@ -118,7 +121,7 @@ describe('feature visibility in the shell (T11)', () => {
       (e) => e.dataset.setting,
     );
     expect(ids).toEqual(
-      expect.arrayContaining(['tuner.feature.note', 'tuner.feature.cents', 'tuner.feature.graph']),
+      expect.arrayContaining(['tuner.feature.note', 'tuner.feature.cents', 'tuner.feature.needle']),
     );
   });
 });

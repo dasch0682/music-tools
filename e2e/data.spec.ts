@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
-import { startApp } from './helpers';
+import { openDrawer, startApp } from './helpers';
 
 /**
  * Data store in a real browser (SPEC §7, §13 D9–D14): real IndexedDB, real hash worker.
@@ -290,6 +290,7 @@ test('settings show the data space, the real room left and both limits', async (
   await startApp(page);
   await page.getByTestId('open-menu').click();
   await page.getByTestId('open-settings').click();
+  await openDrawer(page, 'storage');
   await expect(page.getByTestId('data-space')).toBeVisible();
   await expect(page.getByTestId('data-space-summary')).toContainText('Data: 0.0 MB of');
   await expect(page.getByTestId('data-space-room')).toContainText('Room left:');
@@ -305,8 +306,7 @@ test('settings show the data space, the real room left and both limits', async (
   await space.press('Enter');
   await space.blur();
   await expect(page.getByTestId('data-space-summary')).toContainText('of 300.0 MB');
+  // The drawer is in the address: it is open again after a reload.
   await page.reload();
-  await page.getByTestId('open-menu').click();
-  await page.getByTestId('open-settings').click();
   await expect(page.getByTestId('data-space-summary')).toContainText('of 300.0 MB');
 });

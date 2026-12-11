@@ -13,6 +13,8 @@ let app: ReturnType<typeof mount> | undefined;
 afterEach(() => {
   if (app) unmount(app);
   app = undefined;
+  // The settings are a hash route: do not leave the next test on it.
+  window.history.replaceState(null, '', window.location.pathname);
 });
 const q = (el: Element, id: string) => el.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 const click = (el: HTMLElement | null) => {
@@ -106,6 +108,7 @@ describe('App', () => {
     click(q(target, 'first-done'));
     click(q(target, 'open-menu'));
     click(q(target, 'open-settings'));
+    click(target.querySelector('[data-drawer="language"]'));
     const radio = target.querySelector<HTMLInputElement>(
       '[data-setting="core.language.enabled"] input[type="radio"][value="es"]',
     );

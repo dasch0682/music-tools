@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { startApp } from './helpers';
+import { openDrawer, startApp } from './helpers';
 
 // 1x1 PNG.
 const PNG = Buffer.from(
@@ -158,6 +158,7 @@ test('feedback: also reachable from the settings menu of a tool, and writes noth
   });
   await page.getByTestId('open-menu').click();
   await page.getByTestId('open-settings').click();
+  await openDrawer(page, 'help');
   await page.getByTestId('settings-feedback').click();
   await expect(page.getByTestId('feedback-dialog')).toBeVisible();
   await page.getByTestId('feedback-text').fill('typed but never sent');

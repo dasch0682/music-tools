@@ -5,7 +5,7 @@ Phone browsers cannot be driven from CI, so these checks are run by hand. Write 
 
 ## A. In the published app (any phone)
 
-1. Open the app, pass the language screens, open **Settings** (app level).
+1. Open the app, pass the language screens, open **Settings**, then **Storage and backup** (app level).
 2. **Data space** box is shown: "Data: 0.0 MB of N MB" and "Room left: … MB".
 3. **Maximum space for data (MB)** shows N. Expected: the smaller of 1024 and half the quota the
    browser reports (part B step 3 shows the quota). Note N.

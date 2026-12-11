@@ -10,7 +10,7 @@ Use the published app (or a preview build served over HTTPS).
 
 1. Open the app, pass the language screens, open **All tools**, pick a tool tab.
 2. Open the top-bar menu and tap **Send feedback**. The form opens above the tool. Close it, then open
-   **Settings** and tap **Send feedback** there: the form opens again, empty.
+   **Settings**, then **Help and feedback**, and tap **Send feedback** there: the form opens again, empty.
 3. Choose a category, write a short text. The preview (English) shows the text, a context block
    (screen and tab, versions, language, browser, viewport) and, if ticked, the settings snapshot.
    Untick the snapshot: the preview loses that block.

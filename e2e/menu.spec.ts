@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
-import { startApp } from './helpers';
+import { openDrawer, startApp } from './helpers';
 
 /** Compact top bar with a single menu (T32), level RL2, at a 360x740 phone viewport. */
 test.use({ viewport: { width: 360, height: 740 }, hasTouch: true });
@@ -64,6 +64,7 @@ test('the top bar is at most 56px high and names the tool on screen', async ({
   // Also with the largest text size (an app setting: changed from the start screen).
   await twoTaps(page, 'switch-launch');
   await twoTaps(page, 'open-settings');
+  await openDrawer(page, 'display');
   await page.locator('#setting-core-textSize').selectOption({ label: 'Extra large' });
   await page.getByTestId('settings-close').tap();
   await page.getByTestId('launch-all').tap();

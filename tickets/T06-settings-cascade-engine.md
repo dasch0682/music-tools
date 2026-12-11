@@ -13,7 +13,7 @@ Issue: #6 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 - [x] Resolve = most specific level set
 - [x] Set for all clears lower levels, except piece values (never cleared, SPEC §13 D3)
 - [x] All tools: app → tool memory, no preset layer
-- [x] Generic detailed settings UI (app-wide and per tool)
+- [x] Generic detailed settings UI (app-wide and per tool; since T35 a home with drawers, SPEC §13 D23)
 - [x] Unit tests covering every rule in SPEC §5
 - [x] Languages (one enabled list with the default marked) and default preset listed in the settings menu with pickers (SPEC §13 D6, D16)
 
