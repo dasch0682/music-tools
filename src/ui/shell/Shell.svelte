@@ -494,6 +494,12 @@
   <SettingsScreen
     drawer={settingsRoute.drawer}
     onDrawer={(id) => router?.openDrawer(id)}
+    onHandsFreeHelp={activeTool
+      ? () => {
+          router?.close();
+          handsFreeOpen = true;
+        }
+      : undefined}
     onBack={() => router?.back()}
     {settings}
     tools={visibleTools}

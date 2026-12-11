@@ -15,7 +15,7 @@
     onPresets?: (() => void) | undefined;
     onBackup?: (() => void) | undefined;
     onSettingsFile?: (() => void) | undefined;
-    /** Also needs a fine pointer (SPEC §13 D20). */
+    /** Offered on every device, whatever the pointer type (SPEC §13 D28). */
     onHandsFree?: (() => void) | undefined;
     onFeedback?: (() => void) | undefined;
     onSettings?: (() => void) | undefined;
@@ -34,7 +34,6 @@
   }: Props = $props();
 
   let open = $state(false);
-  let finePointer = $state(false);
   let root: HTMLElement | undefined = $state();
   let button: HTMLButtonElement | undefined = $state();
 
@@ -55,7 +54,7 @@
       {
         testid: 'open-handsfree',
         label: t('handsfree.open'),
-        run: finePointer ? onHandsFree : undefined,
+        run: onHandsFree,
       },
       { testid: 'open-feedback', label: t('core.feedback.open'), run: onFeedback },
       { testid: 'open-settings', label: t('settings.open'), run: onSettings },
@@ -63,8 +62,6 @@
   );
 
   function toggle() {
-    // Asked at each opening, so a mouse plugged in later counts.
-    if (!open) finePointer = window.matchMedia?.('(any-pointer: fine)').matches === true;
     open = !open;
   }
   function close() {

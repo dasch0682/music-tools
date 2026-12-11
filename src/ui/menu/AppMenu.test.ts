@@ -35,30 +35,52 @@ const click = (id: string) => {
   q(id)?.click();
   flushSync();
 };
-const stubPointer = (fine: boolean) =>
+const stubPointer = (fine: boolean | undefined) =>
   vi.stubGlobal(
     'matchMedia',
-    vi.fn((query: string) => ({ matches: fine && query === '(any-pointer: fine)' })),
+    fine === undefined
+      ? undefined
+      : vi.fn((query: string) => ({ matches: fine && query === '(any-pointer: fine)' })),
   );
 
-describe('AppMenu (T32)', () => {
-  it('has Hands-free with a fine pointer, and not in the DOM without one', () => {
-    stubPointer(true);
-    render();
-    click('open-menu');
-    expect(q('open-handsfree')).not.toBeNull();
-    click('open-menu');
-    stubPointer(false);
-    click('open-menu');
-    expect(q('open-handsfree')).toBeNull();
-    expect(q('open-settings')).not.toBeNull();
+describe('AppMenu (T32, T42)', () => {
+  it('has Hands-free whatever the pointer type (SPEC §13 D28)', () => {
+    for (const fine of [true, false, undefined]) {
+      stubPointer(fine);
+      render();
+      click('open-menu');
+      expect(q('open-handsfree'), String(fine)).not.toBeNull();
+      expect(q('open-settings')).not.toBeNull();
+      if (app) unmount(app);
+      app = undefined;
+      document.body.innerHTML = '';
+    }
   });
 
-  it('leaves Hands-free out where matchMedia does not exist', () => {
-    vi.stubGlobal('matchMedia', undefined);
-    render();
+  it('leaves Hands-free out only when no tool is shown (no handler)', () => {
+    render({ onHandsFree: undefined });
     click('open-menu');
     expect(q('open-handsfree')).toBeNull();
+  });
+
+  it('no source file under src/ asks matchMedia about the pointer type', () => {
+    const files = import.meta.glob<string>(
+      ['/src/**/*.ts', '/src/**/*.svelte', '!/src/**/*.test.ts'],
+      {
+        eager: true,
+        query: '?raw',
+        import: 'default',
+      },
+    );
+    expect(Object.keys(files).length).toBeGreaterThan(50);
+    const offenders = Object.entries(files)
+      .filter(
+        ([, text]) =>
+          /matchMedia\([^)]*pointer/i.test(text) ||
+          /\((any-)?pointer: *(fine|coarse|none)\)/.test(text),
+      )
+      .map(([file]) => file);
+    expect(offenders).toEqual([]);
   });
 
   it('exposes aria-expanded, and Escape closes it and focuses the button', () => {

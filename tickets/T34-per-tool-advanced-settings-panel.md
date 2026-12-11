@@ -2,7 +2,7 @@
 
 Issue: #93 · Labels: `scope:mvp`, `phase:2`, `tool:core`
 
-**Goal:** Each tool (Metronome and Tuner for now) gets an 'Advanced settings' button that opens its own panel; there is no shared advanced section (SPEC §13 D21). Narrower than 900 px: bottom sheet; 900 px or wider (the app's existing breakpoint): side panel; width only, not touch or pointer type. Acceptance viewport: 360x740 CSS px unless stated. Ships together with T33. Out of scope: other tools; hands-free gating (T32).
+**Goal:** Each tool (Metronome and Tuner for now) gets an 'Advanced settings' button that opens its own panel; there is no shared advanced section (SPEC §13 D21). Narrower than 900 px: bottom sheet; 900 px or wider (the app's existing breakpoint): side panel; width only, not touch or pointer type. Acceptance viewport: 360x740 CSS px unless stated. Ships together with T33. Out of scope: other tools; the hands-free menu entry (T32).
 
 **Blocked by:** none
 

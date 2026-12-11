@@ -32,6 +32,8 @@
     /** Drawer shown; omitted = the home (SPEC §13 D23; the route is the shell's, `route.ts`). */
     drawer?: DrawerId | undefined;
     onDrawer: (id: DrawerId) => void;
+    /** Opens the hands-free help of the current tool (Hands-free drawer, pedal mapping link). */
+    onHandsFreeHelp?: (() => void) | undefined;
     /** From a drawer back to the home. */
     onBack: () => void;
   }
@@ -48,6 +50,7 @@
     pickers = {},
     drawer,
     onDrawer,
+    onHandsFreeHelp,
     onBack,
   }: Props = $props();
 
@@ -132,6 +135,7 @@
           {onCleanup}
           {onFeedback}
           {onDrawer}
+          {onHandsFreeHelp}
           {presets}
           {t}
           {pickers}

@@ -10,14 +10,14 @@ Issue: #104 · Labels: `scope:mvp`, `phase:2`, `tool:core`
 
 ## Acceptance
 Levels (SPEC §13 D17): RL1 unit/component test, RL2 browser test with screenshots, RL3 human check.
-- [ ] [RL1] With the pointer-type media query stubbed to match and not to match, the menu has Hands-free when a tool is shown; no file under `src/` calls `matchMedia` for the pointer type
-- [ ] [RL2] At 360x740 with touch emulation (`hasTouch`, coarse pointer), Menu → Mains libres opens the hands-free help in 2 taps; screenshots EN and FR
-- [ ] [RL2] With touch emulation, a key press of the toggle key starts and stops the Metronome, and a pedal key learned in the help does the same
-- [ ] [RL2] Mains libres drawer shows the intro, the three switches each with its explanation, the pedal-mapping link and the "every device" footer; screenshots EN and FR at 360x740
-- [ ] [RL1] Tool drawer hands-free row: "Comme partout" when no tool-level value exists; after setting one at "Préréglage X" it says "Réglé pour cet outil"; writes level tool, scope {preset X, tool}; not offered at "Toute l'app"; absent for a tool with no actions (Looper)
-- [ ] [RL1] No EN, ES or FR hands-free text says "(see settings)" or "voir les réglages" without naming the drawer
-- [ ] [RL1] `docs/checklists/T25-release-matrix.md` has the real-phone hands-free row (Android phone, iPhone, Bluetooth pedal or keyboard)
-- [ ] [RL1] SPEC §13 D28 recorded, D20 marked, §3 and §8 updated; `npm run lint` passes the decision check with the new Forbidden patterns (no match left in `tickets/` or SPEC); swept files listed in the PR under "Decision propagation"
-- [ ] [RL1] No setting added, renamed, removed or reinterpreted: the settings schema snapshot test passes without a version bump
+- [x] [RL1] With the pointer-type media query stubbed to match and not to match, the menu has Hands-free when a tool is shown; no file under `src/` calls `matchMedia` for the pointer type
+- [x] [RL2] At 360x740 with touch emulation (`hasTouch`, coarse pointer), Menu → Mains libres opens the hands-free help in 2 taps; screenshots EN and FR
+- [x] [RL2] With touch emulation, a key press of the toggle key starts and stops the Metronome, and a pedal key learned in the help does the same
+- [x] [RL2] Mains libres drawer shows the intro, the three switches each with its explanation, the pedal-mapping link and the "every device" footer; screenshots EN and FR at 360x740
+- [x] [RL1] Tool drawer hands-free row: "Comme partout" when no tool-level value exists; after setting one at "Préréglage X" it says "Réglé pour cet outil"; writes level tool, scope {preset X, tool}; not offered at "Toute l'app"; absent for a tool with no actions (Looper)
+- [x] [RL1] No EN, ES or FR hands-free text says "(see settings)" or "voir les réglages" without naming the drawer
+- [x] [RL1] `docs/checklists/T25-release-matrix.md` has the real-phone hands-free row (Android phone, iPhone, Bluetooth pedal or keyboard)
+- [x] [RL1] SPEC §13 D28 recorded, D20 marked, §3 and §8 updated; `npm run lint` passes the decision check with the new Forbidden patterns (no match left in `tickets/` or SPEC); swept files listed in the PR under "Decision propagation"
+- [x] [RL1] No setting added, renamed, removed or reinterpreted: the settings schema snapshot test passes without a version bump
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

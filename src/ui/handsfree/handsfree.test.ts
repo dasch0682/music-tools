@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import { createSettingsEngine } from '../../core/settings';
 import {
@@ -72,14 +72,12 @@ const press = (key: string, init: KeyboardEventInit = {}, el: EventTarget = docu
   return e;
 };
 
-/** Hands-free is an item of the top-bar menu, offered with a fine pointer (T32). */
+/** Hands-free is an item of the top-bar menu, on every device (T32, SPEC §13 D28). */
 function openHandsFree(q: (sel: string) => HTMLElement | null) {
-  vi.stubGlobal('matchMedia', () => ({ matches: true }));
   q('[data-testid="open-menu"]')?.click();
   flushSync();
   q('[data-testid="open-handsfree"]')?.click();
   flushSync();
-  vi.unstubAllGlobals();
 }
 
 describe('hands-free in the shell', () => {
@@ -121,11 +119,9 @@ describe('hands-free in the shell', () => {
     q('[data-tool-id="tuner"]')?.click();
     flushSync();
     expect(press(' ').defaultPrevented).toBe(false);
-    vi.stubGlobal('matchMedia', () => ({ matches: true }));
     q('[data-testid="open-menu"]')?.click();
     flushSync();
     expect(q('[data-testid="open-handsfree"]')).not.toBeNull();
-    vi.unstubAllGlobals();
   });
 
   it('keyboard availability follows the cascade (tool level wins over app)', async () => {

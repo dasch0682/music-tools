@@ -85,6 +85,11 @@ function pick(value: string) {
   flushSync();
   return true;
 }
+/** Opens the tool drawer's Hands-free row (T42): its three switches show only behind the button. */
+function openHandsFreeRow() {
+  document.querySelector<HTMLElement>('[data-testid="handsfree-row-open"]')?.click();
+  flushSync();
+}
 const row = (id: string) => document.querySelector<HTMLElement>(`[data-setting="${id}"]`);
 // Temperament has one option, so it is not listed (T40): it is not a row of any drawer.
 const MUSIC = ['a4', 'transposition', 'noteNaming'].map((n) => `core.music.${n}`);
@@ -232,7 +237,7 @@ describe('scope selector (SPEC §13 D25)', () => {
     }
   });
 
-  it('tools with hands-free actions show the three switches at tool level', () => {
+  it('tools with hands-free actions show one row that opens the three switches at tool level', () => {
     const withActions = registry
       .list()
       .filter((tool) => (tool.actions ?? []).length > 0)
@@ -242,6 +247,10 @@ describe('scope selector (SPEC §13 D25)', () => {
     for (const tool of toolIds) {
       for (const view of ['preset', 'all'] as const) {
         render(settings, tool as DrawerId, view);
+        // One row, the switches only behind its button (T42).
+        const hasRow = document.querySelector('[data-testid="handsfree-row-open"]') !== null;
+        expect(hasRow, `${tool} ${view} row`).toBe(withActions.includes(tool));
+        openHandsFreeRow();
         const scope = JSON.stringify(view === 'preset' ? { preset: 'x', tool } : { tool });
         const found = slots().filter((s) => s.startsWith('core.handsfree.'));
         expect(found, `${tool} ${view}`).toEqual(
@@ -255,6 +264,38 @@ describe('scope selector (SPEC §13 D25)', () => {
         withActions.includes(tool),
       );
     }
+  });
+
+  it('the Hands-free row says "Same as everywhere" until a tool-level value exists (T42)', () => {
+    const settings = appSettings();
+    const status = () =>
+      document.querySelector<HTMLElement>('[data-testid="handsfree-row-status"]')?.textContent;
+    render(settings, 'metronome', 'preset');
+    expect(status()).toBe('Same as everywhere');
+    openHandsFreeRow();
+    const box = row('core.handsfree.keyboard')?.querySelector<HTMLInputElement>('input');
+    expect(box).toBeTruthy();
+    if (!box) return;
+    box.click();
+    flushSync();
+    expect(settings.entries({ id: 'core.handsfree.keyboard' })).toEqual([
+      {
+        id: 'core.handsfree.keyboard',
+        level: 'tool',
+        scope: { preset: 'x', tool: 'metronome' },
+        value: false,
+      },
+    ]);
+    expect(status()).toBe('Set for this tool');
+    // The value of preset X's slot is not the value of the All tools slot.
+    render(settings, 'metronome', 'all');
+    expect(status()).toBe('Same as everywhere');
+    // Not offered at Whole app, nor for a tool without actions.
+    render(settings, 'metronome', 'preset');
+    pick('app');
+    expect(document.querySelector('[data-testid="drawer-handsfree"]')).toBeNull();
+    render(settings, 'looper', 'preset');
+    expect(document.querySelector('[data-testid="drawer-handsfree"]')).toBeNull();
   });
 
   it('the sleep row is app-wide in Display, whatever the scope', () => {
@@ -298,6 +339,7 @@ describe('no capability of the old target select is lost (SPEC §13 D25)', () =>
         ].map((i) => i.value);
         for (const value of offered.length > 0 ? offered : ['']) {
           if (value) pick(value);
+          openHandsFreeRow();
           for (const s of slots()) found.add(s);
         }
       }
