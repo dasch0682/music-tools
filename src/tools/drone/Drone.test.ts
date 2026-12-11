@@ -245,3 +245,13 @@ describe('Drone: mini click strip (T21)', () => {
     expect(q('test-mini')).toBeNull();
   });
 });
+
+describe('Drone message action (T44)', () => {
+  it('drone.reference.hint links to Notes and tuning', () => {
+    render();
+    const link = q('drone-reference-action');
+    expect(link?.tagName).toBe('A');
+    expect(link?.getAttribute('href')).toBe('#/settings/music');
+    expect(link?.getAttribute('aria-label')).toMatch(/^Notes and tuning/);
+  });
+});

@@ -13,6 +13,9 @@
     SettingsScreen,
     corePickers,
     createSettingsRouter,
+    forgetActionOrigin,
+    hasActionOrigin,
+    restoreActionFocus,
     type SettingsRoute,
   } from '../settings';
   import { FRAGMENT_KEY, extractShareText } from '../../core/sharing';
@@ -118,7 +121,18 @@
   const router =
     typeof window === 'undefined'
       ? undefined
-      : createSettingsRouter(window, (route) => (settingsRoute = route));
+      : createSettingsRouter(window, (route) => {
+          settingsRoute = route;
+          // An action in a message opened (or closed) the settings (T44). Dialogs over the
+          // settings make way; closing returns the focus to the action.
+          if (!hasActionOrigin()) return;
+          if (!route) setTimeout(restoreActionFocus, 0);
+          else {
+            cleanupOpen = false;
+            backupOpen = false;
+            handsFreeOpen = false;
+          }
+        });
   // svelte-ignore state_referenced_locally
   if (settings) router?.sync();
   $effect(() => (settings ? router?.listen() : undefined));
@@ -403,7 +417,12 @@
     title={activeTool ? t(activeTool.nameKey) : undefined}
     {onSwitch}
     {onLanguage}
-    onSettings={settings ? () => router?.open() : undefined}
+    onSettings={settings
+      ? () => {
+          forgetActionOrigin();
+          router?.open();
+        }
+      : undefined}
     onPresets={settings && presetsApi ? () => (presetsOpen = true) : undefined}
     onHandsFree={settings && activeTool ? () => (handsFreeOpen = true) : undefined}
     onFeedback={openFeedback}
@@ -521,6 +540,7 @@
 {#if settings && settingsRoute}
   <SettingsScreen
     drawer={settingsRoute.drawer}
+    focusId={settingsRoute.id}
     onDrawer={(id) => router?.openDrawer(id)}
     onHandsFreeHelp={activeTool
       ? () => {

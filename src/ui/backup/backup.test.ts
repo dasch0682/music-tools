@@ -119,3 +119,13 @@ describe('BackupDialog', () => {
     expect(q('restore-confirm')).toBeNull();
   });
 });
+
+describe('BackupDialog message actions (T44)', () => {
+  it('backup.warning and backup.save.hint lead to the Settings file entry', () => {
+    open(createStubStorage());
+    for (const id of ['backup-warning-action', 'backup-save-hint-action']) {
+      expect(q(id)?.getAttribute('href'), id).toBe('#/settings/storage/settingsFile');
+      expect(q(id)?.getAttribute('aria-label'), id).toMatch(/^Settings file/);
+    }
+  });
+});

@@ -36,6 +36,8 @@
     pickers?: Pickers;
     /** Drawer shown; omitted = the home (SPEC §13 D23; the route is the shell's, `route.ts`). */
     drawer?: DrawerId | undefined;
+    /** Setting or entry of the drawer to show (T44); omitted = the drawer only. */
+    focusId?: string | undefined;
     onDrawer: (id: DrawerId) => void;
     /** Opens the hands-free help of the current tool (Hands-free drawer, pedal mapping link). */
     onHandsFreeHelp?: (() => void) | undefined;
@@ -58,6 +60,7 @@
     onClose,
     pickers = {},
     drawer,
+    focusId,
     onDrawer,
     onHandsFreeHelp,
     onBack,
@@ -137,6 +140,7 @@
       {#key drawer}
         <DrawerView
           {drawer}
+          {focusId}
           {settings}
           {tools}
           {preset}

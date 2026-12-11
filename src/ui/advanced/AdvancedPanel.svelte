@@ -48,6 +48,20 @@
     trigger?.focus();
   }
 
+  // A link in the panel that opens the settings (T44) makes way for them; when they close, the
+  // panel is open again and the shell puts the focus back on the link.
+  let suspended = false;
+  function onRoute() {
+    const inSettings = window.location.hash.startsWith('#/settings');
+    if (inSettings && open) {
+      open = false;
+      suspended = true;
+    } else if (!inSettings && suspended) {
+      suspended = false;
+      open = true;
+    }
+  }
+
   const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex]';
   const focusable = () =>
     Array.from(panel?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []).filter(
@@ -87,7 +101,7 @@
   }
 </script>
 
-<svelte:window onkeydown={onKeyDown} />
+<svelte:window onkeydown={onKeyDown} onhashchange={onRoute} onpopstate={onRoute} />
 
 <div class="advanced">
   {#if any}

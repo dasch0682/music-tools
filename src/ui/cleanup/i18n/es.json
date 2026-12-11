@@ -8,7 +8,7 @@
   "cleanup.bar.used": "En uso: {size} MB",
   "cleanup.bar.unused": "Sin usar: {size} MB",
   "cleanup.bar.free": "Libre antes del límite: {size} MB",
-  "cleanup.bar.limit": "Límite de espacio: {limit} MB (se cambia en los ajustes de la app)",
+  "cleanup.bar.limit": "Límite de espacio: {limit} MB",
   "cleanup.bar.room": "Espacio real disponible: {room} MB (el menor entre el límite y lo que permite el navegador)",
   "cleanup.tab.unused": "Sin usar desde hace más de un mes",
   "cleanup.tab.largest": "Los 10 archivos más grandes",
@@ -37,5 +37,5 @@
   "cleanup.error.inUse": "Algo empezó a usar parte de los datos seleccionados, así que no se borró nada.",
   "cleanup.error.failed": "No se pudieron borrar los datos. No se borró nada.",
   "cleanup.error.load": "No se pudieron listar los datos guardados.",
-  "cleanup.blocked.message": "Se alcanzó el límite de espacio para datos, así que esto no se guardó. Libera espacio o aumenta el límite en los ajustes de la app. Nunca se borra nada automáticamente."
+  "cleanup.blocked.message": "Se alcanzó el límite de espacio para datos, así que esto no se guardó. Libera espacio o aumenta el límite. Nunca se borra nada automáticamente."
 }

@@ -14,6 +14,7 @@
   } from '../../core/music';
   import { AdvancedPanel } from '../../ui/advanced';
   import { Feature } from '../../ui/features';
+  import { ACTIONS, MessageAction } from '../../ui/settings';
   import Needle from './Needle.svelte';
   import { createListener, type ListenStart } from './listener';
   import {
@@ -401,6 +402,7 @@
       {t(`core.music.transposition.${transposition}`)}
     </p>
     <p class="hint">{t('tuner.advanced.hint')}</p>
+    <MessageAction {t} action={ACTIONS.transposition} testid="tuner-advanced-action" />
   </AdvancedPanel>
 </section>
 

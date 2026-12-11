@@ -62,6 +62,20 @@ export const TOOL_MUSIC: Readonly<Partial<Record<DrawerId, readonly string[]>>> 
  */
 export const HANDSFREE_TOOLS: readonly DrawerId[] = ['tuner', 'metronome', 'drone', 'recorder'];
 
+/**
+ * Entries (buttons, not settings) of a drawer that a route can point to (T44), by id; the Storage
+ * drawer's entries (SPEC §13 D29).
+ */
+export const ENTRY_IDS: Readonly<Partial<Record<DrawerId, readonly string[]>>> = {
+  storage: ['backup', 'restore', 'settingsFile', 'history'],
+};
+
+/** Ids a route can name in a drawer: its settings, the shared music values it shows, its entries. */
+export const isKnownTarget = (drawer: DrawerId, id: string): boolean =>
+  SETTINGS_MAP[drawer].includes(id) ||
+  (TOOL_MUSIC[drawer]?.includes(id) ?? false) ||
+  (ENTRY_IDS[drawer]?.includes(id) ?? false);
+
 /** A tool's feature switches, shown apart from its own settings. */
 export const isFeatureSetting = (id: string): boolean => id.split('.')[1] === 'feature';
 

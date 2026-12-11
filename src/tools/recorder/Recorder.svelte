@@ -5,7 +5,8 @@
   import { MB, isDataError, type DataSpace } from '../../core/storage';
   import { Feature, More } from '../../ui/features';
   import { Player } from '../../ui/player';
-  import { StorageBar, useCleanup } from '../../ui/cleanup';
+  import { StorageBar } from '../../ui/cleanup';
+  import { ACTIONS, MessageAction, type MessageActionDef } from '../../ui/settings';
   import { browserCaptureEnv, startCapture, type Capture, type CaptureEnv } from './capture';
   import { RECORDING_BITRATE, chooseFormat } from './format';
   import {
@@ -46,7 +47,6 @@
   const decoder = env.decoder;
   // svelte-ignore state_referenced_locally
   const now = env.now ?? (() => Date.now());
-  const openCleanup = useCleanup();
   const formatLabel = captureEnv
     ? chooseFormat((type) => captureEnv.isTypeSupported(type)).mimeType
     : '';
@@ -346,6 +346,15 @@
         return t(`recorder.error.${status}`);
     }
   });
+  /** Where a notice leads (T44): the limit that stopped the recording, or the cleanup helper. */
+  const NOTICE_ACTIONS: Partial<Record<Notice['kind'], MessageActionDef>> = {
+    autoStopSpace: ACTIONS.dataLimit,
+    autoStopFile: ACTIONS.fileLimit,
+    fileLimit: ACTIONS.fileLimit,
+    deleted: ACTIONS.cleanup,
+    spaceLimit: ACTIONS.cleanup,
+  };
+  const noticeAction = $derived(notice ? NOTICE_ACTIONS[notice.kind] : undefined);
   const noticeText = $derived.by(() => {
     const n = notice;
     if (!n) return '';
@@ -381,11 +390,8 @@
   {#if blocked}
     <div class="blocked" role="alert" data-testid="recorder-blocked">
       <p>{t('recorder.blocked')}</p>
-      {#if openCleanup}
-        <button type="button" data-testid="recorder-cleanup" onclick={openCleanup}
-          >{t('cleanup.open')}</button
-        >
-      {/if}
+      <MessageAction {t} action={ACTIONS.cleanup} testid="recorder-cleanup" />
+      <MessageAction {t} action={ACTIONS.dataLimit} testid="recorder-blocked-limit" />
     </div>
   {/if}
 
@@ -398,6 +404,9 @@
     >
       {noticeText}
     </p>
+    {#if noticeAction}
+      <MessageAction {t} action={noticeAction} testid="recorder-notice-action" />
+    {/if}
   {/if}
   {#if unsaved}
     <div class="row">
@@ -525,6 +534,7 @@
       {#if confirmDelete}
         <div class="confirm" role="alertdialog" aria-label={t('recorder.take.delete')}>
           <p>{t('recorder.take.confirmDelete', { name: takeName(selected) })}</p>
+          <MessageAction {t} action={ACTIONS.cleanup} testid="recorder-delete-cleanup" />
           <div class="row">
             <button
               type="button"

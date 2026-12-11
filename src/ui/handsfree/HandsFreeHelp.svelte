@@ -2,6 +2,8 @@
   import type { SettingScope, SettingsApi } from '../../core/settings';
   import type { ToolDefinition } from '../../core/tools';
   import type { Translate } from '../../core/i18n';
+  import { ACTIONS } from '../settings/actions';
+  import MessageAction from '../settings/MessageAction.svelte';
   import {
     keyLabel,
     keyboardEnabled,
@@ -106,7 +108,12 @@
         <h3>{t('handsfree.keyboard')}</h3>
         {#if !keyboard}<p class="off" data-testid="handsfree-keyboard-off">
             {t('handsfree.off')}
-          </p>{/if}
+          </p>
+          <MessageAction
+            {t}
+            action={ACTIONS.handsfree}
+            testid="handsfree-keyboard-off-action"
+          />{/if}
         <ul data-testid="handsfree-shortcuts">
           {#each actions as action (action.id)}
             <li data-testid={`shortcut-${action.id}`}>
@@ -120,7 +127,8 @@
       <section>
         <h3>{t('handsfree.pedal')}</h3>
         <p class="hint">{t('handsfree.pedalHint')}</p>
-        {#if !pedal}<p class="off" data-testid="handsfree-pedal-off">{t('handsfree.off')}</p>{/if}
+        {#if !pedal}<p class="off" data-testid="handsfree-pedal-off">{t('handsfree.off')}</p>
+          <MessageAction {t} action={ACTIONS.handsfree} testid="handsfree-pedal-off-action" />{/if}
         <ul data-testid="handsfree-pedal-list">
           {#each actions as action (action.id)}
             <li data-testid={`pedal-${action.id}`}>
@@ -158,6 +166,9 @@
               : t('handsfree.tapZone.off')
             : t('handsfree.tapZone.none')}
         </p>
+        {#if hasToggle && !tapZone}
+          <MessageAction {t} action={ACTIONS.tapZone} testid="handsfree-tapzone-action" />
+        {/if}
       </section>
     {/if}
 
@@ -166,6 +177,7 @@
       <p data-testid="handsfree-wakelock">{t('handsfree.wakeLock.text', { minutes })}</p>
     </section>
     <p class="hint">{t('handsfree.availability')}</p>
+    <MessageAction {t} action={ACTIONS.handsfree} testid="handsfree-availability-action" />
   </div>
 </div>
 

@@ -302,7 +302,7 @@ describe('Looper (T24)', () => {
     await pick(audioFile('long.wav', MB + 1, 'audio/wav'));
     expect(q('looper-notice')?.dataset.kind).toBe('fileLimit');
     expect(text('looper-notice')).toBe(
-      'This file is larger than the maximum size per file (1.0 MB), so it was not imported. You can change the limit in the app settings.',
+      'This file is larger than the maximum size per file (1.0 MB), so it was not imported.',
     );
     expect(await storage.listData()).toEqual([]);
     expect(await listTracks(storage)).toEqual([]);
@@ -355,5 +355,38 @@ describe('Looper (T24)', () => {
     expect(q('looper-tracks')).toBeNull();
     expect(q('looper-tracks-empty')).toBeNull();
     expect(q('player-play')).not.toBeNull();
+  });
+});
+
+describe('Looper message actions (T44)', () => {
+  const info = (id: string) => {
+    const el = q(id);
+    return { name: el?.dataset.messageAction, href: el?.getAttribute('href'), tag: el?.tagName };
+  };
+  const cleanup = { name: 'cleanup', href: null, tag: 'BUTTON' };
+
+  it('looper.notice.fileLimit links to the per-file limit', async () => {
+    const storage = createStubStorage();
+    storage.setDataLimits({ maxFileBytes: MB, maxDataBytes: 10 * MB });
+    await render({ storage });
+    await pick(audioFile('long.wav', MB + 1, 'audio/wav'));
+    expect(q('looper-notice')?.dataset.kind).toBe('fileLimit');
+    expect(info('looper-notice-action')).toEqual({
+      name: 'fileLimit',
+      href: '#/settings/storage/core.storage.maxFileMb',
+      tag: 'A',
+    });
+  });
+
+  it('looper.track.confirmDelete and looper.notice.deleted offer the cleanup helper', async () => {
+    const r = await render();
+    await pick(audioFile('one.mp3', 500));
+    await click('looper-delete');
+    expect(info('looper-delete-cleanup')).toEqual(cleanup);
+    await click('looper-delete-cleanup');
+    expect(r.cleanup).toHaveBeenCalledTimes(1);
+    await click('looper-delete-yes');
+    expect(q('looper-notice')?.dataset.kind).toBe('deleted');
+    expect(info('looper-notice-action')).toEqual(cleanup);
   });
 });

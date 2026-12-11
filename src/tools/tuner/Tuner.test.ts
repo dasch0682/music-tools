@@ -389,3 +389,23 @@ describe('Tuner (Play mode)', () => {
     expect(text('tuner-status')).toBe('No audio output is available on this device.');
   });
 });
+
+describe('Tuner message actions (T44)', () => {
+  it('tuner.advanced.hint links to the Tuner drawer at its own transposition row', () => {
+    render({ audio: fakeAudio(at(440, 0)) });
+    const link = q('tuner-advanced-action');
+    expect(link?.getAttribute('href')).toBe('#/settings/tuner/core.music.transposition');
+    expect(link?.dataset.messageAction).toBe('transposition');
+  });
+
+  it('tuner.error.denied has a help sentence and no settings action', async () => {
+    render({ audio: fakeAudio(at(440, 0), 'denied') });
+    must(q('tuner-toggle')).click();
+    await vi.waitFor(() => expect(text('tuner-status')).toMatch(/refused/), { timeout: 2000 });
+    expect(text('tuner-status')).toBe(
+      'Microphone access was refused. Allow it in the browser to use the tuner.',
+    );
+    expect(q('tuner-status')?.querySelector('a, button')).toBeNull();
+    expect(q('tuner-status')?.nextElementSibling?.getAttribute('data-message-action')).toBeNull();
+  });
+});

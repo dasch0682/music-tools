@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import type { SettingsApi } from '../../core/settings';
   import type { Translate } from '../../core/i18n';
   import type { StorageApi } from '../../core/storage';
@@ -7,6 +8,7 @@
   import SettingsPanel from './SettingsPanel.svelte';
   import HandsFreeRow from './HandsFreeRow.svelte';
   import { isListed } from './select';
+  import { focusTarget } from './route';
   import { UNITS, type DrawerId } from './drawers';
   import {
     defaultScope,
@@ -41,6 +43,8 @@
     presets?: readonly { id: string; name: string }[];
     t: Translate;
     pickers: Pickers;
+    /** Setting or entry to show, from the route (`#/settings/<drawer>/<id>`, T44). */
+    focusId?: string | undefined;
   }
   let {
     drawer,
@@ -59,7 +63,55 @@
     presets = [],
     t,
     pickers,
+    focusId,
   }: Props = $props();
+
+  // A route with an id: scroll to the row (or entry), highlight it and focus its control. Nothing
+  // happens when it is not shown at the current scope: the drawer opens alone (T44).
+  $effect(() => {
+    const id = focusId;
+    if (id === undefined) return;
+    let live = true;
+    let stopReveal: (() => void) | undefined;
+    void tick().then(() => {
+      if (!live) return;
+      const nodes = document.querySelectorAll<HTMLElement>('[data-setting], [data-entry]');
+      const shown = [...nodes].map((n) => n.dataset.setting ?? n.dataset.entry ?? '');
+      document.querySelectorAll('[data-target]').forEach((n) => n.removeAttribute('data-target'));
+      const found = focusTarget(id, shown);
+      const node = [...nodes].find((n) => (n.dataset.setting ?? n.dataset.entry) === found);
+      if (!node) return;
+      const control = node.dataset.entry
+        ? node
+        : node.querySelector<HTMLElement>('input:not([type="range"]), select, button');
+      if (node.dataset.setting) {
+        node.setAttribute('data-target', 'true');
+        node.setAttribute('aria-current', 'location');
+      }
+      const reveal = () => node.scrollIntoView?.({ block: 'center' });
+      reveal();
+      control?.focus({ preventScroll: true });
+      // Content above the row can still arrive (the data space is read asynchronously): keep the
+      // row in view until the user moves the page themselves, or for a short while.
+      const dialog = node.closest('[role="dialog"]');
+      if (!dialog || typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(reveal);
+      observer.observe(dialog);
+      const stop = () => {
+        observer.disconnect();
+        for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown'])
+          window.removeEventListener(e, stop, true);
+      };
+      for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown'])
+        window.addEventListener(e, stop, { capture: true, once: true });
+      stopReveal = stop;
+      setTimeout(stop, 1500);
+    });
+    return () => {
+      live = false;
+      stopReveal?.();
+    };
+  });
 
   // The scope selector (SPEC §13 D25): `app`, `preset` or `all`; the view's scope first.
   const view = $derived({ preset: preset?.id, tools: tools.map((tool) => tool.id) });

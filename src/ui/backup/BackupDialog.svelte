@@ -11,6 +11,8 @@
     type RestoreResult,
   } from '../../core/backup';
   import type { Translate } from '../../core/i18n';
+  import { ACTIONS } from '../settings/actions';
+  import MessageAction from '../settings/MessageAction.svelte';
   import type { StorageApi } from '../../core/storage';
 
   interface Props {
@@ -121,6 +123,7 @@
   >
     <h2 id="backup-title">{t('backup.title')}</h2>
     <p class="warning" role="note" data-testid="backup-warning">{t('backup.warning')}</p>
+    <MessageAction {t} action={ACTIONS.settingsFile} testid="backup-warning-action" />
 
     {#if restored}
       <p role="status" data-testid="restore-done">{t('backup.restore.done')}</p>
@@ -145,6 +148,7 @@
       <section aria-labelledby="backup-save-title">
         <h3 id="backup-save-title">{t('backup.save.title')}</h3>
         <p class="hint">{t('backup.save.hint')}</p>
+        <MessageAction {t} action={ACTIONS.settingsFile} testid="backup-save-hint-action" />
         <button type="button" data-testid="backup-save" disabled={busy} onclick={() => void save()}>
           {t('backup.save.button')}
         </button>

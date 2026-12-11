@@ -32,7 +32,7 @@
   "drone.fade.out": "Sortie (s)",
   "drone.fade.hint": "Quitter l’onglet arrête le bourdon aussitôt.",
   "drone.reference.a4": "La4 = {hz} Hz",
-  "drone.reference.hint": "Modifiez-les dans le menu des réglages.",
+  "drone.reference.hint": "Vous pouvez modifier ces valeurs.",
   "drone.feature.note.hint": "Les sélecteurs de note et d’octave.",
   "drone.feature.sound.hint": "Sinus, orgue, cordes ou anche.",
   "drone.feature.volume.hint": "Le réglage du volume.",

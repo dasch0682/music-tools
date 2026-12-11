@@ -441,3 +441,119 @@ describe('Recorder (T23)', () => {
     expect(text('recorder-status')).toMatch(/Microphone access was refused/);
   });
 });
+
+describe('Recorder message actions (T44)', () => {
+  const action = (id: string) => {
+    const el = q(id);
+    return { name: el?.dataset.messageAction, href: el?.getAttribute('href'), tag: el?.tagName };
+  };
+  const dataLimit = { name: 'dataLimit', href: '#/settings/storage/core.storage.maxDataMb', tag: 'A' };
+  const fileLimit = { name: 'fileLimit', href: '#/settings/storage/core.storage.maxFileMb', tag: 'A' };
+  const cleanup = { name: 'cleanup', href: null, tag: 'BUTTON' };
+
+  const limited = (maxFileBytes: number, maxDataBytes: number) => {
+    const storage = createStubStorage();
+    storage.setDataLimits({ maxFileBytes, maxDataBytes });
+    return storage;
+  };
+
+  const cases: {
+    key: string;
+    kind: string;
+    run: () => Promise<void>;
+    host: string;
+    expected: typeof dataLimit | typeof cleanup;
+  }[] = [
+    {
+      key: 'recorder.notice.autoStopSpace',
+      kind: 'autoStopSpace',
+      host: 'recorder-notice-action',
+      expected: dataLimit,
+      run: async () => {
+        const r = await render({ storage: limited(5 * MB, 100_000) });
+        await record(r.capture as FakeCaptureEnv, [40_000, 40_000], false);
+      },
+    },
+    {
+      key: 'recorder.notice.autoStopFile',
+      kind: 'autoStopFile',
+      host: 'recorder-notice-action',
+      expected: fileLimit,
+      run: async () => {
+        const r = await render({ storage: limited(100_000, 10 * MB) });
+        await record(r.capture as FakeCaptureEnv, [40_000, 40_000], false);
+      },
+    },
+    {
+      key: 'recorder.notice.fileLimit',
+      kind: 'fileLimit',
+      host: 'recorder-notice-action',
+      expected: fileLimit,
+      run: async () => {
+        const r = await render({ storage: limited(100_000, 10 * MB) });
+        await record(r.capture as FakeCaptureEnv, [150_000], false);
+      },
+    },
+    {
+      key: 'recorder.notice.spaceLimit',
+      kind: 'spaceLimit',
+      host: 'recorder-notice-action',
+      expected: cleanup,
+      run: async () => {
+        const storage = limited(5 * MB, 100_000);
+        const r = await render({ storage });
+        const env = r.capture as FakeCaptureEnv;
+        await click('recorder-toggle');
+        await storage.putData(new Blob([new Uint8Array(90_000)]));
+        env.last().emit(20_000);
+        await click('recorder-toggle');
+        await settle(16);
+      },
+    },
+    {
+      key: 'recorder.notice.deleted',
+      kind: 'deleted',
+      host: 'recorder-notice-action',
+      expected: cleanup,
+      run: async () => {
+        const r = await render();
+        await record(r.capture as FakeCaptureEnv, [5000]);
+        await click('recorder-delete');
+        await click('recorder-delete-yes');
+      },
+    },
+  ];
+
+  it.each(cases)('$key shows an action to $expected.name', async ({ kind, run, host, expected }) => {
+    await run();
+    expect(q('recorder-notice')?.dataset.kind).toBe(kind);
+    expect(action(host)).toEqual(expected);
+  });
+
+  it('recorder.blocked offers the limit and the cleanup helper', async () => {
+    const storage = createStubStorage();
+    await storage.putData(new Blob([new Uint8Array(1000)]));
+    storage.setDataLimits({ maxDataBytes: 1000 });
+    await render({ storage });
+    expect(action('recorder-blocked-limit')).toEqual(dataLimit);
+    expect(action('recorder-cleanup')).toEqual(cleanup);
+  });
+
+  it('recorder.take.confirmDelete offers the cleanup helper (one tap)', async () => {
+    const r = await render();
+    await record(r.capture as FakeCaptureEnv, [5000]);
+    await click('recorder-delete');
+    expect(action('recorder-delete-cleanup')).toEqual(cleanup);
+    await click('recorder-delete-cleanup');
+    expect(r.cleanup).toHaveBeenCalledTimes(1);
+  });
+
+  it('microphone refused: a help sentence and no settings action', async () => {
+    await render({ audio: micAudio('denied') });
+    await click('recorder-toggle');
+    expect(text('recorder-status')).toBe(
+      'Microphone access was refused. Allow it in the browser to record.',
+    );
+    expect(document.querySelector('[data-message-action]')).toBeNull();
+  });
+});

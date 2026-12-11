@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Translate } from '../../core/i18n';
-  import { useCleanup } from './context';
+  import { ACTIONS } from '../settings/actions';
+  import MessageAction from '../settings/MessageAction.svelte';
 
   interface Props {
     t: Translate;
@@ -8,8 +9,6 @@
     onCleanup?: (() => void) | undefined;
   }
   let { t, onCleanup }: Props = $props();
-  // svelte-ignore state_referenced_locally
-  const open = onCleanup ?? useCleanup();
 </script>
 
 <!--
@@ -18,11 +17,8 @@
 -->
 <div class="blocked" role="alert" data-testid="space-blocked">
   <p>{t('cleanup.blocked.message')}</p>
-  {#if open}
-    <button type="button" data-testid="space-blocked-open" onclick={open}
-      >{t('cleanup.open')}</button
-    >
-  {/if}
+  <MessageAction {t} action={ACTIONS.cleanup} {onCleanup} testid="space-blocked-open" />
+  <MessageAction {t} action={ACTIONS.dataLimit} testid="space-blocked-limit" />
 </div>
 
 <style>
@@ -40,19 +36,5 @@
   p {
     margin: 0;
     font-weight: 600;
-  }
-  button {
-    min-height: 2.5rem;
-    font: inherit;
-    color: inherit;
-    background: var(--shell-bg);
-    border: 1px solid var(--shell-border);
-    border-radius: 0.5rem;
-    padding: 0 0.75rem;
-    cursor: pointer;
-  }
-  button:focus-visible {
-    outline: 2px solid var(--shell-accent);
-    outline-offset: 1px;
   }
 </style>

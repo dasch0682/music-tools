@@ -8,7 +8,7 @@
   "cleanup.bar.used": "Utilisé : {size} Mo",
   "cleanup.bar.unused": "Inutilisé : {size} Mo",
   "cleanup.bar.free": "Libre avant la limite : {size} Mo",
-  "cleanup.bar.limit": "Limite d’espace : {limit} Mo (modifiable dans les réglages de l’app)",
+  "cleanup.bar.limit": "Limite d’espace : {limit} Mo",
   "cleanup.bar.room": "Place réelle restante : {room} Mo (la plus petite valeur entre la limite et ce que le navigateur autorise)",
   "cleanup.tab.unused": "Inutilisé depuis plus d’un mois",
   "cleanup.tab.largest": "Les 10 plus gros fichiers",
@@ -37,5 +37,5 @@
   "cleanup.error.inUse": "Quelque chose a commencé à utiliser une partie des données sélectionnées : rien n’a été supprimé.",
   "cleanup.error.failed": "Les données n’ont pas pu être supprimées. Rien n’a été supprimé.",
   "cleanup.error.load": "Les données enregistrées n’ont pas pu être listées.",
-  "cleanup.blocked.message": "La limite d’espace pour les données est atteinte : ceci n’a pas été enregistré. Libérez de l’espace ou augmentez la limite dans les réglages de l’app. Rien n’est supprimé automatiquement."
+  "cleanup.blocked.message": "La limite d’espace pour les données est atteinte : ceci n’a pas été enregistré. Libérez de l’espace ou augmentez la limite. Rien n’est supprimé automatiquement."
 }

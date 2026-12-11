@@ -349,3 +349,26 @@ describe('space limit notice', () => {
     expect(q('space-blocked-open')).toBeNull();
   });
 });
+
+describe('cleanup message actions (T44)', () => {
+  it('cleanup.bar.limit offers the data space limit', async () => {
+    const st = createStubStorage();
+    app = mount(StorageBar, { target: document.body, props: { space: await st.dataSpace(), t } });
+    flushSync();
+    expect(q('bar-limit-action')?.getAttribute('href')).toBe(
+      '#/settings/storage/core.storage.maxDataMb',
+    );
+    expect(q('bar-limit')?.textContent).not.toMatch(/settings/);
+  });
+
+  it('cleanup.blocked.message offers the limit and the cleanup helper', () => {
+    const open = vi.fn();
+    app = mount(SpaceBlocked, { target: document.body, props: { t, onCleanup: open } });
+    flushSync();
+    expect(q('space-blocked-limit')?.getAttribute('href')).toBe(
+      '#/settings/storage/core.storage.maxDataMb',
+    );
+    q('space-blocked-open')?.click();
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+});

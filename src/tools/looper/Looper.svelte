@@ -6,6 +6,7 @@
   import { Feature } from '../../ui/features';
   import { Player } from '../../ui/player';
   import { SpaceBlocked } from '../../ui/cleanup';
+  import { ACTIONS, MessageAction } from '../../ui/settings';
   import {
     addTrack,
     deleteTrack,
@@ -227,6 +228,11 @@
     >
       {noticeText}
     </p>
+    {#if notice.kind === 'fileLimit'}
+      <MessageAction {t} action={ACTIONS.fileLimit} testid="looper-notice-action" />
+    {:else if notice.kind === 'deleted'}
+      <MessageAction {t} action={ACTIONS.cleanup} testid="looper-notice-action" />
+    {/if}
   {/if}
   {#if spaceBlocked}
     <SpaceBlocked {t} />
@@ -289,6 +295,7 @@
       {:else}
         <div class="confirm" role="alertdialog" aria-label={t('looper.track.delete')}>
           <p>{t('looper.track.confirmDelete', { name: trackName(selected) })}</p>
+          <MessageAction {t} action={ACTIONS.cleanup} testid="looper-delete-cleanup" />
           <div class="row">
             <button
               type="button"

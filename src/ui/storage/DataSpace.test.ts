@@ -96,3 +96,19 @@ describe('DataSpace', () => {
     expect(q('open-cleanup')).toBeNull();
   });
 });
+
+describe('DataSpace message action (T44)', () => {
+  it('storage.space.full offers the limit, a partly used space does not', async () => {
+    const full = await storageWith([10], 10);
+    app = mount(DataSpace, { target: document.body, props: { storage: full, t } });
+    await settle();
+    expect(q('data-space-limit-action')?.getAttribute('href')).toBe(
+      '#/settings/storage/core.storage.maxDataMb',
+    );
+    unmount(app);
+    const warn = await storageWith([8], 10);
+    app = mount(DataSpace, { target: document.body, props: { storage: warn, t } });
+    await settle();
+    expect(q('data-space-limit-action')).toBeNull();
+  });
+});

@@ -10,16 +10,16 @@ Issue: #106 · Labels: `scope:mvp`, `phase:2`, `tool:core`
 
 ## Acceptance
 Levels (SPEC §13 D17): RL1 unit/component test, RL2 browser test with screenshots, RL3 human check.
-- [ ] [RL1] Route parser: `#/settings/<drawer>/<id>` gives drawer and id; unknown drawer → home; unknown id → drawer only; a setting not shown at the current scope → drawer only; `#share=…` is not a settings route
-- [ ] [RL2] Loading `#/settings/storage/core.storage.maxDataMb` opens Stockage et sauvegarde with the limit row in view, highlighted, and its field focused; screenshots EN and FR at 360x740
-- [ ] [RL2] Loading `#/settings/storage/settingsFile` opens Stockage et sauvegarde with the "Fichier de réglages" entry in view and focused; one more tap opens the settings file dialog
-- [ ] [RL1] Each of the 20 message keys listed in the goal renders an action with the listed target (table-driven test over the components that show them); `language.firstLaunch.defaultHint` has none
-- [ ] [RL2] Recorder at the data space limit: the blocked message shows "Augmenter la limite ›"; one tap opens the limit row; closing the settings returns to the Recorder with focus on the action; screenshots EN and FR
-- [ ] [RL2] After removing a take, the notice's "Libérer de l'espace ›" opens the cleanup helper in 1 tap
-- [ ] [RL2] The Tuner panel hint opens the Accordeur drawer at the transposition row of the Tuner's own value; the drone reference hint opens Notes et accord; the tap-zone-off text in the hands-free help opens Mains libres at the tap zone row
-- [ ] [RL1] None of the 20 keys still says "in the app settings", "in the settings", "dans les réglages" or "en los ajustes" (phrases found today; the test lists them)
-- [ ] [RL1] Microphone-refused errors have a help sentence and no settings action
-- [ ] [RL2] Every action button is at least 44x44 px and has an accessible name that names its target
-- [ ] [RL1] No setting added, renamed, removed or reinterpreted: the settings schema snapshot test passes without a version bump
+- [x] [RL1] Route parser: `#/settings/<drawer>/<id>` gives drawer and id; unknown drawer → home; unknown id → drawer only; a setting not shown at the current scope → drawer only; `#share=…` is not a settings route
+- [x] [RL2] Loading `#/settings/storage/core.storage.maxDataMb` opens Stockage et sauvegarde with the limit row in view, highlighted, and its field focused; screenshots EN and FR at 360x740
+- [x] [RL2] Loading `#/settings/storage/settingsFile` opens Stockage et sauvegarde with the "Fichier de réglages" entry in view and focused; one more tap opens the settings file dialog
+- [x] [RL1] Each of the 20 message keys listed in the goal renders an action with the listed target (table-driven test over the components that show them); `language.firstLaunch.defaultHint` has none
+- [x] [RL2] Recorder at the data space limit: the blocked message shows "Augmenter la limite ›"; one tap opens the limit row; closing the settings returns to the Recorder with focus on the action; screenshots EN and FR
+- [x] [RL2] After removing a take, the notice's "Libérer de l'espace ›" opens the cleanup helper in 1 tap
+- [x] [RL2] The Tuner panel hint opens the Accordeur drawer at the transposition row of the Tuner's own value; the drone reference hint opens Notes et accord; the tap-zone-off text in the hands-free help opens Mains libres at the tap zone row
+- [x] [RL1] None of the 20 keys still says "in the app settings", "in the settings", "dans les réglages" or "en los ajustes" (phrases found today; the test lists them)
+- [x] [RL1] Microphone-refused errors have a help sentence and no settings action
+- [x] [RL2] Every action button is at least 44x44 px and has an accessible name that names its target
+- [x] [RL1] No setting added, renamed, removed or reinterpreted: the settings schema snapshot test passes without a version bump
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)
