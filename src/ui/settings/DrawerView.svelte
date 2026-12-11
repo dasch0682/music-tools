@@ -5,6 +5,7 @@
   import { APP_VERSION } from '../../core/schema/version';
   import { DataSpace } from '../storage';
   import SettingsPanel from './SettingsPanel.svelte';
+  import HandsFreeRow from './HandsFreeRow.svelte';
   import { isListed } from './select';
   import { UNITS, type DrawerId } from './drawers';
   import {
@@ -29,6 +30,8 @@
     onFeedback?: (() => void) | undefined;
     /** Opens another drawer (links from a tool drawer to Notes and tuning / Hands-free). */
     onDrawer?: ((id: DrawerId) => void) | undefined;
+    /** Opens the hands-free help of the current tool (pedal key mapping); no link when omitted. */
+    onHandsFreeHelp?: (() => void) | undefined;
     /** Presets by id: named in the "Use everywhere" confirmation. */
     presets?: readonly { id: string; name: string }[];
     t: Translate;
@@ -43,6 +46,7 @@
     onCleanup,
     onFeedback,
     onDrawer,
+    onHandsFreeHelp,
     presets = [],
     t,
     pickers,
@@ -113,6 +117,10 @@
   <p class="hint" data-testid="settings-app-wide">{appWideNote}</p>
 {/if}
 
+{#if drawer === 'handsfree'}
+  <p class="intro" data-testid="handsfree-intro">{t('handsfree.drawer.intro')}</p>
+{/if}
+
 {#if drawer === 'help'}
   {#if onFeedback}
     <button type="button" class="feedback" data-testid="settings-feedback" onclick={onFeedback}>
@@ -168,27 +176,19 @@
           />
         </section>
       {/if}
-      {#if rows.handsfree.length > 0}
-        <section data-testid="drawer-handsfree">
-          <h3>{t('settings.drawer.handsfree')}</h3>
-          <p class="only" data-testid="settings-only-here-handsfree">
-            <span>{t('settings.onlyHere', { tool: theTool(drawer) })}</span>
-            <button type="button" onclick={() => onDrawer?.('handsfree')}
-              >{t('settings.drawer.handsfree')}</button
-            >
-          </p>
-          <SettingsPanel
-            {settings}
-            defs={rows.handsfree}
-            {target}
-            {presetName}
-            {presets}
-            {tools}
-            {onDrawer}
-            {t}
-            {pickers}
-          />
-        </section>
+      {#if rows.handsfree.length > 0 && target.kind === 'tool'}
+        <HandsFreeRow
+          {settings}
+          defs={rows.handsfree}
+          {target}
+          toolName={t(tools.find((x) => x.id === drawer)?.nameKey ?? `${drawer}.name`)}
+          {presetName}
+          {presets}
+          {tools}
+          {onDrawer}
+          {t}
+          {pickers}
+        />
       {/if}
       {#each rows.links as link (link)}
         <p class="link">
@@ -246,9 +246,39 @@
       />
     {/if}
   {/key}
+  {#if drawer === 'handsfree'}
+    {#if onHandsFreeHelp}
+      <button
+        type="button"
+        class="pedal-link"
+        data-testid="handsfree-pedal-link"
+        onclick={onHandsFreeHelp}>{t('handsfree.drawer.pedalLink')}</button
+      >
+    {/if}
+    <p class="hint" data-testid="handsfree-footer-devices">{t('handsfree.drawer.footerDevices')}</p>
+    <p class="hint" data-testid="handsfree-footer-tool">{t('handsfree.drawer.footerTool')}</p>
+  {/if}
 {/if}
 
 <style>
+  .intro {
+    margin: 0;
+  }
+  .pedal-link {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    align-self: flex-start;
+    min-height: max(44px, 2.75rem);
+    padding: 0.5rem 0.75rem;
+    background: none;
+    border: 1px solid var(--shell-border);
+    border-radius: 0.5rem;
+  }
+  .pedal-link:focus-visible {
+    outline: 2px solid var(--shell-accent);
+    outline-offset: 2px;
+  }
   .scope-label {
     margin: 0;
   }

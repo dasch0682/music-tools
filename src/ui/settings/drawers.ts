@@ -57,8 +57,8 @@ export const TOOL_MUSIC: Readonly<Partial<Record<DrawerId, readonly string[]>>> 
 };
 
 /**
- * Tool drawers that also show the three hands-free switches as the tool's own values: tools with
- * hands-free actions (SPEC §8, §13 D25; `drawers.test.ts` checks it against the registry).
+ * Tool drawers that also show one Hands-free row (the three switches behind a button, at Preset X
+ * or All tools scope; SPEC §13 D28, T42): tools with hands-free actions (SPEC §8, §13 D25; `drawers.test.ts` checks it against the registry).
  */
 export const HANDSFREE_TOOLS: readonly DrawerId[] = ['tuner', 'metronome', 'drone', 'recorder'];
 
@@ -78,6 +78,9 @@ export const UNITS: Readonly<Record<string, string>> = {
 
 /** Short hint under a row (i18n key) for settings declared in `src/core`; see `SettingDef.hintKey`. */
 export const HINTS: Readonly<Record<string, string>> = {
+  'core.handsfree.keyboard': 'handsfree.hint.keyboard',
+  'core.handsfree.pedal': 'handsfree.hint.pedal',
+  'core.handsfree.tapZone': 'handsfree.hint.tapZone',
   'core.music.a4': 'core.music.hint.a4',
   'core.music.transposition': 'core.music.hint.transposition',
   'core.music.noteNaming': 'core.music.hint.noteNaming',
