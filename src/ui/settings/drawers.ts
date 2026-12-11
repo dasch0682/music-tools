@@ -65,9 +65,25 @@ export const HANDSFREE_TOOLS: readonly DrawerId[] = ['tuner', 'metronome', 'dron
 /** A tool's feature switches, shown apart from its own settings. */
 export const isFeatureSetting = (id: string): boolean => id.split('.')[1] === 'feature';
 
-/** Unit shown next to a number field (i18n key). */
+/**
+ * Unit shown next to a number field (i18n key) for settings declared in `src/core`; a tool's own
+ * settings carry `SettingDef.unitKey` (T40).
+ */
 export const UNITS: Readonly<Record<string, string>> = {
+  'core.music.a4': 'settings.unit.hz',
+  'core.storage.maxDataMb': 'settings.unit.mb',
+  'core.storage.maxFileMb': 'settings.unit.mb',
   'core.wakeLock.timeoutMinutes': 'settings.unit.minutes',
+};
+
+/** Short hint under a row (i18n key) for settings declared in `src/core`; see `SettingDef.hintKey`. */
+export const HINTS: Readonly<Record<string, string>> = {
+  'core.music.a4': 'core.music.hint.a4',
+  'core.music.transposition': 'core.music.hint.transposition',
+  'core.music.noteNaming': 'core.music.hint.noteNaming',
+  'core.storage.maxDataMb': 'core.storage.hint.maxDataMb',
+  'core.storage.maxFileMb': 'core.storage.hint.maxFileMb',
+  'core.wakeLock.timeoutMinutes': 'core.wakelock.hint.timeoutMinutes',
 };
 
 /** Name of a drawer: a tool's drawer is named like its tab. */

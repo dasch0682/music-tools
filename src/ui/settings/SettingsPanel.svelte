@@ -6,7 +6,7 @@
   import { pickerAllows, type Picker, type Pickers } from './pickers';
   import { fallbackOf, replacedBySetForAll, toolsWithOwnValue } from './origin';
   import ConfirmDialog from './ConfirmDialog.svelte';
-  import type { DrawerId } from './drawers';
+  import { HINTS, UNITS, type DrawerId } from './drawers';
 
   interface Props {
     settings: SettingsApi;
@@ -16,8 +16,10 @@
     t: Translate;
     /** Choices for settings whose values are not in their definition (SPEC §13 D6). */
     pickers?: Pickers;
-    /** Setting id → i18n key of the unit shown next to its number field. */
+    /** Setting id → i18n key of the unit of a number field (settings without `unitKey`). */
     units?: Readonly<Record<string, string>>;
+    /** Setting id → i18n key of the hint under a row (settings without `hintKey`). */
+    hints?: Readonly<Record<string, string>>;
     /** Name of the open preset: a tool row at "Preset X" whose value is stored at preset level. */
     presetName?: string | undefined;
     /** Note shown on every row (e.g. "Applies to the whole app", SPEC §13 D25). */
@@ -35,7 +37,8 @@
     target,
     t,
     pickers = {},
-    units = {},
+    units = UNITS,
+    hints = HINTS,
     presetName,
     note,
     presets = [],
@@ -153,6 +156,8 @@
     source === 'preset'
       ? t('settings.from.preset', { name: presetName ?? '' })
       : t(`settings.from.${source}`);
+  const unitOf = (def: SettingDef) => def.unitKey ?? units[def.id];
+  const hintOf = (def: SettingDef) => def.hintKey ?? hints[def.id];
   function shown(def: SettingDef, value: unknown): string {
     const picker = pickers[def.id];
     const option = picker?.options.find((o) => o.value === value);
@@ -160,7 +165,7 @@
     const defined = def.options?.find((o) => JSON.stringify(o.value) === JSON.stringify(value));
     if (defined) return t(defined.labelKey);
     if (typeof value === 'boolean') return t(value ? 'settings.value.on' : 'settings.value.off');
-    const unit = units[def.id];
+    const unit = unitOf(def);
     return unit ? `${String(value)} ${t(unit)}` : String(value);
   }
   const ownLine = (def: SettingDef) => {
@@ -214,6 +219,8 @@
     {@const row = read(def)}
     {@const id = fieldId(def)}
     {@const picker = pickers[def.id]}
+    {@const hintKey = hintOf(def)}
+    {@const hinted = hintKey ? `${id}-hint` : undefined}
     <div class="row" data-setting={def.id} data-slot={slot}>
       <div class="main">
         {#if picker?.multiple}
@@ -256,6 +263,7 @@
           <label for={id}>{t(def.labelKey)}</label>
           <select
             {id}
+            aria-describedby={hinted}
             value={pickedValue(picker, row.value)}
             onchange={(e) => write(def, e.currentTarget.value)}
           >
@@ -267,6 +275,7 @@
           <label class="check">
             <input
               {id}
+              aria-describedby={hinted}
               type="checkbox"
               checked={row.value === true}
               onchange={(e) => write(def, e.currentTarget.checked)}
@@ -278,6 +287,7 @@
           {#if def.options}
             <select
               {id}
+              aria-describedby={hinted}
               value={String(
                 def.options.findIndex((o) => JSON.stringify(o.value) === JSON.stringify(row.value)),
               )}
@@ -288,8 +298,12 @@
               {/each}
             </select>
           {:else if def.type === 'number'}
-            {@const unit = units[def.id]}
-            {@const described = [unit ? `${id}-unit` : '', invalid === def.id ? `${id}-error` : '']
+            {@const unit = unitOf(def)}
+            {@const described = [
+              hinted ?? '',
+              unit ? `${id}-unit` : '',
+              invalid === def.id ? `${id}-error` : '',
+            ]
               .join(' ')
               .trim()}
             <span class="field">
@@ -312,6 +326,9 @@
           {/if}
         {/if}
       </div>
+      {#if hintKey}
+        <p class="hint" id={`${id}-hint`} data-testid="setting-hint">{t(hintKey)}</p>
+      {/if}
       {#if invalid === def.id}
         <p class="error" id={`${id}-error`} role="alert">{t('settings.invalid')}</p>
       {/if}
@@ -510,6 +527,7 @@
     font-size: 0.875rem;
     color: var(--shell-muted);
   }
+  .hint,
   .note {
     margin: 0;
     font-size: 0.875rem;

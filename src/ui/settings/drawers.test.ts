@@ -86,7 +86,8 @@ function pick(value: string) {
   return true;
 }
 const row = (id: string) => document.querySelector<HTMLElement>(`[data-setting="${id}"]`);
-const MUSIC = ['a4', 'transposition', 'noteNaming', 'temperament'].map((n) => `core.music.${n}`);
+// Temperament has one option, so it is not listed (T40): it is not a row of any drawer.
+const MUSIC = ['a4', 'transposition', 'noteNaming'].map((n) => `core.music.${n}`);
 const HANDSFREE = ['keyboard', 'pedal', 'tapZone'].map((n) => `core.handsfree.${n}`);
 
 describe('settings map (SPEC §13 D23)', () => {
@@ -211,7 +212,7 @@ describe('scope selector (SPEC §13 D25)', () => {
     const shared = () => rows().filter((id) => id.startsWith('core.music.'));
     for (const view of ['preset', 'all'] as const) {
       render(settings, 'tuner', view);
-      expect(shared(), view).toEqual(MUSIC.slice(0, 3));
+      expect(shared(), view).toEqual(MUSIC);
       render(settings, 'drone', view);
       expect(shared(), view).toEqual(MUSIC);
     }
@@ -281,7 +282,6 @@ describe('no capability of the old target select is lost (SPEC §13 D25)', () =>
     ['metronome', MUSIC, 'music'],
     ['recorder', MUSIC, 'music'],
     ['looper', MUSIC, 'music'],
-    ['tuner', ['core.music.temperament'], 'music'],
     ['looper', HANDSFREE, 'handsfree'],
   ];
   const isException = (tool: string | undefined, id: string) =>
@@ -333,6 +333,21 @@ describe('no capability of the old target select is lost (SPEC §13 D25)', () =>
       if (!found.has(`${def.id}@${slot}`)) missing.push(`${def.id}@${slot}`);
     }
     expect(missing).toEqual([]);
+  });
+
+  it('temperament is hidden everywhere while it has one option, and listed with two (T40)', () => {
+    expect(settings.getDef('core.music.temperament')?.options).toHaveLength(1);
+    expect(isListed(settings.getDef('core.music.temperament') as SettingDef, pickers)).toBe(false);
+    expect(SETTINGS_MAP.music).toContain('core.music.temperament');
+    expect([...found].filter((s) => s.startsWith('core.music.temperament@'))).toEqual([]);
+    const withTwo = {
+      ...(settings.getDef('core.music.temperament') as SettingDef),
+      options: [
+        { value: 'equal', labelKey: 'core.music.temperament.equal' },
+        { value: 'other', labelKey: 'core.music.temperament.equal' },
+      ],
+    };
+    expect(isListed(withTwo, pickers)).toBe(true);
   });
 
   it.each(EXCEPTIONS)('exception: %s does not show %j; %s has them', (tool, ids, drawer) => {

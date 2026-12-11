@@ -15,6 +15,8 @@ export interface ToolFeature {
   /** Local id; the cascade setting id is `<toolId>.feature.<id>` (see `features.ts`, T11). */
   id: string;
   labelKey: string;
+  /** Optional i18n key of a short hint under the visibility switch in the settings (T40). */
+  hintKey?: string;
   level: FeatureLevel;
 }
 

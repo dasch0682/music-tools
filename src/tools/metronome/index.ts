@@ -17,9 +17,9 @@ export const metronomeTool: ToolDefinition = {
   nameKey: 'metronome.name',
   icon: MetronomeIcon,
   features: [
-    { id: 'tempo', labelKey: 'metronome.feature.tempo', level: 'basic' },
-    { id: 'tap', labelKey: 'metronome.feature.tap', level: 'basic' },
-    { id: 'meter', labelKey: 'metronome.feature.meter', level: 'basic' },
+    { id: 'tempo', labelKey: 'metronome.feature.tempo', hintKey: 'metronome.feature.tempo.hint', level: 'basic' },
+    { id: 'tap', labelKey: 'metronome.feature.tap', hintKey: 'metronome.feature.tap.hint', level: 'basic' },
+    { id: 'meter', labelKey: 'metronome.feature.meter', hintKey: 'metronome.feature.meter.hint', level: 'basic' },
   ],
   actions: [
     { id: 'toggle', labelKey: 'metronome.action.toggle', defaultKeys: [' '] },

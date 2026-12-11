@@ -24,6 +24,10 @@ export interface SettingDef<T extends SettingValue = SettingValue> {
   levels: readonly SettingLevel[];
   /** i18n key of the label (e.g. `core.settings.theme`). */
   labelKey: string;
+  /** Optional i18n key of a short hint shown under the row in the generic settings UI (T40). */
+  hintKey?: string;
+  /** Optional i18n key of the unit shown next to a number field, e.g. `settings.unit.hz` (T40). */
+  unitKey?: string;
   /** Allowed values when `type` is `enum`, with their i18n labels (for the generic settings UI). */
   options?: readonly { value: T; labelKey: string }[];
   /** Range for `number` settings (generic settings UI and validation). */

@@ -26,8 +26,8 @@
   "tuner.level.hint": "Se ignoran los sonidos por debajo de la marca. Sube la sensibilidad para instrumentos suaves y bájala en lugares ruidosos.",
   "tuner.reference.a4": "La4 = {hz} Hz",
   "tuner.sensitivity.value": "Sensibilidad del micrófono: {value}",
-  "tuner.feature.strings": "Afinaciones de cuerdas",
-  "tuner.settings.tuning": "Afinación de cuerdas del afinador",
+  "tuner.feature.strings": "Cuerdas objetivo",
+  "tuner.settings.tuning": "Afinación del instrumento",
   "tuner.strings.label": "Afinación del instrumento",
   "tuner.strings.targets": "Cuerdas objetivo",
   "tuner.strings.detected": "Cuerda más cercana: {note}",
@@ -56,5 +56,11 @@
   "tuner.play.idle": "Elige una nota y pulsa Tocar",
   "tuner.play.playing": "Sonando {note}",
   "tuner.play.error.unavailable": "No hay salida de audio disponible en este dispositivo.",
-  "tuner.play.error.error": "No se pudo tocar la nota."
+  "tuner.play.error.error": "No se pudo tocar la nota.",
+  "tuner.feature.note.hint": "Ej. «Fa♯» en grande.",
+  "tuner.feature.needle.hint": "Muestra si la nota está baja, afinada o alta.",
+  "tuner.feature.strings.hint": "Solo con una afinación de instrumento.",
+  "tuner.feature.cents.hint": "Desvío en cents y frecuencia en Hz.",
+  "tuner.settings.tuning.hint": "Elige un instrumento para ver sus cuerdas objetivo. Cromático muestra todas las notas.",
+  "tuner.settings.sensitivity.hint": "Más alta para un instrumento suave. Más baja en un lugar ruidoso."
 }

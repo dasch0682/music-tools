@@ -81,5 +81,11 @@
   "settings.the.metronome": "el Metrónomo",
   "settings.the.drone": "el Drone",
   "settings.the.recorder": "el Grabador",
-  "settings.the.looper": "el Looper"
+  "settings.the.looper": "el Looper",
+  "settings.visibility.intro": "Desmarca para simplificar la pantalla. Solo se oculta.",
+  "settings.unit.hz": "Hz",
+  "settings.unit.bpm": "BPM",
+  "settings.unit.percent": "%",
+  "settings.unit.seconds": "s",
+  "settings.unit.mb": "MB"
 }

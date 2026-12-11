@@ -50,5 +50,9 @@
   "recorder.meter.perFile": "Hasta {size} MB por grabación (unos {minutes} min a {kbps} kbps).",
   "recorder.meter.warn": "El espacio para datos está casi lleno.",
   "recorder.format": "Formato: {format}",
-  "recorder.format.default": "predeterminado del navegador"
+  "recorder.format.default": "predeterminado del navegador",
+  "recorder.feature.takes.hint": "La lista de grabaciones guardadas.",
+  "recorder.feature.export.hint": "Descargar o compartir una toma.",
+  "recorder.feature.looper.hint": "Enviar una toma al Looper.",
+  "recorder.feature.meter.hint": "Cuánto espacio usan las grabaciones."
 }

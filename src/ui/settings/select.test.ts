@@ -13,7 +13,10 @@ const choice: SettingDef<string> = {
   ...text,
   id: 'core.choice',
   default: 'a',
-  options: [{ value: 'a', labelKey: 'x.a' }],
+  options: [
+    { value: 'a', labelKey: 'x.a' },
+    { value: 'b', labelKey: 'x.b' },
+  ],
 };
 const tunerOwn: SettingDef<number> = { ...num, id: 'tuner.sensitivity' };
 const metroOwn: SettingDef<number> = { ...num, id: 'metronome.tempo' };
@@ -74,6 +77,18 @@ describe('settings menu selection', () => {
     expect(overridesBelow(s, num, { kind: 'app' })).toBe(4);
     expect(overridesBelow(s, num, { kind: 'preset', preset: 'p1' })).toBe(1);
     expect(overridesBelow(s, num, { kind: 'tool', tool: 'tuner' })).toBe(0);
+  });
+
+  it('does not list a setting with a single option until it has a second one (T40)', () => {
+    const one: SettingDef<string> = { ...choice, options: [{ value: 'a', labelKey: 'x.a' }] };
+    const two: SettingDef<string> = {
+      ...one,
+      options: [...(one.options ?? []), { value: 'b', labelKey: 'x.b' }],
+    };
+    expect(isListed(one)).toBe(false);
+    expect(isListed(two)).toBe(true);
+    // A picker cannot bring back a setting whose own options are a single one.
+    expect(ids(defsForTarget([one, two], { kind: 'app' }, toolIds))).toEqual(['core.choice']);
   });
 
   it('lists json and free-text settings when a picker is given (SPEC §13 D6)', () => {

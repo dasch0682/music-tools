@@ -84,7 +84,7 @@ describe('row state from the cascade', () => {
     flushSync();
     expect(q(target, 'setting-marker')?.textContent).toBe('Changed here');
     expect(q(target, 'setting-fallback')?.textContent).toBe(
-      'Own value for the whole app. Otherwise: 440 (original value).',
+      'Own value for the whole app. Otherwise: 440 Hz (original value).',
     );
 
     await s.set(a4, 'preset', 445, { preset: 'p1' });
@@ -93,7 +93,7 @@ describe('row state from the cascade', () => {
     const preset = render(s, { preset: guitar });
     expect(q(preset, 'setting-marker')?.textContent).toBe('Changed here');
     expect(q(preset, 'setting-fallback')?.textContent).toBe(
-      'Own value in preset Guitar. Otherwise: 450 (whole app).',
+      'Own value in preset Guitar. Otherwise: 450 Hz (whole app).',
     );
     await s.clear(a4, 'preset', { preset: 'p1' });
     flushSync();
@@ -111,7 +111,7 @@ describe('"Revert to"', () => {
     await s.set(a4, 'tool', 460, { preset: 'p1', tool: 'tuner' });
     const target = render(s, { preset: guitar, drawer: 'tuner' });
     const revert = q(target, 'setting-reset');
-    expect(revert?.textContent).toBe('Revert to 445 (preset Guitar)');
+    expect(revert?.textContent).toBe('Revert to 445 Hz (preset Guitar)');
     click(revert);
     expect(s.entries({ id: a4.id }).map((e) => e.level)).toEqual(['app', 'preset']);
   });
@@ -120,7 +120,7 @@ describe('"Revert to"', () => {
     const s = setup();
     await s.set(a4, 'app', 450);
     const target = render(s);
-    expect(q(target, 'setting-reset')?.textContent).toBe('Revert to 440 (original value)');
+    expect(q(target, 'setting-reset')?.textContent).toBe('Revert to 440 Hz (original value)');
   });
 });
 
@@ -168,7 +168,7 @@ describe('"Use everywhere"', () => {
     document.body.innerHTML = '';
     await s.set(a4, 'preset', 442, { preset: 'p1' });
     const target = render(s);
-    expect(q(target, 'setting-set-for-all')?.textContent).toBe('Use 441 everywhere…');
+    expect(q(target, 'setting-set-for-all')?.textContent).toBe('Use 441 Hz everywhere…');
   });
 
   it('the confirmation names the presets and All tools that lose their value (plural)', async () => {
@@ -187,7 +187,7 @@ describe('"Use everywhere"', () => {
       return text;
     };
     expect(await texts('en', false, false)).toContain(
-      'Use 441 everywhere? The own value of 1 preset (Guitar) will be replaced.',
+      'Use 441 Hz everywhere? The own value of 1 preset (Guitar) will be replaced.',
     );
     expect(await texts('en', true, false)).toContain(
       'The own value of 2 presets (Guitar, Violin) will be replaced.',

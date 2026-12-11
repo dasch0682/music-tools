@@ -1,5 +1,5 @@
 {
-  "core.music.settings.a4": "A4 reference (Hz)",
+  "core.music.settings.a4": "A4 reference",
   "core.music.settings.transposition": "Transposition",
   "core.music.transposition.concert": "Concert pitch (C)",
   "core.music.transposition.Bb": "B♭ instrument",
@@ -10,5 +10,8 @@
   "core.music.noteNaming.letters": "Letters (C D E)",
   "core.music.noteNaming.solfege": "Solfège (Do Re Mi)",
   "core.music.settings.temperament": "Temperament",
-  "core.music.temperament.equal": "Equal temperament"
+  "core.music.temperament.equal": "Equal temperament",
+  "core.music.hint.a4": "Reference pitch of the note A4.",
+  "core.music.hint.transposition": "Notes are shown as written for your instrument.",
+  "core.music.hint.noteNaming": "Follow the language, or always use letters or solfège."
 }

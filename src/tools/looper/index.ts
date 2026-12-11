@@ -14,7 +14,7 @@ export const looperTool: ToolDefinition = {
   id: 'looper',
   nameKey: 'looper.name',
   icon: LooperIcon,
-  features: [{ id: 'tracks', labelKey: 'looper.feature.tracks', level: 'basic' }],
+  features: [{ id: 'tracks', labelKey: 'looper.feature.tracks', hintKey: 'looper.feature.tracks.hint', level: 'basic' }],
   settings: [],
   component: Looper,
 };

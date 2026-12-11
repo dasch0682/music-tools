@@ -75,8 +75,8 @@ describe('DataSpace', () => {
     expect(q('data-space-room')?.textContent).toBe('Room left: 1.0 MB');
     // Both data settings are listed among the app settings.
     const text = document.body.textContent ?? '';
-    expect(text).toContain('Maximum space for data (MB)');
-    expect(text).toContain('Maximum size per file and per import (MB)');
+    expect(text).toContain('Maximum space for data');
+    expect(text).toContain('Maximum size per file and per import');
   });
   it('shows used, unused and free in the bar and offers the cleanup helper when it can open it', async () => {
     const st = await storageWith([MB], 10 * MB);

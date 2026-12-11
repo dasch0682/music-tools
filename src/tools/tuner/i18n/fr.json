@@ -26,8 +26,8 @@
   "tuner.level.hint": "Les sons sous la marque sont ignorés. Augmentez la sensibilité pour les instruments doux, baissez-la dans un lieu bruyant.",
   "tuner.reference.a4": "La4 = {hz} Hz",
   "tuner.sensitivity.value": "Sensibilité du micro : {value}",
-  "tuner.feature.strings": "Accords de cordes",
-  "tuner.settings.tuning": "Accord des cordes de l'accordeur",
+  "tuner.feature.strings": "Cordes cibles",
+  "tuner.settings.tuning": "Accord de l'instrument",
   "tuner.strings.label": "Accord de l'instrument",
   "tuner.strings.targets": "Cordes cibles",
   "tuner.strings.detected": "Corde la plus proche : {note}",
@@ -56,5 +56,11 @@
   "tuner.play.idle": "Choisissez une note et touchez Jouer",
   "tuner.play.playing": "Lecture de {note}",
   "tuner.play.error.unavailable": "Aucune sortie audio n'est disponible sur cet appareil.",
-  "tuner.play.error.error": "La note n'a pas pu être jouée."
+  "tuner.play.error.error": "La note n'a pas pu être jouée.",
+  "tuner.feature.note.hint": "Ex. « Fa♯ » en grand.",
+  "tuner.feature.needle.hint": "Montre si la note est trop basse, juste ou trop haute.",
+  "tuner.feature.strings.hint": "Seulement avec un accord de cordes.",
+  "tuner.feature.cents.hint": "Écart en cents et fréquence en Hz.",
+  "tuner.settings.tuning.hint": "Choisissez un instrument pour voir ses cordes cibles. Chromatique montre toutes les notes.",
+  "tuner.settings.sensitivity.hint": "Plus haut pour un instrument doux. Plus bas dans un lieu bruyant."
 }

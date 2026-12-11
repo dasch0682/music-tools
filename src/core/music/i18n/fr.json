@@ -1,5 +1,5 @@
 {
-  "core.music.settings.a4": "Référence La4 (Hz)",
+  "core.music.settings.a4": "Référence La4",
   "core.music.settings.transposition": "Transposition",
   "core.music.transposition.concert": "Ton de concert (Ut)",
   "core.music.transposition.Bb": "Instrument en Si♭",
@@ -10,5 +10,8 @@
   "core.music.noteNaming.letters": "Lettres (C D E)",
   "core.music.noteNaming.solfege": "Solfège (Do Ré Mi)",
   "core.music.settings.temperament": "Tempérament",
-  "core.music.temperament.equal": "Tempérament égal"
+  "core.music.temperament.equal": "Tempérament égal",
+  "core.music.hint.a4": "Hauteur de référence de la note La4.",
+  "core.music.hint.transposition": "Les notes sont affichées comme écrites pour votre instrument.",
+  "core.music.hint.noteNaming": "Selon la langue, ou toujours lettres ou solfège."
 }

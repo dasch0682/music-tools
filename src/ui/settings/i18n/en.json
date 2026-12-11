@@ -81,5 +81,11 @@
   "settings.the.metronome": "the Metronome",
   "settings.the.drone": "the Drone",
   "settings.the.recorder": "the Recorder",
-  "settings.the.looper": "the Looper"
+  "settings.the.looper": "the Looper",
+  "settings.visibility.intro": "Untick to simplify the screen. It is only hidden.",
+  "settings.unit.hz": "Hz",
+  "settings.unit.bpm": "BPM",
+  "settings.unit.percent": "%",
+  "settings.unit.seconds": "s",
+  "settings.unit.mb": "MB"
 }

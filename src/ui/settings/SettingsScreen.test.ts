@@ -159,7 +159,7 @@ describe('detailed settings menu', () => {
     const button = row(target, 'core.music.a4')?.querySelector(
       '[data-testid="setting-set-for-all"]',
     );
-    expect(button?.textContent).toBe('Use 441 everywhere…');
+    expect(button?.textContent).toBe('Use 441 Hz everywhere…');
     click(button);
     click(document.querySelector('[data-testid="confirm-ok"]'));
     expect(s.entries({ id: 'core.music.a4' }).map((e) => e.level)).toEqual(['app', 'piece']);

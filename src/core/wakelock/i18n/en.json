@@ -1,3 +1,4 @@
 {
-  "core.wakelock.timeoutMinutes": "Sleep after"
+  "core.wakelock.timeoutMinutes": "Sleep after",
+  "core.wakelock.hint.timeoutMinutes": "The screen stays on while a tool is shown, until there is no touch or key input for this long."
 }

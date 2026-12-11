@@ -10,12 +10,12 @@ Issue: #102 · Labels: `scope:mvp`, `phase:2`, `tool:core`
 
 ## Acceptance
 Levels (SPEC §13 D17): RL1 unit/component test, RL2 browser test with screenshots, RL3 human check.
-- [ ] [RL1] No two rows of one drawer share a label; no visibility switch label equals a value setting label (test over all drawers, EN, ES, FR)
-- [ ] [RL2] Tool drawers show the "Éléments affichés à l'écran" intro sentence and a hint under each switch; screenshots of the Accordeur and Métronome drawers in EN and FR at 360x740
-- [ ] [RL1] No EN, ES or FR label of a listed setting contains a unit in brackets; the unit is shown next to the field for A4 (Hz), tempo (BPM), swing (%), fades (s), data limits (MB/Mo), sleep timeout (min)
-- [ ] [RL1] A setting with one option is not listed; Tempérament is gone from Notes et accord and the Bourdon drawer; a test definition with two options is listed; the T36 capability test lists Tempérament as hidden while it has one option
-- [ ] [RL2] Labels and hints fit without horizontal scroll at 360 px in EN and FR
-- [ ] [RL1] FR texts use "Accord de l'instrument", "Cents et fréquence" and "Instrument en Si♭" where these settings or switches appear
-- [ ] [RL1] No setting added, renamed, removed or reinterpreted: the settings schema snapshot test passes without a version bump
+- [x] [RL1] No two rows of one drawer share a label; no visibility switch label equals a value setting label (test over all drawers, EN, ES, FR)
+- [x] [RL2] Tool drawers show the "Éléments affichés à l'écran" intro sentence and a hint under each switch; screenshots of the Accordeur and Métronome drawers in EN and FR at 360x740
+- [x] [RL1] No EN, ES or FR label of a listed setting contains a unit in brackets; the unit is shown next to the field for A4 (Hz), tempo (BPM), swing (%), fades (s), data limits (MB/Mo), sleep timeout (min)
+- [x] [RL1] A setting with one option is not listed; Tempérament is gone from Notes et accord and the Bourdon drawer; a test definition with two options is listed; the T36 capability test lists Tempérament as hidden while it has one option
+- [x] [RL2] Labels and hints fit without horizontal scroll at 360 px in EN and FR
+- [x] [RL1] FR texts use "Accord de l'instrument", "Cents et fréquence" and "Instrument en Si♭" where these settings or switches appear
+- [x] [RL1] No setting added, renamed, removed or reinterpreted: the settings schema snapshot test passes without a version bump
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

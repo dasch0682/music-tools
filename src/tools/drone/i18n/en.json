@@ -12,8 +12,8 @@
   "drone.settings.octave": "Drone octave",
   "drone.settings.sound": "Drone sound",
   "drone.settings.volume": "Drone volume",
-  "drone.settings.fadeIn": "Drone fade-in (seconds)",
-  "drone.settings.fadeOut": "Drone fade-out (seconds)",
+  "drone.settings.fadeIn": "Drone fade-in",
+  "drone.settings.fadeOut": "Drone fade-out",
   "drone.status.idle": "Pick a note and tap Play",
   "drone.status.playing": "Playing {note}",
   "drone.error.unavailable": "No audio output is available on this device.",
@@ -32,5 +32,12 @@
   "drone.fade.out": "Fade out (s)",
   "drone.fade.hint": "Leaving the tab stops the drone at once.",
   "drone.reference.a4": "A4 = {hz} Hz",
-  "drone.reference.hint": "Change these in the settings menu."
+  "drone.reference.hint": "Change these in the settings menu.",
+  "drone.feature.note.hint": "The note and octave pickers.",
+  "drone.feature.sound.hint": "Sine, organ, strings or reed.",
+  "drone.feature.volume.hint": "The volume slider.",
+  "drone.feature.fade.hint": "The fade times of start and stop.",
+  "drone.feature.reference.hint": "Shows the values set in the settings menu.",
+  "drone.settings.fadeIn.hint": "How long the sound takes to start.",
+  "drone.settings.fadeOut.hint": "How long the sound takes to stop with the button or key."
 }

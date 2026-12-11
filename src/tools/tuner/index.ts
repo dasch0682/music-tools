@@ -15,10 +15,10 @@ export const tunerTool: ToolDefinition = {
   nameKey: 'tuner.name',
   icon: TunerIcon,
   features: [
-    { id: 'note', labelKey: 'tuner.feature.note', level: 'basic' },
-    { id: 'needle', labelKey: 'tuner.feature.needle', level: 'basic' },
-    { id: 'strings', labelKey: 'tuner.feature.strings', level: 'basic' },
-    { id: 'cents', labelKey: 'tuner.feature.cents', level: 'basic' },
+    { id: 'note', labelKey: 'tuner.feature.note', hintKey: 'tuner.feature.note.hint', level: 'basic' },
+    { id: 'needle', labelKey: 'tuner.feature.needle', hintKey: 'tuner.feature.needle.hint', level: 'basic' },
+    { id: 'strings', labelKey: 'tuner.feature.strings', hintKey: 'tuner.feature.strings.hint', level: 'basic' },
+    { id: 'cents', labelKey: 'tuner.feature.cents', hintKey: 'tuner.feature.cents.hint', level: 'basic' },
   ],
   modes: [
     { id: 'listen', labelKey: 'tuner.mode.listen' },

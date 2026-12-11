@@ -1,3 +1,4 @@
 {
-  "core.wakelock.timeoutMinutes": "Reposo después de"
+  "core.wakelock.timeoutMinutes": "Reposo después de",
+  "core.wakelock.hint.timeoutMinutes": "La pantalla sigue encendida mientras se muestra una herramienta, hasta que no hay toques ni teclas durante este tiempo."
 }

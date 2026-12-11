@@ -26,8 +26,8 @@
   "tuner.level.hint": "Sounds below the mark are ignored. Raise the sensitivity for quiet instruments, lower it in noisy rooms.",
   "tuner.reference.a4": "A4 = {hz} Hz",
   "tuner.sensitivity.value": "Microphone sensitivity: {value}",
-  "tuner.feature.strings": "String presets",
-  "tuner.settings.tuning": "Tuner string preset",
+  "tuner.feature.strings": "Target strings",
+  "tuner.settings.tuning": "Instrument tuning",
   "tuner.strings.label": "Instrument tuning",
   "tuner.strings.targets": "Target strings",
   "tuner.strings.detected": "Nearest string: {note}",
@@ -56,5 +56,11 @@
   "tuner.play.idle": "Pick a note and tap Play",
   "tuner.play.playing": "Playing {note}",
   "tuner.play.error.unavailable": "No audio output is available on this device.",
-  "tuner.play.error.error": "The note could not be played."
+  "tuner.play.error.error": "The note could not be played.",
+  "tuner.feature.note.hint": "E.g. “F♯” shown large.",
+  "tuner.feature.needle.hint": "Shows whether the note is flat, in tune or sharp.",
+  "tuner.feature.strings.hint": "Only with an instrument tuning.",
+  "tuner.feature.cents.hint": "Offset in cents and frequency in Hz.",
+  "tuner.settings.tuning.hint": "Pick an instrument to see its target strings. Chromatic shows every note.",
+  "tuner.settings.sensitivity.hint": "Higher for a soft instrument. Lower in a noisy place."
 }

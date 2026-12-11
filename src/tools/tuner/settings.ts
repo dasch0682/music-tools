@@ -11,6 +11,7 @@ export const sensitivitySetting: SettingDef<number> = {
   default: 50,
   levels: ['app', 'preset', 'tool', 'piece'],
   labelKey: 'tuner.settings.sensitivity',
+  hintKey: 'tuner.settings.sensitivity.hint',
   min: 0,
   max: 100,
   step: 1,
@@ -36,6 +37,7 @@ export const tuningSetting: SettingDef<string> = {
   default: CHROMATIC,
   levels: ['app', 'preset', 'tool', 'piece'],
   labelKey: 'tuner.settings.tuning',
+  hintKey: 'tuner.settings.tuning.hint',
   options: [
     { value: CHROMATIC, labelKey: 'tuner.tuning.chromatic' },
     ...TUNINGS.map((t) => ({ value: t.id, labelKey: t.labelKey })),
