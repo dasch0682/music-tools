@@ -1,0 +1,64 @@
+/**
+ * The settings home (SPEC §5, §13 D23): groups of drawers, and the static settings map (drawer →
+ * setting ids). Every setting the generic UI lists must be here: `drawers.test.ts` fails when a
+ * newly registered one has no drawer. Rows are shown in the order of the map.
+ */
+
+export const DRAWER_GROUPS = [
+  { id: 'tools', drawers: ['tuner', 'metronome', 'drone', 'recorder', 'looper'] },
+  { id: 'common', drawers: ['music', 'handsfree', 'display'] },
+  { id: 'app', drawers: ['language', 'storage', 'help'] },
+] as const;
+
+export type DrawerId = (typeof DRAWER_GROUPS)[number]['drawers'][number];
+
+export const DRAWER_IDS: readonly DrawerId[] = DRAWER_GROUPS.flatMap((g) => [...g.drawers]);
+
+export const isDrawerId = (id: string): id is DrawerId =>
+  (DRAWER_IDS as readonly string[]).includes(id);
+
+export const TOOL_DRAWERS: readonly DrawerId[] = DRAWER_GROUPS[0].drawers;
+
+const ids = (owner: string, names: readonly string[]) => names.map((n) => `${owner}.${n}`);
+
+export const SETTINGS_MAP: Readonly<Record<DrawerId, readonly string[]>> = {
+  tuner: [
+    ...ids('tuner', ['tuning', 'sensitivity']),
+    ...ids('tuner.feature', ['note', 'needle', 'strings', 'cents', 'sensitivity', 'reference']),
+  ],
+  metronome: [
+    ...ids('metronome', ['tempo', 'beats', 'unit', 'countIn', 'subdivision', 'swing']),
+    ...ids('metronome', ['sound', 'silent', 'vibrate']),
+    ...ids('metronome.feature', ['tempo', 'tap', 'meter', 'accents', 'subdivisions']),
+    ...ids('metronome.feature', ['silent', 'countIn', 'sound']),
+  ],
+  drone: [
+    ...ids('drone', ['sound', 'volume', 'fadeIn', 'fadeOut']),
+    ...ids('drone.feature', ['note', 'sound', 'volume', 'fade', 'reference']),
+  ],
+  recorder: ids('recorder.feature', ['takes', 'export', 'looper', 'meter']),
+  looper: ids('looper.feature', ['tracks']),
+  music: ids('core.music', ['a4', 'transposition', 'noteNaming', 'temperament']),
+  handsfree: ids('core.handsfree', ['keyboard', 'pedal', 'tapZone']),
+  display: ['core.theme', 'core.textSize', 'core.wakeLock.timeoutMinutes'],
+  language: ['core.language.enabled', 'core.defaultPreset'],
+  storage: ids('core.storage', ['maxDataMb', 'maxFileMb']),
+  help: [],
+};
+
+/** A tool's feature switches, shown apart from its own settings. */
+export const isFeatureSetting = (id: string): boolean => id.split('.')[1] === 'feature';
+
+/** Unit shown next to a number field (i18n key). */
+export const UNITS: Readonly<Record<string, string>> = {
+  'core.wakeLock.timeoutMinutes': 'settings.unit.minutes',
+};
+
+/** Name of a drawer: a tool's drawer is named like its tab. */
+export const drawerNameKey = (id: DrawerId): string =>
+  TOOL_DRAWERS.includes(id) ? `${id}.name` : `settings.drawer.${id}`;
+
+/** The settings of a drawer among `defs`, in the order of the map. */
+export function defsForDrawer<T extends { id: string }>(defs: readonly T[], id: DrawerId): T[] {
+  return SETTINGS_MAP[id].flatMap((settingId) => defs.filter((d) => d.id === settingId));
+}

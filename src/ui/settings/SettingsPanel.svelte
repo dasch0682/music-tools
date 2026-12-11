@@ -13,8 +13,10 @@
     t: Translate;
     /** Choices for settings whose values are not in their definition (SPEC §13 D6). */
     pickers?: Pickers;
+    /** Setting id → i18n key of the unit shown next to its number field. */
+    units?: Readonly<Record<string, string>>;
   }
-  let { settings, defs, target, t, pickers = {} }: Props = $props();
+  let { settings, defs, target, t, pickers = {}, units = {} }: Props = $props();
 
   const level = $derived(targetLevel(target));
   const scope = $derived(targetScope(target));
@@ -177,18 +179,27 @@
               {/each}
             </select>
           {:else if def.type === 'number'}
-            <input
-              {id}
-              type="number"
-              inputmode="decimal"
-              min={def.min}
-              max={def.max}
-              step={def.step ?? 'any'}
-              value={row.value}
-              aria-invalid={invalid === def.id}
-              aria-describedby={invalid === def.id ? `${id}-error` : undefined}
-              onchange={(e) => write(def, e.currentTarget.valueAsNumber, e.currentTarget)}
-            />
+            {@const unit = units[def.id]}
+            {@const described = [unit ? `${id}-unit` : '', invalid === def.id ? `${id}-error` : '']
+              .join(' ')
+              .trim()}
+            <span class="field">
+              <input
+                {id}
+                type="number"
+                inputmode="decimal"
+                min={def.min}
+                max={def.max}
+                step={def.step ?? 'any'}
+                value={row.value}
+                aria-invalid={invalid === def.id}
+                aria-describedby={described || undefined}
+                onchange={(e) => write(def, e.currentTarget.valueAsNumber, e.currentTarget)}
+              />
+              {#if unit}
+                <span id={`${id}-unit`} class="unit">{t(unit)}</span>
+              {/if}
+            </span>
           {/if}
         {/if}
       </div>
@@ -271,6 +282,11 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
+  }
+  .field {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
   }
   .check input {
     width: 1.25rem;

@@ -8,7 +8,12 @@
   } from '../../core/tools';
   import { toolMode, type PresetsApi } from '../../core/presets';
   import { PresetManager } from '../presets';
-  import { SettingsScreen, corePickers } from '../settings';
+  import {
+    SettingsScreen,
+    corePickers,
+    createSettingsRouter,
+    type SettingsRoute,
+  } from '../settings';
   import { FRAGMENT_KEY, extractShareText } from '../../core/sharing';
   import { ImportDialog } from '../sharing';
   import { BackupDialog } from '../backup';
@@ -106,7 +111,16 @@
     return () => window.removeEventListener('hashchange', onHash);
   });
 
-  let settingsOpen = $state(false);
+  // The settings follow the hash route (SPEC §13 D23): `#/settings[/<drawer>]`.
+  let settingsRoute: SettingsRoute | undefined = $state.raw();
+  const settingsOpen = $derived(settingsRoute !== undefined);
+  const router =
+    typeof window === 'undefined'
+      ? undefined
+      : createSettingsRouter(window, (route) => (settingsRoute = route));
+  // svelte-ignore state_referenced_locally
+  if (settings) router?.sync();
+  $effect(() => (settings ? router?.listen() : undefined));
   let presetsOpen = $state(false);
   let backupOpen = $state(false);
   let cleanupOpen = $state(false);
@@ -380,7 +394,7 @@
     title={activeTool ? t(activeTool.nameKey) : undefined}
     {onSwitch}
     {onLanguage}
-    onSettings={settings ? () => (settingsOpen = true) : undefined}
+    onSettings={settings ? () => router?.open() : undefined}
     onPresets={settings && presetsApi ? () => (presetsOpen = true) : undefined}
     onBackup={storage ? () => (backupOpen = true) : undefined}
     onSettingsFile={settingsHistory ? () => (settingsFileOpen = true) : undefined}
@@ -476,8 +490,11 @@
   />
 {/if}
 
-{#if settings && settingsOpen}
+{#if settings && settingsRoute}
   <SettingsScreen
+    drawer={settingsRoute.drawer}
+    onDrawer={(id) => router?.openDrawer(id)}
+    onBack={() => router?.back()}
     {settings}
     tools={visibleTools}
     toolIds={tools.map((tool) => tool.id)}
@@ -488,7 +505,7 @@
     onFeedback={openFeedback}
     {t}
     pickers={corePickers({ presets, t })}
-    onClose={() => (settingsOpen = false)}
+    onClose={() => router?.close()}
   />
 {/if}
 

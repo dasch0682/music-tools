@@ -8,7 +8,7 @@ import { corePickers } from './pickers';
 import SettingsScreen from './SettingsScreen.svelte';
 
 const a4: SettingDef<number> = {
-  id: 'core.a4',
+  id: 'core.music.a4',
   type: 'number',
   default: 440,
   levels: ['app', 'preset', 'tool', 'piece'],
@@ -16,26 +16,26 @@ const a4: SettingDef<number> = {
   min: 400,
   max: 480,
 };
-const theme: SettingDef<string> = {
-  id: 'core.theme',
+const naming: SettingDef<string> = {
+  id: 'core.music.noteNaming',
   type: 'enum',
   default: 'system',
   levels: ['app', 'preset', 'tool'],
-  labelKey: 'core.test.theme',
+  labelKey: 'core.test.naming',
   options: [
     { value: 'system', labelKey: 'core.test.system' },
     { value: 'dark', labelKey: 'core.test.dark' },
   ],
 };
 const sound: SettingDef<boolean> = {
-  id: 'tuner.sound',
+  id: 'tuner.feature.note',
   type: 'boolean',
   default: true,
   levels: ['app', 'preset', 'tool'],
   labelKey: 'tuner.test.sound',
 };
 const tempo: SettingDef<number> = { ...a4, id: 'metronome.tempo', labelKey: 'metronome.t' };
-const secret: SettingDef<boolean> = { ...sound, id: 'core.secret', hidden: true };
+const secret: SettingDef<boolean> = { ...sound, id: 'core.music.temperament', hidden: true };
 
 const tools = [
   { id: 'tuner', nameKey: 'tuner.name' },
@@ -51,7 +51,7 @@ afterEach(() => {
 
 function setup() {
   const s = createSettingsEngine();
-  for (const d of [a4, theme, sound, tempo, secret]) s.register(d as SettingDef);
+  for (const d of [a4, naming, sound, tempo, secret]) s.register(d as SettingDef);
   return s;
 }
 
@@ -67,6 +67,9 @@ function render(settings: SettingsApi, extra: Record<string, unknown> = {}) {
       toolIds: tools.map((x) => x.id),
       t: createTranslate(() => 'en', allTables),
       onClose,
+      drawer: 'music',
+      onDrawer: () => {},
+      onBack: () => {},
       ...extra,
     },
   });
@@ -96,40 +99,45 @@ const click = (el: Element | null | undefined) => {
 };
 
 describe('detailed settings menu', () => {
-  it('whole app: lists every visible setting with a control by type', () => {
+  it('whole app: a drawer lists its visible settings with a control by type', () => {
     const { target } = render(setup());
-    expect(rows(target)).toEqual(['core.a4', 'core.theme', 'tuner.sound', 'metronome.tempo']);
-    expect(row(target, 'core.a4')?.querySelector('input[type="number"]')).not.toBeNull();
-    expect(row(target, 'core.theme')?.querySelector('select')).not.toBeNull();
-    expect(row(target, 'tuner.sound')?.querySelector('input[type="checkbox"]')).not.toBeNull();
-    expect(sourceOf(target, 'core.a4')).toBe('Default value');
+    expect(rows(target)).toEqual(['core.music.a4', 'core.music.noteNaming']);
+    expect(row(target, 'core.music.a4')?.querySelector('input[type="number"]')).not.toBeNull();
+    expect(row(target, 'core.music.noteNaming')?.querySelector('select')).not.toBeNull();
+    expect(sourceOf(target, 'core.music.a4')).toBe('Default value');
     expect(target.textContent).not.toContain('settings.');
+  });
+
+  it('a tool drawer separates the tool’s settings from its feature switches', () => {
+    const { target } = render(setup(), { drawer: 'tuner' });
+    const section = target.querySelector('[data-testid="drawer-features"]');
+    expect(section?.querySelector('h3')?.textContent).toBe('Shown on screen');
+    expect(section?.querySelector('input[type="checkbox"]')).not.toBeNull();
+    expect(target.querySelector('[data-testid="drawer-own"]')).toBeNull();
   });
 
   it('a change writes the app level; reset clears it', async () => {
     const s = setup();
     const { target } = render(s);
-    change(row(target, 'core.a4')?.querySelector('input'), '442');
+    change(row(target, 'core.music.a4')?.querySelector('input'), '442');
     expect(s.get(a4)).toBe(442);
     expect(s.source(a4)).toBe('app');
-    expect(sourceOf(target, 'core.a4')).toBe('Set here');
-    change(row(target, 'core.theme')?.querySelector('select'), '1');
-    expect(s.get(theme)).toBe('dark');
-    change(row(target, 'tuner.sound')?.querySelector('input'), 'off');
-    expect(s.get(sound)).toBe(false);
-    click(row(target, 'core.a4')?.querySelector('[data-testid="setting-reset"]'));
+    expect(sourceOf(target, 'core.music.a4')).toBe('Set here');
+    change(row(target, 'core.music.noteNaming')?.querySelector('select'), '1');
+    expect(s.get(naming)).toBe('dark');
+    click(row(target, 'core.music.a4')?.querySelector('[data-testid="setting-reset"]'));
     expect(s.source(a4)).toBe('default');
-    expect(sourceOf(target, 'core.a4')).toBe('Default value');
+    expect(sourceOf(target, 'core.music.a4')).toBe('Default value');
   });
 
   it('rejects a value outside the range', () => {
     const s = setup();
     const { target } = render(s);
-    const input = row(target, 'core.a4')?.querySelector('input');
+    const input = row(target, 'core.music.a4')?.querySelector('input');
     change(input, '9999');
     expect(s.source(a4)).toBe('default');
     expect(input?.value).toBe('440');
-    expect(row(target, 'core.a4')?.querySelector('[role="alert"]')?.textContent).toBe(
+    expect(row(target, 'core.music.a4')?.querySelector('[role="alert"]')?.textContent).toBe(
       'This value is not allowed.',
     );
   });
@@ -141,29 +149,33 @@ describe('detailed settings menu', () => {
     await s.set(a4, 'preset', 442, { preset: 'p2' });
     await s.set(a4, 'piece', 444, { piece: 'pc' });
     const { target } = render(s);
-    const button = row(target, 'core.a4')?.querySelector('[data-testid="setting-set-for-all"]');
+    const button = row(target, 'core.music.a4')?.querySelector(
+      '[data-testid="setting-set-for-all"]',
+    );
     expect(button?.textContent).toBe('Set for all (replaces 2 own values)');
     click(button);
-    expect(s.entries({ id: 'core.a4' }).map((e) => e.level)).toEqual(['app', 'piece']);
-    expect(row(target, 'core.a4')?.querySelector('[data-testid="setting-set-for-all"]')).toBeNull();
+    expect(s.entries({ id: 'core.music.a4' }).map((e) => e.level)).toEqual(['app', 'piece']);
+    expect(
+      row(target, 'core.music.a4')?.querySelector('[data-testid="setting-set-for-all"]'),
+    ).toBeNull();
   });
 
   it('per tool in a preset: tool settings write the preset’s tool slot', async () => {
     const s = setup();
     await s.set(a4, 'app', 441);
     const { target } = render(s, { preset: { id: 'p1', name: 'Guitar' }, initialTool: 'tuner' });
-    expect(rows(target)).toEqual(['core.a4', 'core.theme', 'tuner.sound']);
-    expect(sourceOf(target, 'core.a4')).toBe('From the app settings');
-    change(row(target, 'core.a4')?.querySelector('input'), '443');
+    expect(rows(target)).toEqual(['core.music.a4', 'core.music.noteNaming']);
+    expect(sourceOf(target, 'core.music.a4')).toBe('From the app settings');
+    change(row(target, 'core.music.a4')?.querySelector('input'), '443');
     expect(s.entries({ level: 'tool' })[0]?.scope).toEqual({ preset: 'p1', tool: 'tuner' });
     expect(s.get(a4, { tool: 'tuner' })).toBe(441);
   });
 
   it('per tool in All tools: the tool’s own memory, no preset layer', () => {
     const s = setup();
-    const { target } = render(s);
+    const { target } = render(s, { drawer: 'metronome' });
     pick(target, 'tool:metronome');
-    expect(rows(target)).toEqual(['core.a4', 'core.theme', 'metronome.tempo']);
+    expect(rows(target)).toEqual(['metronome.tempo']);
     change(row(target, 'metronome.tempo')?.querySelector('input'), '450');
     expect(s.entries({ level: 'tool' })[0]?.scope).toEqual({ tool: 'metronome' });
     const options = [
@@ -172,12 +184,19 @@ describe('detailed settings menu', () => {
     expect(options.map((o) => o.value)).toEqual(['app', 'tool:tuner', 'tool:metronome']);
   });
 
+  it('starts on the tool on screen only when the drawer has settings for it', () => {
+    const { target } = render(setup(), { drawer: 'metronome', initialTool: 'tuner' });
+    const select = target.querySelector<HTMLSelectElement>('[data-testid="settings-target"]');
+    expect(select?.value).toBe('app');
+    expect(rows(target)).toEqual(['metronome.tempo']);
+  });
+
   it('preset target: offered only in a preset, writes the preset level', () => {
     const s = setup();
     const { target } = render(s, { preset: { id: 'p1', name: 'Guitar' } });
     pick(target, 'preset');
     expect(target.textContent).toContain('This preset: Guitar');
-    change(row(target, 'core.a4')?.querySelector('input'), '445');
+    change(row(target, 'core.music.a4')?.querySelector('input'), '445');
     expect([s.get(a4, { preset: 'p1', tool: 'drone' }), s.source(a4, { preset: 'p1' })]).toEqual([
       445,
       'preset',
@@ -189,14 +208,14 @@ describe('detailed settings menu', () => {
     const { target } = render(s);
     await s.set(a4, 'app', 460);
     flushSync();
-    expect(row(target, 'core.a4')?.querySelector('input')?.value).toBe('460');
+    expect(row(target, 'core.music.a4')?.querySelector('input')?.value).toBe('460');
   });
 
   it('reports a failed save', async () => {
     const s = createSettingsEngine({ persist: () => Promise.reject(new Error('quota')) });
     s.register(a4);
     const { target } = render(s);
-    change(row(target, 'core.a4')?.querySelector('input'), '441');
+    change(row(target, 'core.music.a4')?.querySelector('input'), '441');
     await new Promise((r) => setTimeout(r, 0));
     flushSync();
     expect(target.textContent).toContain('Could not save the change.');
@@ -231,7 +250,10 @@ describe('languages and default preset rows (SPEC §13 D6, D16)', () => {
     if (enabled) await s.set(enabledLanguagesSetting, 'app', enabled);
     const set = vi.spyOn(s, 'set');
     const tr = createTranslate(() => 'en', allTables);
-    const { target } = render(s, { pickers: corePickers({ presets, t: tr }) });
+    const { target } = render(s, {
+      drawer: 'language',
+      pickers: corePickers({ presets, t: tr }),
+    });
     return { s, set, target };
   }
   const langRow = (target: Element) => row(target, 'core.language.enabled');
@@ -312,7 +334,10 @@ describe('languages and default preset rows (SPEC §13 D6, D16)', () => {
     s.register(defaultPreset as SettingDef);
     await s.set(defaultPreset, 'app', 'deleted');
     const tr = createTranslate(() => 'en', allTables);
-    const { target } = render(s, { pickers: corePickers({ presets, t: tr }) });
+    const { target } = render(s, {
+      drawer: 'language',
+      pickers: corePickers({ presets, t: tr }),
+    });
     expect(row(target, 'core.defaultPreset')?.querySelector('select')?.value).toBe('');
   });
 
@@ -323,9 +348,70 @@ describe('languages and default preset rows (SPEC §13 D6, D16)', () => {
     }
     const tr = createTranslate(() => 'en', allTables);
     const { target } = render(s, {
+      drawer: 'language',
       pickers: corePickers({ presets, t: tr }),
       initialTool: 'tuner',
     });
+    pick(target, 'tool:tuner');
     expect(rows(target)).toEqual([]);
+  });
+});
+
+describe('settings home (SPEC §13 D23)', () => {
+  const names = (el: Element) =>
+    [...el.querySelectorAll<HTMLElement>('[data-drawer] .name')].map((n) => n.textContent);
+
+  it('lists three groups and every drawer, whatever the view', () => {
+    const { target } = render(setup(), { drawer: undefined, tools: [] });
+    expect([...target.querySelectorAll('h3')].map((h) => h.textContent)).toEqual([
+      'Tools',
+      'Common settings',
+      'Application',
+    ]);
+    expect(names(target)).toEqual([
+      'Tuner',
+      'Metronome',
+      'Drone',
+      'Recorder',
+      'Looper',
+      'Notes and tuning',
+      'Hands-free',
+      'Display',
+      'Language and startup',
+      'Storage and backup',
+      'Help and feedback',
+    ]);
+    expect(target.querySelector('[data-testid="settings-target"]')).toBeNull();
+  });
+
+  it('a row opens its drawer', () => {
+    const onDrawer = vi.fn();
+    const { target } = render(setup(), { drawer: undefined, onDrawer });
+    click(target.querySelector('[data-drawer="music"]'));
+    expect(onDrawer).toHaveBeenCalledWith('music');
+  });
+
+  it('a drawer has a heading, a back button, and Escape still closes', () => {
+    const onBack = vi.fn();
+    const { target, onClose } = render(setup(), { onBack });
+    expect(target.querySelector('h2')?.textContent).toBe('Notes and tuning');
+    const back = target.querySelector('[data-testid="settings-back"]');
+    expect(back?.textContent).toBe('‹ Settings');
+    click(back);
+    expect(onBack).toHaveBeenCalledOnce();
+    target
+      .querySelector('h2')
+      ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('summaries follow changes', async () => {
+    const s = setup();
+    const { target } = render(s, { drawer: undefined });
+    const summary = () => target.querySelector('[data-drawer="music"] .summary')?.textContent;
+    expect(summary()).toContain('A4 440 Hz');
+    await s.set(a4, 'app', 442);
+    flushSync();
+    expect(summary()).toContain('A4 442 Hz');
   });
 });

@@ -10,18 +10,18 @@ Issue: #97 · Labels: `scope:mvp`, `phase:2`, `tool:core`
 
 ## Acceptance
 Levels (SPEC §13 D17): RL1 unit/component test, RL2 browser test with screenshots, RL3 human check.
-- [ ] [RL1] Settings map: every setting the generic UI lists (`isListed`) is in at least one drawer; app-only settings are in exactly one drawer; a test fails when a newly registered setting has no drawer
-- [ ] [RL2] Menu → Réglages opens the home with the three groups (Outils, Réglages communs, Application) and the 11 drawers in the order of the goal; screenshots EN and FR at 360x740
-- [ ] [RL1] Each home row shows a one-line summary of current values in the current view's scope (e.g. Métronome: tempo, time signature, click sound; Affichage: theme, text size, sleep minutes; Stockage: used and limit in MB)
-- [ ] [RL2] A home row opens its drawer in 1 tap; the drawer has a heading and a back button "‹ Réglages" that returns to the home with focus on the row that opened it; Escape and the close button still close the settings
-- [ ] [RL1] Each drawer keeps today's target choice (app / preset / tool of the current view) and writes with the same level and scope as `SettingsScreen` today (`targetLevel`, `targetScope`)
-- [ ] [RL1] No capability lost (table-driven, from `defsForTarget`): every setting editable at every level and scope through today's target select (app, preset X, each tool in preset X, each tool in All tools) is still editable at the same level and scope in some drawer after T35
-- [ ] [RL2] Affichage shows theme, text size and "Mise en veille après" / "Sleep after" with "min" next to the field; values below 1 are refused (D4); the hands-free help shows the new minutes
-- [ ] [RL2] Aide et avis has "Send feedback" (`settings-feedback`, T30) and the app version equal to `APP_VERSION`; Stockage et sauvegarde shows the data space block and both data limits (T26, D12; `[data-setting="core.storage.maxDataMb"]` still works for e2e `data`)
-- [ ] [RL2] Route: loading `#/settings/display` opens Affichage; `#/settings/unknown` opens the home; browser Back goes from a drawer to the home, then closes the settings and leaves no settings hash
-- [ ] [RL2] A share link `#share=…` still opens the import preview (T08), with the settings closed
-- [ ] [RL1] Notes et accord lists Tempérament (until T40); Tuner and Drone drawers do not yet show shared music rows (T36 adds them)
-- [ ] [RL1] SPEC §13 has D23 and D24 with `Affects:`; §5 and §8 updated; swept files listed in the PR under "Decision propagation"; `npm run lint` passes the decision check
-- [ ] [RL1] No setting added, renamed, removed or reinterpreted: the settings schema snapshot test passes without a version bump
+- [x] [RL1] Settings map: every setting the generic UI lists (`isListed`) is in at least one drawer; app-only settings are in exactly one drawer; a test fails when a newly registered setting has no drawer
+- [x] [RL2] Menu → Réglages opens the home with the three groups (Outils, Réglages communs, Application) and the 11 drawers in the order of the goal; screenshots EN and FR at 360x740
+- [x] [RL1] Each home row shows a one-line summary of current values in the current view's scope (e.g. Métronome: tempo, time signature, click sound; Affichage: theme, text size, sleep minutes; Stockage: used and limit in MB)
+- [x] [RL2] A home row opens its drawer in 1 tap; the drawer has a heading and a back button "‹ Réglages" that returns to the home with focus on the row that opened it; Escape and the close button still close the settings
+- [x] [RL1] Each drawer keeps today's target choice (app / preset / tool of the current view) and writes with the same level and scope as `SettingsScreen` today (`targetLevel`, `targetScope`)
+- [x] [RL1] No capability lost (table-driven, from `defsForTarget`): every setting editable at every level and scope through today's target select (app, preset X, each tool in preset X, each tool in All tools) is still editable at the same level and scope in some drawer after T35
+- [x] [RL2] Affichage shows theme, text size and "Mise en veille après" / "Sleep after" with "min" next to the field; values below 1 are refused (D4); the hands-free help shows the new minutes
+- [x] [RL2] Aide et avis has "Send feedback" (`settings-feedback`, T30) and the app version equal to `APP_VERSION`; Stockage et sauvegarde shows the data space block and both data limits (T26, D12; `[data-setting="core.storage.maxDataMb"]` still works for e2e `data`)
+- [x] [RL2] Route: loading `#/settings/display` opens Affichage; `#/settings/unknown` opens the home; browser Back goes from a drawer to the home, then closes the settings and leaves no settings hash
+- [x] [RL2] A share link `#share=…` still opens the import preview (T08), with the settings closed
+- [x] [RL1] Notes et accord lists Tempérament (until T40); Tuner and Drone drawers do not yet show shared music rows (T36 adds them)
+- [x] [RL1] SPEC §13 has D23 and D24 with `Affects:`; §5 and §8 updated; swept files listed in the PR under "Decision propagation"; `npm run lint` passes the decision check
+- [x] [RL1] No setting added, renamed, removed or reinterpreted: the settings schema snapshot test passes without a version bump
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

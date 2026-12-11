@@ -25,3 +25,9 @@ export async function closeAdvanced(page: Page) {
   await page.getByTestId('advanced-close').click();
   await expect(page.getByTestId('advanced-panel')).toBeHidden();
 }
+
+/** In the open settings: from the home into a drawer (T35). */
+export async function openDrawer(page: Page, id: string) {
+  await page.locator(`[data-drawer="${id}"]`).click();
+  await expect(page.getByTestId('settings-back')).toBeVisible();
+}

@@ -41,6 +41,7 @@ let app: ReturnType<typeof mount> | undefined;
 afterEach(() => {
   if (app) unmount(app);
   app = undefined;
+  window.history.replaceState(null, '', window.location.pathname);
 });
 
 function render(extra: Record<string, unknown> = {}) {
@@ -93,6 +94,7 @@ describe('Shell feedback (T30)', () => {
     click(q(document.body, '[data-testid="feedback-close"]'));
     expect(q(document.body, '[data-testid="feedback-dialog"]')).toBeNull();
     menu(target, 'open-settings');
+    click(q(document.body, '[data-drawer="help"]'));
     click(q(document.body, '[data-testid="settings-feedback"]'));
     expect(q(document.body, '[data-testid="feedback-dialog"]')).not.toBeNull();
   });
@@ -333,6 +335,7 @@ describe('Shell', () => {
     const settings = createSettingsEngine();
     const none = render({ settings });
     menu(none.target, 'open-settings');
+    click(q(body, '[data-drawer="storage"]'));
     expect(q(body, '[data-testid="open-cleanup"]')).toBeNull();
     unmount(app as ReturnType<typeof mount>);
     app = undefined;
@@ -340,7 +343,10 @@ describe('Shell', () => {
 
     const storage = createStubStorage();
     const { target } = render({ settings: createSettingsEngine(), storage });
+    // The first shell's settings are still in the address bar.
+    window.history.replaceState(null, '', window.location.pathname);
     menu(target, 'open-settings');
+    click(q(body, '[data-drawer="storage"]'));
     await new Promise((r) => setTimeout(r, 20));
     flushSync();
     click(q(body, '[data-testid="open-cleanup"]'));

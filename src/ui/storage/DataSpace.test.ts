@@ -56,7 +56,17 @@ describe('DataSpace', () => {
     connectDataLimits(settings, st, 400 * MB); // default 200 MB
     app = mount(SettingsScreen, {
       target: document.body,
-      props: { settings, tools: [], toolIds: [], storage: st, t, onClose: () => undefined },
+      props: {
+        settings,
+        tools: [],
+        toolIds: [],
+        storage: st,
+        t,
+        onClose: () => undefined,
+        drawer: 'storage' as const,
+        onDrawer: () => undefined,
+        onBack: () => undefined,
+      },
     });
     await settle();
     expect(q('data-space-summary')?.textContent).toContain('of 200.0 MB');
