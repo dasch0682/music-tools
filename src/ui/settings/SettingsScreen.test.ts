@@ -79,6 +79,8 @@ function render(settings: SettingsApi, extra: Record<string, unknown> = {}) {
 const row = (el: Element, id: string) => el.querySelector<HTMLElement>(`[data-setting="${id}"]`);
 const rows = (el: Element) =>
   [...el.querySelectorAll<HTMLElement>('[data-setting]')].map((r) => r.dataset.setting);
+const markerOf = (el: Element, id: string) =>
+  row(el, id)?.querySelector('[data-testid="setting-marker"]')?.textContent;
 const sourceOf = (el: Element, id: string) =>
   row(el, id)?.querySelector('[data-testid="setting-source"]')?.textContent;
 function change(input: HTMLInputElement | HTMLSelectElement | null | undefined, value: string) {
@@ -108,7 +110,7 @@ describe('detailed settings menu', () => {
     expect(rows(target)).toEqual(['core.music.a4', 'core.music.noteNaming']);
     expect(row(target, 'core.music.a4')?.querySelector('input[type="number"]')).not.toBeNull();
     expect(row(target, 'core.music.noteNaming')?.querySelector('select')).not.toBeNull();
-    expect(sourceOf(target, 'core.music.a4')).toBe('Default value');
+    expect(sourceOf(target, 'core.music.a4')).toBeUndefined();
     expect(target.textContent).not.toContain('settings.');
   });
 
@@ -126,12 +128,13 @@ describe('detailed settings menu', () => {
     change(row(target, 'core.music.a4')?.querySelector('input'), '442');
     expect(s.get(a4)).toBe(442);
     expect(s.source(a4)).toBe('app');
-    expect(sourceOf(target, 'core.music.a4')).toBe('Set here');
+    expect(markerOf(target, 'core.music.a4')).toBe('Changed here');
     change(row(target, 'core.music.noteNaming')?.querySelector('select'), '1');
     expect(s.get(naming)).toBe('dark');
     click(row(target, 'core.music.a4')?.querySelector('[data-testid="setting-reset"]'));
     expect(s.source(a4)).toBe('default');
-    expect(sourceOf(target, 'core.music.a4')).toBe('Default value');
+    expect(markerOf(target, 'core.music.a4')).toBeUndefined();
+    expect(sourceOf(target, 'core.music.a4')).toBeUndefined();
   });
 
   it('rejects a value outside the range', () => {
@@ -156,8 +159,9 @@ describe('detailed settings menu', () => {
     const button = row(target, 'core.music.a4')?.querySelector(
       '[data-testid="setting-set-for-all"]',
     );
-    expect(button?.textContent).toBe('Set for all (replaces 2 own values)');
+    expect(button?.textContent).toBe('Use 441 everywhere…');
     click(button);
+    click(document.querySelector('[data-testid="confirm-ok"]'));
     expect(s.entries({ id: 'core.music.a4' }).map((e) => e.level)).toEqual(['app', 'piece']);
     expect(
       row(target, 'core.music.a4')?.querySelector('[data-testid="setting-set-for-all"]'),
@@ -173,7 +177,7 @@ describe('detailed settings menu', () => {
       ['preset', true],
     ]);
     expect(rows(target)).toEqual(['core.music.a4', 'core.music.noteNaming', 'tuner.feature.note']);
-    expect(sourceOf(target, 'core.music.a4')).toBe('From the app settings');
+    expect(sourceOf(target, 'core.music.a4')).toBe('Comes from Whole app');
     change(row(target, 'core.music.a4')?.querySelector('input'), '443');
     expect(s.entries({ level: 'tool' })[0]?.scope).toEqual({ preset: 'p1', tool: 'tuner' });
     expect(s.get(a4, { tool: 'tuner' })).toBe(441);

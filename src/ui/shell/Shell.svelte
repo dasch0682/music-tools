@@ -498,6 +498,7 @@
     {settings}
     tools={visibleTools}
     preset={currentPreset}
+    {presets}
     {storage}
     onCleanup={storage ? () => (cleanupOpen = true) : undefined}
     onFeedback={openFeedback}
