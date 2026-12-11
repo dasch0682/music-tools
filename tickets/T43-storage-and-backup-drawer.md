@@ -10,13 +10,13 @@ Issue: #105 · Labels: `scope:mvp`, `phase:2`, `tool:core`
 
 ## Acceptance
 Levels (SPEC §13 D17): RL1 unit/component test, RL2 browser test with screenshots, RL3 human check.
-- [ ] [RL1] The app menu has no backup or settings-file item; it still has the preset switcher, presets, hands-free (when a tool is shown), send feedback and settings
-- [ ] [RL2] Stockage et sauvegarde shows, in order: the app-wide note, data space with "Libérer de l'espace", both limits with hints and units, the data group (save, restore), the settings group (settings file, history) and the two-files footer; screenshots EN and FR at 360x740
-- [ ] [RL2] `open-backup` and `open-restore` open the backup dialog, `open-settings-file` the settings file dialog, `open-history` the history manager; closing returns to the drawer with focus on the entry
-- [ ] [RL2] Save a data backup file and a settings file from the drawer, then load both in a fresh context (existing T27/T28 e2e flows, rerouted through the drawer, still pass)
-- [ ] [RL1] The two groups are separate lists with their own headings; no data-group entry opens a settings dialog and the reverse (D8)
-- [ ] [RL2] Each entry is at least 44x44 px; labels fit at 360 px in EN and FR
-- [ ] [RL1] SPEC §13 D29 recorded, D20 marked (second mark), §3 and §7 updated; swept files listed in the PR under "Decision propagation"; `npm run lint` passes
-- [ ] [RL1] No setting added, renamed, removed or reinterpreted: the settings schema snapshot test passes without a version bump
+- [x] [RL1] The app menu has no backup or settings-file item; it still has the preset switcher, presets, hands-free (when a tool is shown), send feedback and settings
+- [x] [RL2] Stockage et sauvegarde shows, in order: the app-wide note, data space with "Libérer de l'espace", both limits with hints and units, the data group (save, restore), the settings group (settings file, history) and the two-files footer; screenshots EN and FR at 360x740
+- [x] [RL2] `open-backup` and `open-restore` open the backup dialog, `open-settings-file` the settings file dialog, `open-history` the history manager; closing returns to the drawer with focus on the entry
+- [x] [RL2] Save a data backup file and a settings file from the drawer, then load both in a fresh context (existing T27/T28 e2e flows, rerouted through the drawer, still pass)
+- [x] [RL1] The two groups are separate lists with their own headings; no data-group entry opens a settings dialog and the reverse (D8)
+- [x] [RL2] Each entry is at least 44x44 px; labels fit at 360 px in EN and FR
+- [x] [RL1] SPEC §13 D29 recorded, D20 marked (second mark), §3 and §7 updated; swept files listed in the PR under "Decision propagation"; `npm run lint` passes
+- [x] [RL1] No setting added, renamed, removed or reinterpreted: the settings schema snapshot test passes without a version bump
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

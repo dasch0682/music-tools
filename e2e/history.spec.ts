@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test';
-import { startApp } from './helpers';
+import { openStorageDrawer, startApp } from './helpers';
 
 const ES = 'Todas las herramientas';
 const FR = 'Tous les outils';
@@ -25,7 +25,7 @@ async function settingsFileFrom(
   const context = await browser.newContext();
   const page = await context.newPage();
   await chooseLanguage(page, code);
-  await page.getByTestId('open-menu').click();
+  await openStorageDrawer(page);
   await page.getByTestId('open-settings-file').click();
   const download = page.waitForEvent('download');
   await page.getByTestId('sf-save').click();
@@ -36,7 +36,7 @@ async function settingsFileFrom(
 }
 
 const openFileDialog = async (page: Page) => {
-  await page.getByTestId('open-menu').click();
+  await openStorageDrawer(page);
   await page.getByTestId('open-settings-file').click();
   await expect(page.getByTestId('sf-dialog')).toBeVisible();
 };

@@ -21,6 +21,11 @@
     storage?: Pick<StorageApi, 'dataSpace'> | undefined;
     /** Opens the cleanup helper (T29) from the data space section. */
     onCleanup?: (() => void) | undefined;
+    /** Storage drawer entries (SPEC §13 D29); each is left out when its handler is omitted. */
+    onBackup?: (() => void) | undefined;
+    onRestore?: (() => void) | undefined;
+    onSettingsFile?: (() => void) | undefined;
+    onHistory?: (() => void) | undefined;
     /** Opens the feedback form (T30); no entry when omitted. */
     onFeedback?: (() => void) | undefined;
     /** Presets by id: named when "Use everywhere" would replace their own value. */
@@ -43,6 +48,10 @@
     preset,
     storage,
     onCleanup,
+    onBackup,
+    onRestore,
+    onSettingsFile,
+    onHistory,
     onFeedback,
     presets = [],
     t,
@@ -133,6 +142,10 @@
           {preset}
           {storage}
           {onCleanup}
+          {onBackup}
+          {onRestore}
+          {onSettingsFile}
+          {onHistory}
           {onFeedback}
           {onDrawer}
           {onHandsFreeHelp}

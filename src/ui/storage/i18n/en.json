@@ -4,5 +4,12 @@
   "storage.space.room": "Room left: {room} MB",
   "storage.space.warn": "Data space is nearly full.",
   "storage.space.full": "Data space is full. New recordings and imports are refused until you free space or raise the limit. Nothing is deleted automatically.",
-  "storage.space.hint": "Only recordings, tracks and other data count. Settings and presets do not."
+  "storage.space.hint": "Only recordings, tracks and other data count. Settings and presets do not.",
+  "storage.group.data": "Your sounds (data)",
+  "storage.group.settings": "Your settings and presets",
+  "storage.entries.backup": "Save takes, tracks and audio",
+  "storage.entries.restore": "Restore a backup",
+  "storage.entries.settingsFile": "Settings file",
+  "storage.entries.history": "Settings history",
+  "storage.entries.footer": "These are two separate files. To change device, you need both."
 }

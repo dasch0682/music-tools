@@ -21,8 +21,10 @@
     onReload?: (() => void) | undefined;
     /** Hands the backup file to the user (default: browser download). */
     saveFile?: ((file: Blob, name: string) => void) | undefined;
+    /** Opens with the focus on the restore part (the "Restore a backup" entry, SPEC §13 D29). */
+    focusRestore?: boolean | undefined;
   }
-  let { storage, t, onClose, onReload, saveFile }: Props = $props();
+  let { storage, t, onClose, onReload, saveFile, focusRestore }: Props = $props();
 
   function download(file: Blob, name: string) {
     const url = URL.createObjectURL(file);
@@ -99,8 +101,10 @@
   }
 
   let dialog: HTMLElement | undefined = $state();
+  let restoreInput: HTMLInputElement | undefined = $state();
   $effect(() => {
-    dialog?.focus();
+    if (focusRestore && restoreInput) restoreInput.focus();
+    else dialog?.focus();
   });
 </script>
 
@@ -158,6 +162,7 @@
           <span>{t('backup.restore.file')}</span>
           <input
             data-testid="restore-file"
+            bind:this={restoreInput}
             type="file"
             accept=".mustrain-backup,application/octet-stream"
             onchange={(e) => void onFile(e)}
