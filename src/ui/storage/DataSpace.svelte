@@ -85,7 +85,7 @@
   }
   .cleanup {
     align-self: flex-start;
-    min-height: 2.5rem;
+    min-height: 44px;
     font: inherit;
     color: inherit;
     background: var(--shell-bg);

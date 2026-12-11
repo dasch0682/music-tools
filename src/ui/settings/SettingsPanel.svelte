@@ -157,6 +157,8 @@
       ? t('settings.from.preset', { name: presetName ?? '' })
       : t(`settings.from.${source}`);
   const unitOf = (def: SettingDef) => def.unitKey ?? units[def.id];
+  /** Number settings with a 0–100 range get a slider next to the number field (T41). */
+  const isPercentRange = (def: SettingDef) => def.min === 0 && def.max === 100;
   const hintOf = (def: SettingDef) => def.hintKey ?? hints[def.id];
   function shown(def: SettingDef, value: unknown): string {
     const picker = pickers[def.id];
@@ -307,6 +309,20 @@
               .join(' ')
               .trim()}
             <span class="field">
+              {#if isPercentRange(def)}
+                <input
+                  id={`${id}-slider`}
+                  class="slider"
+                  type="range"
+                  min={def.min}
+                  max={def.max}
+                  step={def.step ?? 1}
+                  value={row.value}
+                  aria-label={t(def.labelKey)}
+                  aria-describedby={hinted}
+                  oninput={(e) => write(def, e.currentTarget.valueAsNumber)}
+                />
+              {/if}
               <input
                 {id}
                 type="number"
@@ -467,17 +483,29 @@
   }
   .field {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.35rem;
   }
+  /* Touch targets: every control of a row is at least 44x44 px (T41). */
   .check input {
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    margin: 0;
+  }
+  .slider {
+    width: min(12rem, 100%);
+    min-width: 8rem;
+    height: 44px;
+    margin: 0;
+    accent-color: var(--shell-accent);
   }
   select,
   input[type='number'],
   button {
-    min-height: 2.5rem;
+    min-height: 44px;
+    min-width: 44px;
     font: inherit;
     color: inherit;
     background: var(--shell-surface);

@@ -47,7 +47,7 @@ async function openSettings(page: Page) {
 const row = (page: Page) => page.locator('[data-setting="tuner.sensitivity"]');
 
 async function changeSensitivity(page: Page, value: number) {
-  const field = row(page).locator('input');
+  const field = row(page).locator('input[type="number"]');
   await field.fill(String(value));
   await field.blur();
   await expect(field).toHaveValue(String(value));
@@ -102,7 +102,7 @@ for (const [lang, texts] of [
 
     await row(page).getByTestId('setting-reset').click();
     await expect(row(page).getByTestId('setting-marker')).toHaveCount(0);
-    await expect(row(page).locator('input')).toHaveValue('50');
+    await expect(row(page).locator('input[type="number"]')).toHaveValue('50');
   });
 }
 

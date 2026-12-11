@@ -462,3 +462,57 @@ describe('settings home (SPEC §13 D23)', () => {
     expect(summary()).toContain('A4 442 Hz');
   });
 });
+
+describe('number settings with a 0–100 range (T41)', () => {
+  const sensitivity: SettingDef<number> = {
+    id: 'tuner.sensitivity',
+    type: 'number',
+    default: 50,
+    levels: ['app', 'preset', 'tool'],
+    labelKey: 'tuner.test.sensitivity',
+    min: 0,
+    max: 100,
+    step: 1,
+  };
+  const slide = (input: HTMLInputElement, value: string) => {
+    input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+  };
+
+  it('shows a slider and a number field that stay in sync and store the value', () => {
+    const s = setup();
+    s.register(sensitivity as SettingDef);
+    const { target } = render(s, { drawer: 'tuner' });
+    const r = row(target, 'tuner.sensitivity');
+    const range = r?.querySelector<HTMLInputElement>('input[type="range"]');
+    const num = r?.querySelector<HTMLInputElement>('input[type="number"]');
+    if (!range || !num) throw new Error('slider or number field missing');
+    const label = r?.querySelector('label')?.textContent;
+    expect(range.getAttribute('aria-label')).toBe(label);
+    expect(range.min).toBe('0');
+    expect(range.max).toBe('100');
+    expect(range.step).toBe('1');
+
+    slide(range, '70');
+    expect(s.get(sensitivity as SettingDef, { tool: 'tuner' })).toBe(70);
+    expect(num.value).toBe('70');
+
+    change(num, '30');
+    expect(s.get(sensitivity as SettingDef, { tool: 'tuner' })).toBe(30);
+    expect(range.value).toBe('30');
+  });
+
+  it('refuses a number outside 0–100 as before and keeps the stored value', () => {
+    const s = setup();
+    s.register(sensitivity as SettingDef);
+    const { target } = render(s, { drawer: 'tuner' });
+    const r = row(target, 'tuner.sensitivity');
+    const num = r?.querySelector<HTMLInputElement>('input[type="number"]');
+    if (!num) throw new Error('number field missing');
+    change(num, '150');
+    expect(s.get(sensitivity as SettingDef, { tool: 'tuner' })).toBe(50);
+    expect(num.value).toBe('50');
+    expect(r?.querySelector('[role="alert"]')).not.toBeNull();
+  });
+});
