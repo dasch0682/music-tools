@@ -42,7 +42,7 @@ T = [
  ["Theme light/dark/follow system (default system), via cascade","Text and control size, via cascade","No colour-only meaning in core components"],[]),
 ("T11","Feature visibility: basics and More",0,"core","mvp",["T06","T02"],
  "Calm UI with everything hideable.",
- ["Each tool feature flagged basic or advanced","Advanced under More","Any feature can be hidden/shown, via cascade, also in All tools"],[]),
+ ["Each tool feature flagged basic or advanced","Advanced under More (Metronome and Tuner: in their own Advanced settings panel, SPEC §13 D21)","Any feature can be hidden/shown, via cascade, also in All tools"],[]),
 ("T12","Music core library",0,"core","mvp",["T01","T04"],
  "Shared pitch and naming logic.",
  ["Note ↔ frequency with A4 reference","Note naming per language (letters/solfège) with override","Transposing instruments (concert, B♭, E♭, F)","Temperament hook (equal now; others later)","Unit tests"],[]),
@@ -72,7 +72,7 @@ T = [
  ["Note + octave, transposition-aware picker","Sound types: sine, organ, strings, reed","A4 + temperament from cascade","Volume and fade in/out"],[]),
 ("T21","Mini controls: click in Drone, drone in Metronome",1,"drone","mvp",["T19","T20"],
  "Play drone and click together without leaving a tab.",
- ["Drone tab: mini click strip (tempo, meter, on/off)","Metronome tab: mini drone strip (note, on/off)","Main play starts both if mini is on"],["tool:metronome"]),
+ ["Drone tab: mini click strip (tempo, meter, on/off)","Metronome tab: mini drone strip (note, on/off), in its Advanced settings panel (SPEC §13 D21)","Main play starts both if mini is on"],["tool:metronome"]),
 ("T22","Shared audio player",2,"player","mvp",["T13","T05","T26"],
  "Player component used by Recorder and Looper.",
  ["Waveform with seek","Speed change with pitch kept (document library choice)","A–B loop support","Works with stored data and imported files","Data rules (SPEC §13 D9): holds pointers (content ids), not bytes; edits are non-destructive (new id); respects the data space limit"],[]),
@@ -163,6 +163,9 @@ T = [
 ("T32","Compact top bar with a single menu",2,"core","mvp",[],
  "Replace the top toolbar, which takes about one third of a phone screen, with a slim bar showing the current tool name, a menu button and the language switch. The menu holds: tool selector, presets, save, settings file, hands-free (only when `window.matchMedia('(any-pointer: fine)').matches` is true; otherwise absent from the DOM), send feedback, app settings (SPEC §13 D20). Acceptance viewport: 360x740 CSS px. Out of scope: per-tool advanced panels (T34), moving controls out of tool views (T33).",
  ["[RL2] Top bar is 56 px high or less","[RL2] Every action of the old toolbar is reachable in 2 taps or fewer; the language switch takes 1 tap","[RL2] Menu button and items have a touch target of at least 44x44 px","[RL2] Keyboard: Tab moves through items, Enter activates, Escape closes and returns focus to the menu button, which exposes `aria-expanded`","[RL1] With matchMedia stubbed to `(any-pointer: fine)` = true, Hands-free is present; with false, absent","[RL2] Menu labels fit without truncation in EN and FR"],[]),
+("T34","Per-tool advanced settings panel",2,"core","mvp",[],
+ "Each tool (Metronome and Tuner for now) gets an 'Advanced settings' button that opens its own panel; there is no shared advanced section (SPEC §13 D21). Narrower than 900 px: bottom sheet; 900 px or wider (the app's existing breakpoint): side panel; width only, not touch or pointer type. Acceptance viewport: 360x740 CSS px unless stated. Ships together with T33. Out of scope: other tools; hands-free gating (T32).",
+ ["[RL1] Panel content: Metronome has subdivision, swing, beat accents, click sound, count-in, vibration, silent mode and drone (on/off and note); Tuner has microphone sensitivity and A4 reference","[RL2] The Advanced settings button opens the panel in 1 tap","[RL2] The panel closes via a close button, a tap on the backdrop (bottom sheet) or Escape","[RL2] Keyboard: focus moves into the panel on open, stays inside while open, and returns to the Advanced settings button on close; the panel has an accessible name","[RL2] Panel content may scroll inside the panel; the main view does not scroll because of it","[RL2] At 360 px width the panel is a bottom sheet; at 1024 px width it is a side panel","[RL2] A setting changed in the panel applies immediately; with the metronome running, the change takes effect without stopping it","[RL2] Settings persist across a page reload, using the same storage and keys as before; existing saved presets and settings files still load","[RL2] No advanced control appears in the main view, and no tool uses a shared advanced section"],[]),
 ("L20","Settings merge",0,"core","later",["T27"],
  "Merge imported settings, or a history entry, into the current ones instead of replacing them, from the settings history manager (T27; SPEC §7, §13 D11).",
  ["[RL2] 'Merge' option in the history manager (T27), next to 'Accept as is' / 'Keep in history'","[RL2] Shows differences per setting and preset; the user picks per item","[RL1] Safety snapshot before merging, as for any settings import"],[]),
@@ -172,7 +175,7 @@ T = [
 ]
 
 # Tickets added after the first batch: their issue numbers (PRs share the numbering).
-ISSUE_NO = {"L19": 59, "T26": 61, "T27": 62, "T28": 63, "T29": 64, "L20": 65, "L21": 67, "T30": 86, "T31": 87, "T32": 91}
+ISSUE_NO = {"L19": 59, "T26": 61, "T27": 62, "T28": 63, "T29": 64, "L20": 65, "L21": 67, "T30": 86, "T31": 87, "T32": 91, "T34": 93}
 num = {t[0]: ISSUE_NO.get(t[0], i + 1) for i, t in enumerate(T)}
 os.makedirs(f"{R}/tickets", exist_ok=True)
 issues = []

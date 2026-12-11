@@ -90,19 +90,27 @@ const settle = async () => {
 };
 
 describe('Metronome', () => {
-  it('shows tempo, tap, meter and accents as basics; count-in under More', () => {
+  it('keeps tempo, tap, meter and Start in view; the rest is in the Advanced settings panel', () => {
     render();
-    const more = must(q('more'));
-    for (const id of ['metronome-tempo', 'metronome-tap', 'metronome-beats', 'metronome-accents']) {
-      expect(q(id), id).not.toBeNull();
-      expect(more.contains(q(id)), id).toBe(false);
+    const view = must(q('metronome'));
+    const panel = must(q('advanced-panel'));
+    for (const id of ['metronome-tempo', 'metronome-tap', 'metronome-beats', 'metronome-toggle']) {
+      expect(view.contains(q(id)), id).toBe(true);
     }
-    expect(more.contains(q('metronome-count-in'))).toBe(true);
-    expect(more.contains(q('metronome-sound'))).toBe(true);
-    for (const id of ['metronome-subdivision', 'metronome-swing', 'metronome-silent']) {
-      expect(q(id), id).not.toBeNull();
-      expect(more.contains(q(id)), id).toBe(false);
+    for (const id of [
+      'metronome-accents',
+      'metronome-subdivision',
+      'metronome-swing',
+      'metronome-silent',
+      'metronome-vibrate',
+      'metronome-count-in',
+      'metronome-sound',
+    ]) {
+      expect(panel.contains(q(id)), id).toBe(true);
+      expect(view.contains(q(id)), id).toBe(false);
     }
+    // No shared "More" section.
+    expect(q('more')).toBeNull();
     expect(tempoInput().value).toBe('120');
     expect(beatButtons().map((b) => b.dataset.accent)).toEqual(['loud', 'normal', 'normal', 'normal']);
     expect(text('metronome-status')).toBe('Tap Start');
@@ -308,6 +316,8 @@ describe('Metronome: mini drone strip (T21)', () => {
     const audio = manualAudio();
     const { settings, action } = render({ audio, mini: strip(asked) });
     expect(asked).toEqual(['drone']);
+    // The strip lives in the panel, mounted even while the panel is closed.
+    expect(must(q('advanced-panel')).contains(mini())).toBe(true);
     expect(mini().dataset.tool).toBe('drone');
     expect(mini().dataset.hostPlaying).toBe('false');
     await settings.set(countInSetting, 'tool', 1, scope);
