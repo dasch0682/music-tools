@@ -261,7 +261,7 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    min-height: 2.75rem;
+    min-height: 44px;
     min-width: 2.75rem;
     box-sizing: border-box;
     padding: 0 0.75rem;
@@ -280,12 +280,14 @@
     outline-offset: 1px;
   }
   .choice input {
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
     margin: 0;
   }
   button {
-    min-height: 2.75rem;
+    min-height: 44px;
+    min-width: 44px;
     font: inherit;
     color: inherit;
     background: var(--shell-bg);
@@ -326,7 +328,8 @@
     color: var(--shell-muted);
   }
   .only button {
-    min-height: 2.5rem;
+    min-height: 44px;
+    min-width: 44px;
     font: inherit;
     color: inherit;
     background: var(--shell-surface);

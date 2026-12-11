@@ -10,9 +10,9 @@ Issue: #103 · Labels: `scope:mvp`, `phase:2`, `tool:core`
 
 ## Acceptance
 Levels (SPEC §13 D17): RL1 unit/component test, RL2 browser test with screenshots, RL3 human check.
-- [ ] [RL2] Microphone sensitivity and drone volume show a slider and a number field; changing one updates the other and the stored value; values outside 0–100 are refused as before
-- [ ] [RL2] Every checkbox, radio, select, number field, slider and button in the Accordeur, Métronome, Bourdon, Notes et accord, Affichage and Stockage et sauvegarde drawers is at least 44x44 px at 360x740 (bounding boxes); screenshots EN and FR
-- [ ] [RL2] The slider works with the keyboard (arrow keys change the value by its step) and has an accessible name equal to the setting label
-- [ ] [RL1] No setting added, renamed, removed or reinterpreted: the settings schema snapshot test passes without a version bump
+- [x] [RL2] Microphone sensitivity and drone volume show a slider and a number field; changing one updates the other and the stored value; values outside 0–100 are refused as before
+- [x] [RL2] Every checkbox, radio, select, number field, slider and button in the Accordeur, Métronome, Bourdon, Notes et accord, Affichage and Stockage et sauvegarde drawers is at least 44x44 px at 360x740 (bounding boxes); screenshots EN and FR
+- [x] [RL2] The slider works with the keyboard (arrow keys change the value by its step) and has an accessible name equal to the setting label
+- [x] [RL1] No setting added, renamed, removed or reinterpreted: the settings schema snapshot test passes without a version bump
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

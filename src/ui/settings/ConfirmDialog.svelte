@@ -83,7 +83,8 @@
     gap: 0.5rem;
   }
   button {
-    min-height: 2.5rem;
+    min-height: 44px;
+    min-width: 44px;
     font: inherit;
     color: inherit;
     background: var(--shell-surface);
