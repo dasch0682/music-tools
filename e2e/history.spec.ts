@@ -242,7 +242,7 @@ test('an older file is upgraded with a notice; a newer one is refused until "Loa
   await page.getByTestId('sf-load-anyway').click();
   await expect(page.getByTestId('sf-notices')).toContainText('Made by a newer version');
   await expect(page.getByTestId('sf-notices')).toContainText(
-    '1 settings this app does not know were ignored',
+    '1 setting this app does not know was ignored',
   );
   await page.getByTestId('sf-apply').click();
   await expect(page.getByTestId('sf-done')).toBeVisible();

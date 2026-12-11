@@ -213,7 +213,7 @@ describe('delete with confirmation', () => {
     await check(rowFor(f.oldUnused)?.querySelector('input') as HTMLElement);
     expect(q('cleanup-delete')?.textContent).toBe('Delete selected (1.0 MB)');
     await click(q('cleanup-delete'));
-    expect(q('cleanup-confirm')?.textContent).toContain('1 selected file(s), 1.0 MB');
+    expect(q('cleanup-confirm')?.textContent).toContain('1 selected file, 1.0 MB');
     expect(spy).not.toHaveBeenCalled();
     // Cancel keeps everything.
     await click(q('cleanup-confirm-no'));
@@ -234,7 +234,7 @@ describe('delete with confirmation', () => {
     expect((await f.st.listData()).map((d) => d.id).sort()).toEqual(
       [f.freshUnused, f.used, f.big].sort(),
     );
-    expect(q('cleanup-message')?.textContent).toBe('Deleted 1 file(s), freed 1.0 MB.');
+    expect(q('cleanup-message')?.textContent).toBe('Deleted 1 file, freed 1.0 MB.');
     expect(qa('cleanup-row')).toHaveLength(0);
     expect(q('legend-unused')?.textContent).toBe('Unused: 7.0 MB');
     expect(q('cleanup-delete')?.textContent).toBe('Delete selected (0.00 MB)');
