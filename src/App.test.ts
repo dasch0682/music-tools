@@ -90,6 +90,7 @@ describe('App', () => {
     flushSync();
     click(q(target, 'first-next'));
     click(q(target, 'first-done'));
+    click(q(target, 'open-menu'));
     click(q(target, 'open-settings'));
     expect(q(target, 'settings-screen')).not.toBeNull();
     click(q(target, 'settings-close'));
@@ -103,6 +104,7 @@ describe('App', () => {
     flushSync();
     click(q(target, 'first-next'));
     click(q(target, 'first-done'));
+    click(q(target, 'open-menu'));
     click(q(target, 'open-settings'));
     const radio = target.querySelector<HTMLInputElement>(
       '[data-setting="core.language.enabled"] input[type="radio"][value="es"]',

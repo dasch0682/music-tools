@@ -60,6 +60,7 @@ test.describe('offline', () => {
       await expect(page.getByTestId(id)).toBeVisible();
       await shot(page, testInfo, `offline-${id}`);
     }
+    await page.getByTestId('open-menu').click();
     await page.getByTestId('open-settings').click();
     await expect(page.getByTestId('settings-screen')).toBeVisible();
     await shot(page, testInfo, 'offline-settings');
@@ -145,6 +146,7 @@ test.describe('accessibility', () => {
         await openTool(page, name);
         await scan(page, testInfo, `${scheme}-${id}`);
       }
+      await page.getByTestId('open-menu').click();
       await page.getByTestId('open-settings').click();
       await expect(page.getByTestId('settings-screen')).toBeVisible();
       await scan(page, testInfo, `${scheme}-settings`);
@@ -159,6 +161,8 @@ test.describe('accessibility', () => {
     await tab.focus();
     await page.keyboard.press('Enter');
     await expect(tab).toHaveAttribute('aria-selected', 'true');
+    await page.getByTestId('open-menu').focus();
+    await page.keyboard.press('Enter');
     await page.getByTestId('open-settings').focus();
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('settings-screen')).toBeVisible();

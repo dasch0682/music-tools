@@ -25,6 +25,7 @@ async function settingsFileFrom(
   const context = await browser.newContext();
   const page = await context.newPage();
   await chooseLanguage(page, code);
+  await page.getByTestId('open-menu').click();
   await page.getByTestId('open-settings-file').click();
   const download = page.waitForEvent('download');
   await page.getByTestId('sf-save').click();
@@ -35,6 +36,7 @@ async function settingsFileFrom(
 }
 
 const openFileDialog = async (page: Page) => {
+  await page.getByTestId('open-menu').click();
   await page.getByTestId('open-settings-file').click();
   await expect(page.getByTestId('sf-dialog')).toBeVisible();
 };

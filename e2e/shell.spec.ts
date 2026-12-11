@@ -90,6 +90,7 @@ test('settings persist across reloads; the settings menu opens from the top bar'
   await page.reload();
   await expect(page.getByTestId('first-launch')).toHaveCount(0);
   await expect(page.getByTestId('launch-all')).toContainText('Tous les outils');
+  await page.getByTestId('open-menu').click();
   await page.getByTestId('open-settings').click();
   await expect(page.getByTestId('settings-screen')).toBeVisible();
   await page.keyboard.press('Escape');
