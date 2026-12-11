@@ -7,7 +7,10 @@ import {
 } from '../../core/settings';
 import type { Pickers } from './pickers';
 
-/** What the detailed settings menu edits: the whole app, one preset, or one tool (SPEC §5). */
+/**
+ * Where a settings row writes: the whole app, one preset, or one tool (SPEC §5). Each drawer's
+ * scope selector picks it (`scope.ts`, SPEC §13 D25).
+ */
 export type SettingsTarget =
   | { kind: 'app' }
   | { kind: 'preset'; preset: string }
@@ -48,8 +51,9 @@ export function isListed(def: SettingDef, pickers: Pickers = {}): boolean {
 const ownerOf = (id: string) => id.split('.')[0] ?? '';
 
 /**
- * The settings shown for a target: listed settings that may be set at the target's level. For a
- * tool, only its own settings and shared (non-tool) ones; never another tool's.
+ * The settings the old target select showed for a target: listed settings that may be set at the
+ * target's level; for a tool, its own settings and shared (non-tool) ones. Drawers now pick their
+ * rows with `drawerRows` (`scope.ts`); this stays the reference of the capability test (D25).
  */
 export function defsForTarget(
   defs: readonly SettingDef[],

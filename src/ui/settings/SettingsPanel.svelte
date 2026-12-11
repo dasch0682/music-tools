@@ -7,7 +7,7 @@
 
   interface Props {
     settings: SettingsApi;
-    /** Settings to show (see `defsForTarget`). */
+    /** Settings to show (see `drawerRows` in `scope.ts`). */
     defs: readonly SettingDef[];
     target: SettingsTarget;
     t: Translate;
@@ -15,8 +15,12 @@
     pickers?: Pickers;
     /** Setting id → i18n key of the unit shown next to its number field. */
     units?: Readonly<Record<string, string>>;
+    /** Name of the open preset: a tool row at "Preset X" whose value is stored at preset level. */
+    presetName?: string | undefined;
+    /** Note shown on every row (e.g. "Applies to the whole app", SPEC §13 D25). */
+    note?: string | undefined;
   }
-  let { settings, defs, target, t, pickers = {}, units = {} }: Props = $props();
+  let { settings, defs, target, t, pickers = {}, units = {}, presetName, note }: Props = $props();
 
   const level = $derived(targetLevel(target));
   const scope = $derived(targetScope(target));
@@ -36,6 +40,16 @@
 
   let invalid: string | undefined = $state();
   let failed = $state(false);
+
+  /**
+   * A tool at "Preset X" whose value comes from the preset level (stored by the old settings
+   * menu, or set in a common drawer): shown as such, removable or copied here (SPEC §13 D25).
+   */
+  const presetOf = $derived(
+    target.kind === 'tool' && target.preset !== undefined ? target.preset : undefined,
+  );
+  /** Where a row writes: `data-slot` (level and scope), for tests. */
+  const slot = $derived(`${level}:${JSON.stringify(scope)}`);
 
   const read = (def: SettingDef) => {
     void version;
@@ -105,7 +119,7 @@
     {@const row = read(def)}
     {@const id = fieldId(def)}
     {@const picker = pickers[def.id]}
-    <div class="row" data-setting={def.id}>
+    <div class="row" data-setting={def.id} data-slot={slot}>
       <div class="main">
         {#if picker?.multiple}
           <fieldset class="multi">
@@ -206,8 +220,29 @@
       {#if invalid === def.id}
         <p class="error" id={`${id}-error`} role="alert">{t('settings.invalid')}</p>
       {/if}
+      {#if note}
+        <p class="note" data-testid="setting-app-wide">{note}</p>
+      {/if}
       <div class="meta">
-        <span class="source" data-testid="setting-source">{sourceText(row.source)}</span>
+        {#if presetOf !== undefined && row.source === 'preset'}
+          <span class="source" data-testid="setting-source"
+            >{t('settings.source.fromPreset', { name: presetName ?? '' })}</span
+          >
+          <button
+            type="button"
+            data-testid="setting-clear-preset"
+            onclick={() => saved(settings.clear(def, 'preset', { preset: presetOf }))}
+            >{t('settings.clearPreset')}</button
+          >
+          <button
+            type="button"
+            data-testid="setting-use-here"
+            onclick={() => saved(settings.set(def, level, row.value, scope))}
+            >{t('settings.useHere')}</button
+          >
+        {:else}
+          <span class="source" data-testid="setting-source">{sourceText(row.source)}</span>
+        {/if}
         {#if row.source === level}
           <button
             type="button"
@@ -329,6 +364,11 @@
   .source {
     color: var(--shell-muted);
     margin-right: auto;
+  }
+  .note {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--shell-muted);
   }
   .error {
     margin: 0;

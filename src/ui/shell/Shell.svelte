@@ -497,9 +497,7 @@
     onBack={() => router?.back()}
     {settings}
     tools={visibleTools}
-    toolIds={tools.map((tool) => tool.id)}
     preset={currentPreset}
-    initialTool={activeTool?.id}
     {storage}
     onCleanup={storage ? () => (cleanupOpen = true) : undefined}
     onFeedback={openFeedback}

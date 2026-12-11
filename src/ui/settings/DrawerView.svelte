@@ -5,20 +5,30 @@
   import { APP_VERSION } from '../../core/schema/version';
   import { DataSpace } from '../storage';
   import SettingsPanel from './SettingsPanel.svelte';
-  import { defsForTarget, type SettingsTarget } from './select';
-  import { TOOL_DRAWERS, UNITS, defsForDrawer, isFeatureSetting, type DrawerId } from './drawers';
+  import { isListed } from './select';
+  import { UNITS, type DrawerId } from './drawers';
+  import {
+    defaultScope,
+    drawerRows,
+    hasScopeSelector,
+    isToolDrawer,
+    scopeChoices,
+    scopeTarget,
+    type ScopeChoice,
+  } from './scope';
   import type { Pickers } from './pickers';
 
   interface Props {
     drawer: DrawerId;
     settings: SettingsApi;
+    /** Tools of the current view (none on the launch screen). */
     tools: readonly { id: string; nameKey: string }[];
-    toolIds: readonly string[];
     preset?: { id: string; name: string } | undefined;
-    initialTool?: string | undefined;
     storage?: Pick<StorageApi, 'dataSpace'> | undefined;
     onCleanup?: (() => void) | undefined;
     onFeedback?: (() => void) | undefined;
+    /** Opens another drawer (links from a tool drawer to Notes and tuning / Hands-free). */
+    onDrawer?: ((id: DrawerId) => void) | undefined;
     t: Translate;
     pickers: Pickers;
   }
@@ -26,42 +36,74 @@
     drawer,
     settings,
     tools,
-    toolIds,
     preset,
-    initialTool,
     storage,
     onCleanup,
     onFeedback,
+    onDrawer,
     t,
     pickers,
   }: Props = $props();
 
-  const targetFor = (value: string): SettingsTarget => {
-    if (value === 'preset' && preset) return { kind: 'preset', preset: preset.id };
-    if (value.startsWith('tool:')) {
-      const tool = value.slice(5);
-      return preset ? { kind: 'tool', tool, preset: preset.id } : { kind: 'tool', tool };
-    }
-    return { kind: 'app' };
-  };
-  const defsFor = (value: string) =>
-    defsForDrawer(defsForTarget(settings.listDefs(), targetFor(value), toolIds, pickers), drawer);
-
-  // Picker value: `app`, `preset`, or `tool:<id>`. The tool on screen comes first when this
-  // drawer has something to set for it; else the whole app.
+  // The scope selector (SPEC §13 D25): `app`, `preset` or `all`; the view's scope first.
+  const view = $derived({ preset: preset?.id, tools: tools.map((tool) => tool.id) });
+  const choices = $derived(scopeChoices(drawer, view));
   // svelte-ignore state_referenced_locally
-  let choice = $state(
-    initialTool !== undefined &&
-      tools.some((tool) => tool.id === initialTool) &&
-      defsFor(`tool:${initialTool}`).length > 0
-      ? `tool:${initialTool}`
-      : 'app',
+  let choice: ScopeChoice = $state(defaultScope(drawer, view));
+  const target = $derived(scopeTarget(drawer, choice, preset?.id));
+  const rows = $derived(
+    drawerRows(
+      drawer,
+      choice,
+      settings.listDefs().filter((d) => isListed(d, pickers)),
+    ),
   );
-  const target = $derived(targetFor(choice));
-  const defs = $derived(defsFor(choice));
-  const own = $derived(defs.filter((d) => !isFeatureSetting(d.id)));
-  const switches = $derived(defs.filter((d) => isFeatureSetting(d.id)));
+  const presetName = $derived(preset?.name);
+  const scopeLabel = (c: ScopeChoice) =>
+    c === 'app'
+      ? t('settings.scope.app')
+      : c === 'preset'
+        ? t('settings.scope.preset', { name: preset?.name ?? '' })
+        : t('settings.scope.all');
+  const hint = $derived(
+    choice === 'app'
+      ? isToolDrawer(drawer)
+        ? 'settings.hint.toolApp'
+        : 'settings.hint.app'
+      : choice === 'all'
+        ? 'settings.hint.toolInAll'
+        : isToolDrawer(drawer)
+          ? 'settings.hint.toolInPreset'
+          : 'settings.hint.preset',
+  );
+  const appWideNote = $derived(t('settings.appWide'));
 </script>
+
+{#if hasScopeSelector(drawer)}
+  <p class="scope-label" id="settings-scope-label">{t('settings.scope')}</p>
+  <div
+    class="scope"
+    role="radiogroup"
+    aria-labelledby="settings-scope-label"
+    data-testid="settings-scope"
+  >
+    {#each choices as c (c)}
+      <label class="choice">
+        <input
+          type="radio"
+          name="settings-scope"
+          value={c}
+          data-testid={`scope-${c}`}
+          bind:group={choice}
+        />
+        <span>{scopeLabel(c)}</span>
+      </label>
+    {/each}
+  </div>
+  <p class="hint" data-testid="settings-hint">{t(hint)}</p>
+{:else}
+  <p class="hint" data-testid="settings-app-wide">{appWideNote}</p>
+{/if}
 
 {#if drawer === 'help'}
   {#if onFeedback}
@@ -74,59 +116,106 @@
     <span data-testid="app-version">{APP_VERSION}</span>
   </p>
 {:else}
-  <label class="target">
-    <span>{t('settings.target')}</span>
-    <select data-testid="settings-target" bind:value={choice}>
-      <option value="app">{t('settings.target.app')}</option>
-      {#if preset}
-        <option value="preset">{t('settings.target.preset', { name: preset.name })}</option>
-      {/if}
-      {#each tools as tool (tool.id)}
-        <option value={`tool:${tool.id}`}>{t(tool.nameKey)}</option>
-      {/each}
-    </select>
-  </label>
-  <p class="hint">
-    {t(
-      target.kind === 'app'
-        ? 'settings.hint.app'
-        : target.kind === 'preset'
-          ? 'settings.hint.preset'
-          : preset
-            ? 'settings.hint.toolInPreset'
-            : 'settings.hint.toolInAll',
-    )}
-  </p>
-  {#if drawer === 'storage' && storage && target.kind === 'app'}
+  {#if drawer === 'storage' && storage}
     <DataSpace {storage} {settings} {t} {onCleanup} />
   {/if}
   {#key choice}
-    {#if TOOL_DRAWERS.includes(drawer) && defs.length > 0}
-      {#if own.length > 0}
+    {#if isToolDrawer(drawer)}
+      {#if rows.own.length > 0}
         <section data-testid="drawer-own">
           <h3>{t('settings.section.settings')}</h3>
-          <SettingsPanel {settings} defs={own} {target} {t} {pickers} units={UNITS} />
+          <SettingsPanel
+            {settings}
+            defs={rows.own}
+            {target}
+            {presetName}
+            {t}
+            {pickers}
+            units={UNITS}
+          />
         </section>
       {/if}
-      {#if switches.length > 0}
+      {#if rows.music.length > 0}
+        <section data-testid="drawer-music">
+          <h3>{t('settings.drawer.music')}</h3>
+          <SettingsPanel {settings} defs={rows.music} {target} {presetName} {t} {pickers} />
+        </section>
+      {/if}
+      {#if rows.handsfree.length > 0}
+        <section data-testid="drawer-handsfree">
+          <h3>{t('settings.drawer.handsfree')}</h3>
+          <SettingsPanel {settings} defs={rows.handsfree} {target} {presetName} {t} {pickers} />
+        </section>
+      {/if}
+      {#each rows.links as link (link)}
+        <p class="link">
+          <span>{t(`settings.shared.${link}`)}</span>
+          <button
+            type="button"
+            data-testid={`settings-link-${link}`}
+            onclick={() => onDrawer?.(link)}>{t(`settings.drawer.${link}`)}</button
+          >
+        </p>
+      {/each}
+      {#if rows.features.length > 0}
         <section data-testid="drawer-features">
           <h3>{t('settings.section.visibility')}</h3>
-          <SettingsPanel {settings} defs={switches} {target} {t} {pickers} />
+          <SettingsPanel {settings} defs={rows.features} {target} {presetName} {t} {pickers} />
         </section>
       {/if}
-    {:else}
-      <SettingsPanel {settings} {defs} {target} {t} {pickers} units={UNITS} />
+    {:else if rows.own.length > 0 || rows.appWide.length === 0}
+      <SettingsPanel {settings} defs={rows.own} {target} {presetName} {t} {pickers} units={UNITS} />
+    {/if}
+    {#if !isToolDrawer(drawer) && rows.appWide.length > 0}
+      <SettingsPanel
+        {settings}
+        defs={rows.appWide}
+        target={{ kind: 'app' }}
+        {t}
+        {pickers}
+        units={UNITS}
+        note={hasScopeSelector(drawer) ? appWideNote : undefined}
+      />
     {/if}
   {/key}
 {/if}
 
 <style>
-  .target {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
+  .scope-label {
+    margin: 0;
   }
-  select,
+  .scope {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    box-sizing: border-box;
+    padding: 0 0.75rem;
+    border: 1px solid var(--shell-border);
+    border-radius: 0.5rem;
+    background: var(--shell-bg);
+    cursor: pointer;
+  }
+  .choice:has(input:checked) {
+    border-color: var(--shell-accent);
+    border-width: 2px;
+    font-weight: 600;
+  }
+  .choice:has(input:focus-visible) {
+    outline: 2px solid var(--shell-accent);
+    outline-offset: 1px;
+  }
+  .choice input {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+  }
   button {
     min-height: 2.75rem;
     font: inherit;
@@ -136,11 +225,8 @@
     border-radius: 0.5rem;
     padding: 0 0.6rem;
     max-width: 100%;
-  }
-  button {
     cursor: pointer;
   }
-  select:focus-visible,
   button:focus-visible {
     outline: 2px solid var(--shell-accent);
     outline-offset: 1px;
@@ -160,6 +246,14 @@
   .hint {
     margin: 0;
     color: var(--shell-muted);
+    font-size: 0.875rem;
+  }
+  .link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
     font-size: 0.875rem;
   }
   .version {

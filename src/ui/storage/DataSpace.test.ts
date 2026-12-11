@@ -59,7 +59,6 @@ describe('DataSpace', () => {
       props: {
         settings,
         tools: [],
-        toolIds: [],
         storage: st,
         t,
         onClose: () => undefined,
