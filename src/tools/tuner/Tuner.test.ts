@@ -160,7 +160,23 @@ describe('Tuner (Listen mode)', () => {
     await vi.waitFor(() => expect(text('tuner-note')).toBe('A4'));
   });
 
-  it('hides any feature through the cascade', async () => {
+  it('always offers the Advanced settings button, in both modes, whatever is hidden (D27)', async () => {
+    for (const mode of ['listen', 'play']) {
+      const { settings } = render({ mode });
+      for (const feature of tunerTool.features) {
+        await settings.set(featureSettingId('tuner', feature.id), 'app', false);
+      }
+      flushSync();
+      expect(q('advanced-open'), mode).not.toBeNull();
+      expect(q('tuner-a4'), mode).not.toBeNull();
+      expect(q('tuner-sensitivity') !== null, mode).toBe(mode === 'listen');
+      unmount(must(app));
+      app = undefined;
+      document.body.innerHTML = '';
+    }
+  });
+
+  it('hides a main-screen feature through the cascade', async () => {
     const { settings } = render({ audio: fakeAudio(at(440, 0)) });
     await settings.set(featureSettingId('tuner', 'needle'), 'app', false);
     flushSync();

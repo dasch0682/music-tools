@@ -357,53 +357,50 @@
     {t}
     tool={t('tuner.name')}
     {features}
-    ids={mode === 'listen' ? ['sensitivity', 'reference'] : ['reference']}
+    ids={[]}
+    always
   >
     {#if mode === 'listen'}
-      <Feature {features} id="sensitivity">
-        <label class="detail">
-          <span>{t('tuner.sensitivity.value', { value: sensitivity })}</span>
-          <input
-            type="range"
-            min={sensitivitySetting.min}
-            max={sensitivitySetting.max}
-            step={sensitivitySetting.step}
-            value={sensitivity}
-            data-testid="tuner-sensitivity"
-            oninput={(e) => setSensitivity(Number(e.currentTarget.value))}
-          />
-        </label>
-        <div
-          class="meter"
-          role="meter"
-          aria-label={t('tuner.level.label')}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(meter(level))}
-          data-testid="tuner-level"
-        >
-          <span class="fill" style:width={`${meter(level)}%`}></span>
-          <span class="mark" style:left={`${meter(thresholdDb)}%`}></span>
-        </div>
-        <p class="hint">{t('tuner.level.hint')}</p>
-      </Feature>
+      <label class="detail">
+        <span>{t('tuner.sensitivity.value', { value: sensitivity })}</span>
+        <input
+          type="range"
+          min={sensitivitySetting.min}
+          max={sensitivitySetting.max}
+          step={sensitivitySetting.step}
+          value={sensitivity}
+          data-testid="tuner-sensitivity"
+          oninput={(e) => setSensitivity(Number(e.currentTarget.value))}
+        />
+      </label>
+      <div
+        class="meter"
+        role="meter"
+        aria-label={t('tuner.level.label')}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(meter(level))}
+        data-testid="tuner-level"
+      >
+        <span class="fill" style:width={`${meter(level)}%`}></span>
+        <span class="mark" style:left={`${meter(thresholdDb)}%`}></span>
+      </div>
+      <p class="hint">{t('tuner.level.hint')}</p>
     {/if}
 
-    <Feature {features} id="reference">
-      <label class="detail">
-        <span>{t('tuner.advanced.a4')}</span>
-        <select value={a4} data-testid="tuner-a4" onchange={(e) => setA4(Number(e.currentTarget.value))}>
-          {#each a4Options as hz (hz)}
-            <option value={hz}>{t('tuner.cents.hz', { hz })}</option>
-          {/each}
-        </select>
-      </label>
-      <p class="detail" data-testid="tuner-reference">
-        {t('tuner.reference.a4', { hz: a4 })} ·
-        {t(`core.music.transposition.${transposition}`)}
-      </p>
-      <p class="hint">{t('tuner.advanced.hint')}</p>
-    </Feature>
+    <label class="detail">
+      <span>{t('tuner.advanced.a4')}</span>
+      <select value={a4} data-testid="tuner-a4" onchange={(e) => setA4(Number(e.currentTarget.value))}>
+        {#each a4Options as hz (hz)}
+          <option value={hz}>{t('tuner.cents.hz', { hz })}</option>
+        {/each}
+      </select>
+    </label>
+    <p class="detail" data-testid="tuner-reference">
+      {t('tuner.reference.a4', { hz: a4 })} ·
+      {t(`core.music.transposition.${transposition}`)}
+    </p>
+    <p class="hint">{t('tuner.advanced.hint')}</p>
   </AdvancedPanel>
 </section>
 

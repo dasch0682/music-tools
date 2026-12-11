@@ -7,8 +7,6 @@
   "tuner.feature.note": "Nombre de la nota",
   "tuner.feature.needle": "Aguja",
   "tuner.feature.cents": "Cents y frecuencia",
-  "tuner.feature.sensitivity": "Sensibilidad del micrófono",
-  "tuner.feature.reference": "Referencia La4 y transposición",
   "tuner.settings.sensitivity": "Sensibilidad del micrófono",
   "tuner.status.idle": "Pulsa Escuchar y toca una nota",
   "tuner.status.waiting": "Escuchando… toca una nota",

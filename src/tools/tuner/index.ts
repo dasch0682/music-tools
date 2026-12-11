@@ -7,7 +7,8 @@ import { tunerSettings } from './settings';
  * Tuner tool (SPEC §9). T15: Listen mode, chromatic tuner from the microphone. T16: string
  * presets (target strings, detected string). T17: Play mode, a reference note
  * (separate from Listen: switching mode stops the other). Basic: note, needle, cents and strings;
- * sensitivity and A4 sit in the tool's Advanced settings panel (T34, SPEC §13 D21).
+ * sensitivity and A4 sit in the tool's Advanced settings panel (T34, SPEC §13 D21) and are not
+ * features: they cannot be hidden (D27).
  */
 export const tunerTool: ToolDefinition = {
   id: 'tuner',
@@ -18,8 +19,6 @@ export const tunerTool: ToolDefinition = {
     { id: 'needle', labelKey: 'tuner.feature.needle', level: 'basic' },
     { id: 'strings', labelKey: 'tuner.feature.strings', level: 'basic' },
     { id: 'cents', labelKey: 'tuner.feature.cents', level: 'basic' },
-    { id: 'sensitivity', labelKey: 'tuner.feature.sensitivity', level: 'advanced' },
-    { id: 'reference', labelKey: 'tuner.feature.reference', level: 'advanced' },
   ],
   modes: [
     { id: 'listen', labelKey: 'tuner.mode.listen' },

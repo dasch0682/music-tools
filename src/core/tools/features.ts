@@ -8,6 +8,7 @@ export const featureSettingId = (toolId: string, featureId: string): string =>
 /**
  * Visibility setting of one feature: true = shown (default), false = hidden. It cascades like any
  * setting, so a feature can be hidden for the whole app, a preset, one tool, or in "All tools".
+ * Controls in a tool's Advanced settings panel are not features and have no switch (D27).
  * Listed in the generic settings menu through the feature's own label key.
  */
 export function featureSetting(tool: ToolDefinition, feature: ToolFeature): SettingDef<boolean> {

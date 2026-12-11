@@ -10,7 +10,7 @@ import type { DataId, StorageApi } from '../storage/types';
  */
 export type FeatureLevel = 'basic' | 'advanced';
 
-/** A feature that can be hidden or shown through the cascade (T11). Advanced ones sit under "More" or in the tool's panel (D21). */
+/** A feature that can be hidden or shown through the cascade (T11). Advanced ones sit under "More"; Advanced settings panel controls are not features (D27). */
 export interface ToolFeature {
   /** Local id; the cascade setting id is `<toolId>.feature.<id>` (see `features.ts`, T11). */
   id: string;
@@ -38,8 +38,8 @@ export interface ToolAction {
 
 /**
  * Feature visibility of a tool in the scope of its tab (T11). Basic features are shown directly,
- * advanced ones under "More" or in the tool's own Advanced settings panel (D21); any feature
- * can be hidden through the cascade.
+ * advanced ones under "More"; any declared feature can be hidden through the cascade. Controls in
+ * a tool's own Advanced settings panel (D21) are not features: they are always shown (D27).
  */
 export interface ToolFeatures {
   /** Declared in `ToolDefinition.features` and not hidden. */

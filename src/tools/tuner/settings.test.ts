@@ -32,7 +32,7 @@ describe('tuner settings through the cascade', () => {
     expect(s.get(noteNamingSetting, tuner)).toBe('auto');
     expect(s.get(sensitivitySetting, tuner)).toBe(50);
     expect(s.get(tuningSetting, tuner)).toBe(CHROMATIC);
-    for (const f of ['note', 'needle', 'strings', 'cents', 'sensitivity', 'reference']) {
+    for (const f of ['note', 'needle', 'strings', 'cents']) {
       expect(s.get(featureSettingId('tuner', f), tuner)).toBe(true);
     }
   });

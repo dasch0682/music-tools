@@ -24,13 +24,12 @@ const ids = (owner: string, names: readonly string[]) => names.map((n) => `${own
 export const SETTINGS_MAP: Readonly<Record<DrawerId, readonly string[]>> = {
   tuner: [
     ...ids('tuner', ['tuning', 'sensitivity']),
-    ...ids('tuner.feature', ['note', 'needle', 'strings', 'cents', 'sensitivity', 'reference']),
+    ...ids('tuner.feature', ['note', 'needle', 'strings', 'cents']),
   ],
   metronome: [
     ...ids('metronome', ['tempo', 'beats', 'unit', 'countIn', 'subdivision', 'swing']),
     ...ids('metronome', ['sound', 'silent', 'vibrate']),
-    ...ids('metronome.feature', ['tempo', 'tap', 'meter', 'accents', 'subdivisions']),
-    ...ids('metronome.feature', ['silent', 'countIn', 'sound']),
+    ...ids('metronome.feature', ['tempo', 'tap', 'meter']),
   ],
   drone: [
     ...ids('drone', ['sound', 'volume', 'fadeIn', 'fadeOut']),

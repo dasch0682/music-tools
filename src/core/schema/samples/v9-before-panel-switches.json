@@ -1,0 +1,164 @@
+{
+  "note": "A settings file of schema version 9 (before D27 removed the visibility switches of the Advanced settings panel controls). The 7 switches are false at app, preset and tool level; the 9 -> 10 migration drops them and keeps every other value.",
+  "schemaVersion": 9,
+  "entries": [
+    { "id": "tuner.feature.sensitivity", "level": "app", "scope": {}, "value": false },
+    {
+      "id": "tuner.feature.sensitivity",
+      "level": "preset",
+      "scope": { "preset": "p1" },
+      "value": false
+    },
+    {
+      "id": "tuner.feature.sensitivity",
+      "level": "tool",
+      "scope": { "preset": "p1", "tool": "tuner" },
+      "value": false
+    },
+    {
+      "id": "tuner.feature.sensitivity",
+      "level": "tool",
+      "scope": { "tool": "tuner" },
+      "value": false
+    },
+    { "id": "tuner.feature.reference", "level": "app", "scope": {}, "value": false },
+    {
+      "id": "tuner.feature.reference",
+      "level": "preset",
+      "scope": { "preset": "p1" },
+      "value": false
+    },
+    {
+      "id": "tuner.feature.reference",
+      "level": "tool",
+      "scope": { "preset": "p1", "tool": "tuner" },
+      "value": false
+    },
+    {
+      "id": "tuner.feature.reference",
+      "level": "tool",
+      "scope": { "tool": "tuner" },
+      "value": false
+    },
+    { "id": "metronome.feature.accents", "level": "app", "scope": {}, "value": false },
+    {
+      "id": "metronome.feature.accents",
+      "level": "preset",
+      "scope": { "preset": "p1" },
+      "value": false
+    },
+    {
+      "id": "metronome.feature.accents",
+      "level": "tool",
+      "scope": { "preset": "p1", "tool": "metronome" },
+      "value": false
+    },
+    {
+      "id": "metronome.feature.accents",
+      "level": "tool",
+      "scope": { "tool": "metronome" },
+      "value": false
+    },
+    { "id": "metronome.feature.subdivisions", "level": "app", "scope": {}, "value": false },
+    {
+      "id": "metronome.feature.subdivisions",
+      "level": "preset",
+      "scope": { "preset": "p1" },
+      "value": false
+    },
+    {
+      "id": "metronome.feature.subdivisions",
+      "level": "tool",
+      "scope": { "preset": "p1", "tool": "metronome" },
+      "value": false
+    },
+    {
+      "id": "metronome.feature.subdivisions",
+      "level": "tool",
+      "scope": { "tool": "metronome" },
+      "value": false
+    },
+    { "id": "metronome.feature.silent", "level": "app", "scope": {}, "value": false },
+    {
+      "id": "metronome.feature.silent",
+      "level": "preset",
+      "scope": { "preset": "p1" },
+      "value": false
+    },
+    {
+      "id": "metronome.feature.silent",
+      "level": "tool",
+      "scope": { "preset": "p1", "tool": "metronome" },
+      "value": false
+    },
+    {
+      "id": "metronome.feature.silent",
+      "level": "tool",
+      "scope": { "tool": "metronome" },
+      "value": false
+    },
+    { "id": "metronome.feature.countIn", "level": "app", "scope": {}, "value": false },
+    {
+      "id": "metronome.feature.countIn",
+      "level": "preset",
+      "scope": { "preset": "p1" },
+      "value": false
+    },
+    {
+      "id": "metronome.feature.countIn",
+      "level": "tool",
+      "scope": { "preset": "p1", "tool": "metronome" },
+      "value": false
+    },
+    {
+      "id": "metronome.feature.countIn",
+      "level": "tool",
+      "scope": { "tool": "metronome" },
+      "value": false
+    },
+    { "id": "metronome.feature.sound", "level": "app", "scope": {}, "value": false },
+    {
+      "id": "metronome.feature.sound",
+      "level": "preset",
+      "scope": { "preset": "p1" },
+      "value": false
+    },
+    {
+      "id": "metronome.feature.sound",
+      "level": "tool",
+      "scope": { "preset": "p1", "tool": "metronome" },
+      "value": false
+    },
+    {
+      "id": "metronome.feature.sound",
+      "level": "tool",
+      "scope": { "tool": "metronome" },
+      "value": false
+    },
+    { "id": "core.theme", "level": "app", "scope": {}, "value": "dark" },
+    { "id": "tuner.feature.needle", "level": "app", "scope": {}, "value": false },
+    { "id": "tuner.sensitivity", "level": "tool", "scope": { "tool": "tuner" }, "value": 70 },
+    {
+      "id": "metronome.feature.tap",
+      "level": "preset",
+      "scope": { "preset": "p1" },
+      "value": false
+    },
+    {
+      "id": "metronome.sound",
+      "level": "tool",
+      "scope": { "preset": "p1", "tool": "metronome" },
+      "value": "wood"
+    }
+  ],
+  "presets": [{ "id": "p1", "name": "Practice", "toolIds": ["tuner", "metronome"], "order": 0 }],
+  "expect": {
+    "ids": [
+      "core.theme",
+      "tuner.feature.needle",
+      "tuner.sensitivity",
+      "metronome.feature.tap",
+      "metronome.sound"
+    ]
+  }
+}

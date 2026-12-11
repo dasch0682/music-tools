@@ -2,7 +2,7 @@
 
 Issue: #11 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 
-**Goal:** Calm UI with everything hideable.
+**Goal:** Calm UI: main-screen and More features hideable.
 
 **Blocked by:** T06 (#6), T02 (#2)
 
@@ -11,6 +11,6 @@ Issue: #11 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 ## Acceptance
 - [x] Each tool feature flagged basic or advanced
 - [x] Advanced under More (Metronome and Tuner: in their own Advanced settings panel, SPEC §13 D21)
-- [x] Any feature can be hidden/shown, via cascade, also in All tools
+- [x] Features of the main screen or under More can be hidden/shown, via cascade, also in All tools (Advanced settings panel controls are always shown, SPEC §13 D27)
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)
