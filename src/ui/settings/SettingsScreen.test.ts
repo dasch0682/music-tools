@@ -3,7 +3,6 @@ import { flushSync, mount, unmount } from 'svelte';
 import { allTables, createTranslate } from '../../core/i18n';
 import { createSettingsEngine, type SettingDef, type SettingsApi } from '../../core/settings';
 import { enabledLanguagesSetting, language, languageSetupDone } from '../../core/i18n';
-import { defaultPreset } from '../shell/settings';
 import { corePickers } from './pickers';
 import SettingsScreen from './SettingsScreen.svelte';
 
@@ -186,10 +185,8 @@ describe('detailed settings menu', () => {
   it('per tool in All tools: the tool’s own memory, no preset layer', () => {
     const s = setup();
     const { target } = render(s, { drawer: 'metronome' });
-    expect(choices(target)).toEqual([
-      ['app', false],
-      ['all', true],
-    ]);
+    // One view since D31: a single scope, no selector.
+    expect(choices(target)).toEqual([]);
     expect(rows(target)).toEqual(['metronome.tempo']);
     change(row(target, 'metronome.tempo')?.querySelector('input'), '450');
     expect(s.entries({ level: 'tool' })[0]?.scope).toEqual({ tool: 'metronome' });
@@ -199,7 +196,11 @@ describe('detailed settings menu', () => {
   it('a tool drawer at Whole app writes the app level and links to the shared drawers', () => {
     const s = setup();
     const onDrawer = vi.fn();
-    const { target } = render(s, { drawer: 'tuner', onDrawer });
+    const { target } = render(s, {
+      drawer: 'tuner',
+      onDrawer,
+      preset: { id: 'p1', name: 'Guitar' },
+    });
     pick(target, 'app');
     expect(rows(target)).toEqual(['tuner.feature.note']);
     change(row(target, 'tuner.feature.note')?.querySelector('input'), 'off');
@@ -213,7 +214,7 @@ describe('detailed settings menu', () => {
 
   it('launch screen, or a tool not in the preset: Whole app only', () => {
     const { target } = render(setup(), { drawer: 'metronome', tools: [] });
-    expect(choices(target)).toEqual([['app', true]]);
+    expect(choices(target)).toEqual([]);
     if (app) unmount(app);
     app = undefined;
     const other = render(setup(), {
@@ -221,7 +222,7 @@ describe('detailed settings menu', () => {
       tools: [tools[0]],
       preset: { id: 'p1', name: 'Guitar' },
     });
-    expect(choices(other.target)).toEqual([['app', true]]);
+    expect(choices(other.target)).toEqual([]);
   });
 
   it('preset scope: offered only in a preset, the default there, writes the preset level', () => {
@@ -280,23 +281,18 @@ describe('detailed settings menu', () => {
   });
 });
 
-describe('languages and default preset rows (SPEC §13 D6, D16)', () => {
-  const presets = [
-    { id: 'p1', name: 'Guitar' },
-    { id: 'p2', name: 'Band' },
-  ];
+describe('languages row (SPEC §13 D6, D16)', () => {
   async function core(enabled?: string[], current?: string) {
     const s = createSettingsEngine();
-    for (const d of [language, enabledLanguagesSetting, languageSetupDone, defaultPreset]) {
+    for (const d of [language, enabledLanguagesSetting, languageSetupDone]) {
       s.register(d as SettingDef);
     }
     if (current) await s.set(language, 'app', current);
     if (enabled) await s.set(enabledLanguagesSetting, 'app', enabled);
     const set = vi.spyOn(s, 'set');
-    const tr = createTranslate(() => 'en', allTables);
     const { target } = render(s, {
       drawer: 'language',
-      pickers: corePickers({ presets, t: tr }),
+      pickers: corePickers(),
     });
     return { s, set, target };
   }
@@ -308,9 +304,9 @@ describe('languages and default preset rows (SPEC §13 D6, D16)', () => {
     ...(langRow(target)?.querySelectorAll<HTMLInputElement>('input[type="radio"]') ?? []),
   ];
 
-  it('one languages row with a default marker, and the default preset; setup flag hidden', async () => {
+  it('one languages row with a default marker; setup flag hidden', async () => {
     const { target } = await core(['en', 'fr']);
-    expect(rows(target)).toEqual(['core.language.enabled', 'core.defaultPreset']);
+    expect(rows(target)).toEqual(['core.language.enabled']);
     expect(boxes(target).map((b) => [b.value, b.checked, b.disabled])).toEqual([
       ['en', true, true],
       ['es', false, false],
@@ -323,10 +319,6 @@ describe('languages and default preset rows (SPEC §13 D6, D16)', () => {
     ]);
     expect(radios(target)[2]?.getAttribute('aria-label')).toBe('Default: Français');
     expect(langRow(target)?.textContent).toContain('Español');
-    const presetNames = [
-      ...(row(target, 'core.defaultPreset')?.querySelectorAll('option') ?? []),
-    ].map((o) => o.textContent);
-    expect(presetNames).toEqual(['None (show the launch screen)', 'Guitar', 'Band']);
     expect(row(target, 'core.language.setupDone')).toBeNull();
   });
 
@@ -363,44 +355,21 @@ describe('languages and default preset rows (SPEC §13 D6, D16)', () => {
     expect(s.get(language)).toBe('fr');
   });
 
-  it('default preset: pick a preset by name, then none', async () => {
-    const { s, set, target } = await core();
-    const select = row(target, 'core.defaultPreset')?.querySelector('select');
-    change(select, 'p2');
-    expect(s.get(defaultPreset)).toBe('p2');
-    change(select, '');
-    expect(set).toHaveBeenLastCalledWith(defaultPreset, 'app', '', {});
-    expect(s.get(defaultPreset)).toBe('');
-  });
-
-  it('a default preset that no longer exists shows as none', async () => {
-    const s = createSettingsEngine();
-    s.register(defaultPreset as SettingDef);
-    await s.set(defaultPreset, 'app', 'deleted');
-    const tr = createTranslate(() => 'en', allTables);
-    const { target } = render(s, {
-      drawer: 'language',
-      pickers: corePickers({ presets, t: tr }),
-    });
-    expect(row(target, 'core.defaultPreset')?.querySelector('select')?.value).toBe('');
-  });
-
   it('language rows are app-wide only: no scope selector', () => {
     const s = createSettingsEngine();
-    for (const d of [language, enabledLanguagesSetting, defaultPreset]) {
+    for (const d of [language, enabledLanguagesSetting]) {
       s.register(d as SettingDef);
     }
-    const tr = createTranslate(() => 'en', allTables);
     const { target } = render(s, {
       drawer: 'language',
-      pickers: corePickers({ presets, t: tr }),
+      pickers: corePickers(),
       preset: { id: 'p1', name: 'Guitar' },
     });
     expect(target.querySelector('[data-testid="settings-scope"]')).toBeNull();
     expect(target.querySelector('[data-testid="settings-app-wide"]')?.textContent).toBe(
       'Applies to the whole app',
     );
-    expect(rows(target)).toEqual(['core.language.enabled', 'core.defaultPreset']);
+    expect(rows(target)).toEqual(['core.language.enabled']);
   });
 });
 

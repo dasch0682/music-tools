@@ -18,7 +18,7 @@ async function start(page: Page, lang: 'en' | 'fr') {
   await page.getByTestId(`first-lang-${lang}`).click();
   await page.getByTestId('first-next').click();
   await page.getByTestId('first-done').click();
-  await expect(page.getByTestId('launch-all')).toBeVisible();
+  await expect(page.getByTestId('tabbar')).toBeVisible();
   await page.getByTestId('open-menu').click();
   await page.getByTestId('open-settings').click();
   await expect(page.getByTestId('settings-screen')).toBeVisible();

@@ -3,10 +3,9 @@ import { flushSync, mount, unmount } from 'svelte';
 import { allTables, createTranslate } from '../../core/i18n';
 import { createPresets, toolMode } from '../../core/presets';
 import { createSettingsEngine, type SettingDef } from '../../core/settings';
-import { buildPayload, makeLink, payloadToFileText } from '../../core/sharing';
+import { buildPayload, makeLink } from '../../core/sharing';
 import { SETTINGS_SCHEMA_VERSION } from '../../core/schema';
 import PresetManager from '../presets/PresetManager.svelte';
-import { defaultPreset } from '../shell/settings';
 import ImportDialog from './ImportDialog.svelte';
 import ShareDialog from './ShareDialog.svelte';
 
@@ -38,17 +37,10 @@ async function click(el: HTMLElement | null) {
   await tick();
   flushSync();
 }
-function type(el: HTMLElement | null, value: string) {
-  const input = el as HTMLInputElement;
-  input.value = value;
-  input.dispatchEvent(new Event('input', { bubbles: true }));
-  flushSync();
-}
 function env() {
   const settings = createSettingsEngine();
   settings.register(bpm);
   settings.register(toolMode);
-  settings.register(defaultPreset);
   let n = 0;
   const presets = createPresets({ settings, newId: () => `p${++n}` });
   return { settings, presets };
@@ -87,7 +79,7 @@ describe('ShareDialog', () => {
     expect(q('share-note')?.textContent).toBe('Link copied.');
   });
 
-  it('falls back to the file when the link is too long', async () => {
+  it('says when the link is too long', async () => {
     const payload = {
       app: 'mustrain' as const,
       v: 1,
@@ -106,7 +98,7 @@ describe('ShareDialog', () => {
     flushSync();
     expect(q('share-link')).toBeNull();
     expect(q('share-too-long')).not.toBeNull();
-    expect(q('share-file')).not.toBeNull();
+    expect(q('share-file')).toBeNull();
   });
 });
 
@@ -150,65 +142,46 @@ describe('ImportDialog', () => {
       settings: b.settings,
       tools,
       t,
+      initialText: 'nonsense',
       onClose: () => (closed = true),
     });
-    type(q('import-text'), 'nonsense');
-    await click(q('import-preview'));
-    expect(q('import-error')?.textContent).toMatch(/not a Music Training/);
+    await tick();
+    flushSync();
+    expect(q('import-text')).toBeNull();
+    expect(q('import-file')).toBeNull();
+    expect(q('import-error')?.textContent).toMatch(/not a memory link/);
     await click(q('import-cancel'));
     expect(closed).toBe(true);
     expect(b.presets.list()).toHaveLength(0);
   });
-
-  it('imports from a file', async () => {
-    const a = env();
-    await a.settings.set(bpm, 'tool', 77, { tool: 'metronome' });
-    const text = payloadToFileText(
-      buildPayload(a.settings, {
-        name: 'FromFile',
-        toolIds: ['metronome'],
-        source: { kind: 'all' },
-      }),
-    );
-    const b = env();
-    mountIn(ImportDialog, {
-      presets: b.presets,
-      settings: b.settings,
-      tools,
-      t,
-      onClose: () => undefined,
-    });
-    const input = q('import-file') as HTMLInputElement;
-    const file = new File([text], 'x.mustrain.json', { type: 'application/json' });
-    Object.defineProperty(input, 'files', { value: [file], configurable: true });
-    input.dispatchEvent(new Event('change', { bubbles: true }));
-    await tick();
-    flushSync();
-    expect((q('import-name') as HTMLInputElement).value).toBe('FromFile');
-    await click(q('import-confirm'));
-    expect(b.settings.get(bpm, { preset: 'p1', tool: 'metronome' })).toBe(77);
-  });
 });
 
 describe('PresetManager sharing', () => {
-  it('shares a saved preset and opens the import dialog', async () => {
+  it('shares a saved memory: share sheet when there is one, else copy (D31)', async () => {
     const { settings, presets } = env();
     await presets.saveAs({ name: 'Guitar', toolIds: ['metronome'], source: { kind: 'all' } });
     mountIn(PresetManager, {
       api: presets,
       settings,
       tools,
-      source: { kind: 'all' },
-      currentToolIds: ['tuner', 'metronome'],
       t,
       onClose: () => undefined,
     });
+    expect(q('import-open')).toBeNull();
+    expect(q('share-current')).toBeNull();
+    const share = vi.fn(() => Promise.resolve());
+    vi.stubGlobal('navigator', { ...navigator, share });
     await click(q('preset-share-p1'));
     expect(q('share-dialog')).not.toBeNull();
+    await tick();
+    flushSync();
+    await click(q('share-send'));
+    expect(share).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Guitar', url: expect.stringContaining('#share=') }),
+    );
     await click(q('share-close'));
     expect(q('share-dialog')).toBeNull();
-    await click(q('import-open'));
-    expect(q('import-dialog')).not.toBeNull();
+    vi.unstubAllGlobals();
   });
 });
 

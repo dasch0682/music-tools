@@ -51,7 +51,6 @@ test.use({
 
 test('tuner listens to the microphone and shows note, needle and cents', async ({ page }) => {
   await startApp(page);
-  await page.getByTestId('launch-all').click();
   await expect(page.getByRole('tab', { name: 'Tuner' })).toBeVisible();
   await expect(page.getByTestId('tuner-needle')).toBeVisible();
   await page.getByTestId('tuner-toggle').click();
@@ -69,7 +68,6 @@ test('tuner listens to the microphone and shows note, needle and cents', async (
 
 test('tuner string preset shows the target strings and the detected one', async ({ page }) => {
   await startApp(page);
-  await page.getByTestId('launch-all').click();
   await page.getByTestId('tuner-tuning').selectOption('cello');
   const strings = page.getByTestId('tuner-string');
   await expect(strings).toHaveText(['C2', 'G2', 'D3', 'A3']);
@@ -92,7 +90,6 @@ test('tuner Play mode sounds the picked note, separate from Listen', async ({ pa
     };
   });
   await startApp(page);
-  await page.getByTestId('launch-all').click();
   await page.getByTestId('tuner-mode-play').click();
   await expect(page.getByTestId('tuner-toggle')).toHaveCount(0);
   await page.getByTestId('tuner-play-note').selectOption({ label: 'E' });

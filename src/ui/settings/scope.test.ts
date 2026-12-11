@@ -9,7 +9,7 @@ describe('scope selector (SPEC §13 D25)', () => {
   it('offers the scopes of the view', () => {
     expect(scopeChoices('tuner', inPreset)).toEqual(['app', 'preset']);
     expect(scopeChoices('metronome', inPreset)).toEqual(['app']);
-    expect(scopeChoices('tuner', allTools)).toEqual(['app', 'all']);
+    expect(scopeChoices('tuner', allTools)).toEqual(['all']);
     expect(scopeChoices('tuner', launch)).toEqual(['app']);
     expect(scopeChoices('music', inPreset)).toEqual(['app', 'preset']);
     expect(scopeChoices('display', allTools)).toEqual(['app']);

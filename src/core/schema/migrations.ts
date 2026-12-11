@@ -178,6 +178,13 @@ export const MIGRATIONS: readonly MigrationStep[] = [
       'recorder.feature.takes',
     ],
   },
+  {
+    from: 11,
+    to: 12,
+    summary:
+      'Presets become memories (D31): the app opens on its tools, so the default preset is removed. Its value is dropped; nothing is renamed or converted.',
+    removed: ['core.defaultPreset'],
+  },
 ];
 
 /**

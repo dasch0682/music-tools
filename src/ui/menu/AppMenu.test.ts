@@ -12,23 +12,19 @@ afterEach(() => {
 });
 
 function render(extra: Record<string, unknown> = {}) {
-  const onSwitch = vi.fn();
   const onHandsFree = vi.fn();
   const onSettings = vi.fn();
   app = mount(AppMenu, {
     target: document.body,
     props: {
-      presets: [{ id: 'p1', name: 'Guitar' }],
-      value: 'all',
       t: createTranslate(() => 'en', allTables),
-      onSwitch,
       onHandsFree,
       onSettings,
       ...extra,
     },
   });
   flushSync();
-  return { onSwitch, onHandsFree, onSettings };
+  return { onHandsFree, onSettings };
 }
 const q = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 const click = (id: string) => {
@@ -57,14 +53,14 @@ describe('AppMenu (T32, T42)', () => {
     }
   });
 
-  it('holds only the preset switcher, presets, hands-free and settings (SPEC §13 D29)', () => {
+  it('holds only memories, hands-free and settings (SPEC §13 D29, D31)', () => {
     render({ onPresets: vi.fn(), onFeedback: vi.fn() });
     click('open-menu');
     const items = [...document.querySelectorAll<HTMLElement>('.actions [data-testid]')].map(
       (b) => b.dataset.testid,
     );
     expect(items).toEqual(['open-presets', 'open-handsfree', 'open-settings']);
-    expect(q('switch-all')).not.toBeNull();
+    expect(q('switch-all')).toBeNull();
     for (const id of ['open-backup', 'open-restore', 'open-settings-file', 'open-history']) {
       expect(q(id), id).toBeNull();
     }
@@ -119,15 +115,6 @@ describe('AppMenu (T32, T42)', () => {
     click('open-settings');
     expect(onSettings).toHaveBeenCalledOnce();
     expect(q('app-menu')?.hidden).toBe(true);
-  });
-
-  it('switches view and marks the current one', () => {
-    const { onSwitch } = render();
-    click('open-menu');
-    expect(q('switch-all')?.getAttribute('aria-current')).toBe('page');
-    expect(q('switch-preset-p1')?.getAttribute('aria-current')).toBeNull();
-    click('switch-preset-p1');
-    expect(onSwitch).toHaveBeenCalledWith('preset:p1');
   });
 
   it('closes on a tap on the backdrop and when focus leaves it', () => {

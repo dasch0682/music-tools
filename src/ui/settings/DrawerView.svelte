@@ -141,7 +141,7 @@
   const appWideNote = $derived(t('settings.appWide'));
 </script>
 
-{#if hasScopeSelector(drawer)}
+{#if hasScopeSelector(drawer) && choices.length > 1}
   <p class="scope-label" id="settings-scope-label">{t('settings.scope')}</p>
   <div
     class="scope"
@@ -162,6 +162,8 @@
       </label>
     {/each}
   </div>
+  <p class="hint" data-testid="settings-hint">{t(hint)}</p>
+{:else if hasScopeSelector(drawer)}
   <p class="hint" data-testid="settings-hint">{t(hint)}</p>
 {:else}
   <p class="hint" data-testid="settings-app-wide">{appWideNote}</p>

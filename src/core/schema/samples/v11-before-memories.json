@@ -1,0 +1,10 @@
+{
+  "note": "A settings file of schema version 11 (before presets became memories). The default preset is set; the 11 -> 12 migration drops it and keeps every other value.",
+  "schemaVersion": 11,
+  "entries": [
+    { "id": "core.defaultPreset", "level": "app", "scope": {}, "value": "p1" },
+    { "id": "metronome.tempo", "level": "tool", "scope": { "tool": "metronome" }, "value": 96 },
+    { "id": "core.music.a4", "level": "app", "scope": {}, "value": 442 }
+  ],
+  "expect": { "ids": ["core.music.a4", "metronome.tempo"] }
+}

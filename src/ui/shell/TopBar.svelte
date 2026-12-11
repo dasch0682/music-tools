@@ -1,19 +1,16 @@
 <script lang="ts">
   import { APP_NAME } from '../../core/app';
   import { AppMenu } from '../menu';
-  import type { PresetSummary } from './types';
   import type { Translate } from '../../core/i18n';
 
   interface Props {
-    presets: readonly PresetSummary[];
-    /** `launch`, `all`, or `preset:<id>`. */
-    value: string;
     languages: readonly string[];
     language: string;
     t: Translate;
     /** Name of the tool on screen; the app name when there is none. */
     title?: string | undefined;
-    onSwitch: (value: string) => void;
+    /** Memory recalled last (SPEC §13 D31), shown under the title. */
+    memory?: string | undefined;
     onLanguage: (lang: string) => void;
     /** Opens the detailed settings menu; no menu item when omitted. */
     onSettings?: (() => void) | undefined;
@@ -23,13 +20,11 @@
     onHandsFree?: (() => void) | undefined;
   }
   let {
-    presets,
-    value,
     languages,
     language,
     t,
     title,
-    onSwitch,
+    memory,
     onLanguage,
     onSettings,
     onPresets,
@@ -38,7 +33,12 @@
 </script>
 
 <header class="topbar">
-  <h1 class="name" data-testid="topbar-title">{title ?? APP_NAME}</h1>
+  <div class="titles">
+    <h1 class="name" data-testid="topbar-title">{title ?? APP_NAME}</h1>
+    {#if memory}
+      <p class="memory" data-testid="topbar-memory">{t('presets.recalled', { name: memory })}</p>
+    {/if}
+  </div>
   {#if languages.length > 1}
     <div class="langs" role="group" aria-label={t('shell.topbar.language')}>
       {#each languages as lang (lang)}
@@ -52,7 +52,7 @@
       {/each}
     </div>
   {/if}
-  <AppMenu {presets} {value} {t} {onSwitch} {onPresets} {onHandsFree} {onSettings} />
+  <AppMenu {t} {onPresets} {onHandsFree} {onSettings} />
 </header>
 
 <style>
@@ -69,14 +69,26 @@
     border-bottom: 1px solid var(--shell-border);
     background: var(--shell-surface);
   }
-  .name {
+  .titles {
     flex: 1 1 auto;
     min-width: 0;
+  }
+  .name,
+  .memory {
     margin: 0;
     /* Capped so the tool name keeps its room beside three languages at the largest text size. */
     font-size: min(1rem, 17px);
     line-height: 1.25;
     font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .memory {
+    font-size: min(0.75rem, 13px);
+    line-height: 1.2;
+    font-weight: 400;
+    color: var(--shell-muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

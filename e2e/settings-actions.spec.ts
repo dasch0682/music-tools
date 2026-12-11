@@ -31,7 +31,7 @@ async function start(page: Page, lang: Lang) {
   await page.getByTestId(`first-lang-${lang}`).click();
   await page.getByTestId('first-next').click();
   await page.getByTestId('first-done').click();
-  await expect(page.getByTestId('launch-all')).toBeVisible();
+  await expect(page.getByTestId('tabbar')).toBeVisible();
   // Writes are persisted asynchronously: wait for the setup flag before loading a URL.
   await expect
     .poll(() =>
@@ -118,12 +118,5 @@ test('an unknown id, or a setting not shown at this scope, opens the drawer only
   await page.goto('about:blank');
   await page.goto('./#/settings/storage/no.such.setting');
   await expect(heading(page)).toHaveText('Settings file and history');
-  await expect(page.locator('[data-target]')).toHaveCount(0);
-  // The Tuner's own transposition is not shown at "Whole app" scope.
-  await page.goto('about:blank');
-  await page.goto('./#/settings/tuner/core.music.transposition');
-  await expect(heading(page)).toHaveText('Tuner');
-  await page.getByTestId('scope-app').check();
-  await expect(row(page, 'core.music.transposition')).toHaveCount(0);
   await expect(page.locator('[data-target]')).toHaveCount(0);
 });

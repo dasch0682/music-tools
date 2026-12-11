@@ -39,7 +39,6 @@ async function openTool(page: Page, name: 'Tuner' | 'Metronome') {
 
 async function start(page: Page, tool: 'Tuner' | 'Metronome') {
   await startApp(page);
-  await page.getByTestId('launch-all').tap();
   await openTool(page, tool);
 }
 
@@ -116,13 +115,12 @@ test('a v9 file that hid the panel controls: they and the button are all shown',
   await openStorageDrawer(page);
   await page.getByTestId('open-settings-file').click();
   await page.getByTestId('sf-file').setInputFiles(path);
-  await expect(page.getByTestId('sf-notices')).toContainText('Upgraded from v9 to v11');
+  await expect(page.getByTestId('sf-notices')).toContainText('Upgraded from v9 to v12');
   await page.getByTestId('sf-apply').click();
   await expect(page.getByTestId('sf-done')).toBeVisible();
   await page.reload();
   // The Storage drawer is in the address: it is open again after a reload.
   await page.getByTestId('settings-close').click();
-  await page.getByTestId('launch-all').tap();
 
   await openTool(page, 'Tuner');
   for (const [mode, shown] of [
@@ -320,7 +318,6 @@ test('settings changed in the panel survive a reload', async ({ page }, testInfo
   await expect.poll(() => stored(page, 'drone.note')).toBe(2);
 
   await page.reload();
-  await page.getByTestId('launch-all').tap();
   await openTool(page, 'Tuner');
   await openAdvanced(page);
   await expect(page.getByTestId('tuner-sensitivity')).toHaveValue('70');

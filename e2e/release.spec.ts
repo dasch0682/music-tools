@@ -49,10 +49,8 @@ test.describe('offline', () => {
     page.on('requestfailed', (r) => failed.push(r.url()));
     await page.reload();
     await passFirstLaunch(page);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Music Training');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tuner');
     await shot(page, testInfo, 'offline-launch');
-
-    await page.getByTestId('launch-all').click();
     for (const [id, name] of TOOLS) {
       await openTool(page, name);
       await expect(page.getByTestId(id)).toBeVisible();
@@ -139,7 +137,6 @@ test.describe('accessibility', () => {
       await scan(page, testInfo, `${scheme}-first-launch`);
       await passFirstLaunch(page);
       await scan(page, testInfo, `${scheme}-launch`);
-      await page.getByTestId('launch-all').click();
       for (const [id, name] of TOOLS) {
         await openTool(page, name);
         await scan(page, testInfo, `${scheme}-${id}`);
@@ -155,8 +152,6 @@ test.describe('accessibility', () => {
 
   test('tabs and the settings menu can be used with the keyboard only', async ({ page }) => {
     await startApp(page);
-    await page.getByTestId('launch-all').focus();
-    await page.keyboard.press('Enter');
     const tab = page.getByRole('tab', { name: 'Metronome' });
     await tab.focus();
     await page.keyboard.press('Enter');

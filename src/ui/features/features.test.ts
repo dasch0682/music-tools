@@ -55,8 +55,7 @@ describe('feature visibility in the shell (T11)', () => {
   it('shows basic features directly and advanced ones inside More', () => {
     const settings = createSettingsEngine();
     registerToolFeatures(settings, fake);
-    const { q, open } = render(settings);
-    open('launch-all');
+    const { q } = render(settings);
     expect(q('[data-testid="f-note"]')).not.toBeNull();
     const more = q('[data-testid="more"]');
     expect(more?.textContent).toContain('More');
@@ -68,8 +67,7 @@ describe('feature visibility in the shell (T11)', () => {
   it('hides a feature, and More when all advanced features are hidden', async () => {
     const settings = createSettingsEngine();
     registerToolFeatures(settings, fake);
-    const { q, open } = render(settings);
-    open('launch-all');
+    const { q } = render(settings);
     await settings.set('tuner.feature.cents', 'app', false);
     flushSync();
     expect(q('[data-testid="f-cents"]')).toBeNull();
@@ -82,18 +80,12 @@ describe('feature visibility in the shell (T11)', () => {
     expect(q('[data-testid="f-note"]')).toBeNull();
   });
 
-  it('hides in All tools only: the preset keeps showing the feature', async () => {
+  it('hides a feature set off for the tool', async () => {
     const settings = createSettingsEngine();
     registerToolFeatures(settings, fake);
     await settings.set('tuner.feature.note', 'tool', false, { tool: 'tuner' });
     const all = render(settings);
-    all.open('launch-all');
     expect(all.q('[data-testid="f-note"]')).toBeNull();
-    if (app) unmount(app);
-    document.body.innerHTML = '';
-    const preset = render(settings);
-    preset.open('launch-preset-p1');
-    expect(preset.q('[data-testid="f-note"]')).not.toBeNull();
   });
 
   it('lists features as toggles in the settings menu for All tools and presets', () => {

@@ -217,3 +217,60 @@ describe('presets: IndexedDB round trip', () => {
     expect((await openSettings(await openStorage(deps))).entries({ preset: a.id })).toEqual([]);
   });
 });
+
+describe('presets: memories (D31)', () => {
+  const music: SettingDef<number> = {
+    id: 'core.music.a4',
+    type: 'number',
+    default: 440,
+    levels: ['app', 'preset', 'tool'],
+    labelKey: 'core.music.a4',
+  };
+  const keyboard: SettingDef<boolean> = {
+    id: 'core.handsfree.keyboard',
+    type: 'boolean',
+    default: true,
+    levels: ['app', 'preset', 'tool'],
+    labelKey: 'core.handsfree.keyboard',
+  };
+  function mem() {
+    const s = setup();
+    s.settings.register(music);
+    s.settings.register(keyboard);
+    return s;
+  }
+
+  it('records the whole-app music values, leaves hands-free out', async () => {
+    const { settings, presets } = mem();
+    await settings.set(music, 'app', 415);
+    await settings.set(keyboard, 'tool', false, { tool: 'metronome' });
+    await settings.set(bpm, 'tool', 90, { tool: 'metronome' });
+    await presets.saveAs({ name: 'B', toolIds: ['metronome'], source: { kind: 'all' } });
+    expect(settings.get(music, { preset: 'p1' })).toBe(415);
+    expect(settings.entries({ preset: 'p1', id: 'core.handsfree.keyboard' })).toEqual([]);
+  });
+
+  it('recall replaces the tool values and the music values, keeps hands-free', async () => {
+    const { settings, presets } = mem();
+    await settings.set(bpm, 'tool', 90, { tool: 'metronome' });
+    await presets.saveAs({ name: 'B', toolIds: ['metronome'], source: { kind: 'all' } });
+    await settings.set(bpm, 'tool', 150, { tool: 'metronome' });
+    await settings.set(toolMode, 'tool', 'x', { tool: 'metronome' });
+    await settings.set(music, 'app', 442);
+    await settings.set(keyboard, 'tool', false, { tool: 'metronome' });
+    await presets.recall('p1');
+    expect(settings.get(bpm, { tool: 'metronome' })).toBe(90);
+    expect(settings.get(toolMode, { tool: 'metronome' })).toBe('');
+    expect(settings.get(music)).toBe(440);
+    expect(settings.get(keyboard, { tool: 'metronome' })).toBe(false);
+  });
+
+  it('update records the current values', async () => {
+    const { settings, presets } = mem();
+    await settings.set(bpm, 'tool', 90, { tool: 'metronome' });
+    await presets.saveAs({ name: 'B', toolIds: ['metronome'], source: { kind: 'all' } });
+    await settings.set(bpm, 'tool', 120, { tool: 'metronome' });
+    await presets.update('p1');
+    expect(settings.get(bpm, { preset: 'p1', tool: 'metronome' })).toBe(120);
+  });
+});

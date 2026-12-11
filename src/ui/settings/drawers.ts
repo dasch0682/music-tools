@@ -38,7 +38,7 @@ export const SETTINGS_MAP: Readonly<Record<DrawerId, readonly string[]>> = {
   music: ids('core.music', ['a4', 'transposition', 'noteNaming', 'temperament']),
   handsfree: ids('core.handsfree', ['keyboard', 'pedal', 'tapZone']),
   display: ['core.theme', 'core.textSize', 'core.wakeLock.timeoutMinutes'],
-  language: ['core.language.enabled', 'core.defaultPreset'],
+  language: ['core.language.enabled'],
   storage: [],
   help: [],
 };

@@ -120,6 +120,7 @@ test('one tap opens a drawer; back returns to its row; Escape and close still cl
   await expect(heading(page)).toHaveText('Metronome');
   await expect(screen(page).getByRole('heading', { level: 3 })).toHaveText([
     'Settings',
+    'Hands-free',
     'Shown on screen',
   ]);
   await expect(page.getByTestId('settings-back')).toHaveText('‹ Settings');
@@ -170,8 +171,6 @@ test('Display: theme, text size and sleep minutes; the hands-free help follows',
   await page.getByTestId('settings-back').click();
   await expect(page.locator('[data-drawer="display"] .summary')).toContainText('Sleep 3 min');
   await page.getByTestId('settings-close').click();
-
-  await page.getByTestId('launch-all').click();
   await page.getByRole('tab', { name: 'Metronome' }).click();
   await page.getByTestId('open-menu').click();
   await page.getByTestId('open-handsfree').click();
@@ -239,7 +238,9 @@ test('a share link still opens the import preview, with the settings closed', as
   await startApp(page);
   await page.getByTestId('open-menu').click();
   await page.getByTestId('open-presets').click();
-  await page.getByTestId('share-current').click();
+  await page.getByTestId('preset-name').fill('Shared');
+  await page.getByTestId('preset-save').click();
+  await page.locator('[data-testid^="preset-share-"]').click();
   const link = await page.getByTestId('share-link').inputValue();
   expect(link).toContain('#share=');
   await page.getByTestId('share-close').click();

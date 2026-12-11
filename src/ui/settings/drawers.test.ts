@@ -12,7 +12,7 @@ import SettingsScreen from './SettingsScreen.svelte';
 const registry = createAppToolRegistry();
 const toolIds = registry.list().map((tool) => tool.id);
 const t = createTranslate(() => 'en', allTables);
-const pickers = corePickers({ presets: [{ id: 'x', name: 'X' }], t });
+const pickers = corePickers();
 
 function appSettings(): SettingsApi {
   const settings = createSettingsEngine();
@@ -136,10 +136,11 @@ describe('scope selector (SPEC §13 D25)', () => {
     render(settings, 'tuner', 'preset');
     expect(choices()).toEqual(['app', 'preset*']);
     expect(document.body.textContent).toContain('Preset X');
+    // One view since D31: a single scope, no selector.
     render(settings, 'tuner', 'all');
-    expect(choices()).toEqual(['app', 'all*']);
+    expect(choices()).toEqual([]);
     render(settings, 'tuner', 'launch');
-    expect(choices()).toEqual(['app*']);
+    expect(choices()).toEqual([]);
     close();
     app = mount(SettingsScreen, {
       target: document.body,
@@ -156,7 +157,7 @@ describe('scope selector (SPEC §13 D25)', () => {
       },
     });
     flushSync();
-    expect(choices()).toEqual(['app*']);
+    expect(choices()).toEqual([]);
   });
 
   it('common drawers: Whole app, plus Preset X when a preset is open; app drawers: none', () => {
@@ -165,7 +166,7 @@ describe('scope selector (SPEC §13 D25)', () => {
       render(settings, drawer, 'preset');
       expect(choices(), drawer).toEqual(['app', 'preset*']);
       render(settings, drawer, 'all');
-      expect(choices(), drawer).toEqual(['app*']);
+      expect(choices(), drawer).toEqual([]);
     }
     for (const drawer of ['language', 'storage', 'help'] as const) {
       render(settings, drawer, 'preset');

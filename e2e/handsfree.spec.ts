@@ -25,8 +25,7 @@ async function start(page: Page, lang: 'en' | 'fr') {
   await page.getByTestId(`first-lang-${lang}`).tap();
   await page.getByTestId('first-next').tap();
   await page.getByTestId('first-done').tap();
-  await expect(page.getByTestId('launch-all')).toBeVisible();
-  await page.getByTestId('launch-all').tap();
+  await expect(page.getByTestId('tabbar')).toBeVisible();
 }
 
 const LANGS = [
@@ -137,8 +136,5 @@ for (const { lang } of LANGS) {
     await keyboard.uncheck();
     await expect(status).toHaveText(own);
     await shot(page, testInfo, `t42-4-tool-row-set-${lang}`);
-    // Not offered at "Whole app".
-    await page.getByTestId('scope-app').check();
-    await expect(page.getByTestId('handsfree-row-status')).toHaveCount(0);
   });
 }

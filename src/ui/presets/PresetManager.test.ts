@@ -1,9 +1,8 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import { allTables, createTranslate } from '../../core/i18n';
 import { createPresets } from '../../core/presets';
-import { createSettingsEngine } from '../../core/settings';
-import { defaultPreset } from '../shell/settings';
+import { createSettingsEngine, type SettingDef } from '../../core/settings';
 import PresetManager from './PresetManager.svelte';
 
 let app: ReturnType<typeof mount> | undefined;
@@ -17,9 +16,19 @@ const tools = [
   { id: 'drone', nameKey: 'drone.name' },
 ];
 
-function render(source: { kind: 'all' } | { kind: 'preset'; id: string } = { kind: 'all' }) {
+const tempo: SettingDef<number> = {
+  id: 'drone.volume',
+  type: 'number',
+  default: 60,
+  levels: ['app', 'preset', 'tool'],
+  labelKey: 'drone.volume',
+};
+
+function render() {
   const settings = createSettingsEngine();
-  settings.register(defaultPreset);
+  settings.register(tempo);
+  const onRecalled = vi.fn();
+  const onClose = vi.fn();
   let n = 0;
   const api = createPresets({ settings, newId: () => `p${++n}` });
   const target = document.createElement('div');
@@ -30,14 +39,13 @@ function render(source: { kind: 'all' } | { kind: 'preset'; id: string } = { kin
       api,
       settings,
       tools,
-      source,
-      currentToolIds: ['tuner', 'drone'],
       t: createTranslate(() => 'en', allTables),
-      onClose: () => undefined,
+      onRecalled,
+      onClose,
     },
   });
   flushSync();
-  return { target, api, settings };
+  return { target, api, settings, onRecalled, onClose };
 }
 const q = (el: Element, id: string) => el.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 const tick = () => new Promise((r) => setTimeout(r, 0));
@@ -54,7 +62,9 @@ function type(el: HTMLElement | null, value: string) {
   flushSync();
 }
 const names = (target: Element) =>
-  [...target.querySelectorAll('[data-testid^="preset-row-"] .pname')].map((e) => e.textContent);
+  [...target.querySelectorAll('[data-testid^="preset-row-"] .pname strong')].map(
+    (e) => e.textContent,
+  );
 
 async function saveTwo(target: Element) {
   for (const name of ['One', 'Two']) {
@@ -63,74 +73,59 @@ async function saveTwo(target: Element) {
   }
 }
 
-describe('PresetManager', () => {
-  it('saves the current configuration as a preset with the chosen tools', async () => {
+describe('PresetManager: memories (D31)', () => {
+  it('memorizes every tool under a name', async () => {
     const { target, api } = render();
     expect((q(target, 'preset-save') as HTMLButtonElement).disabled).toBe(true);
+    expect(q(target, 'preset-tool-drone')).toBeNull();
     type(q(target, 'preset-name'), 'Guitar');
-    await click(q(target, 'preset-tool-drone'));
     await click(q(target, 'preset-save'));
-    expect(api.list()).toMatchObject([{ name: 'Guitar', toolIds: ['tuner'] }]);
+    expect(api.list()).toMatchObject([{ name: 'Guitar', toolIds: ['tuner', 'drone'] }]);
     expect(names(target)).toEqual(['Guitar']);
     expect((q(target, 'preset-name') as HTMLInputElement).value).toBe('');
+    expect(q(target, 'presets-done')?.textContent).toBe('“Guitar” memorized.');
   });
 
-  it('renames, duplicates, reorders and deletes', async () => {
+  it('recalls a memory, then closes', async () => {
+    const { target, settings, onRecalled, onClose } = render();
+    await settings.set(tempo, 'tool', 70, { tool: 'drone' });
+    type(q(target, 'preset-name'), 'Soft');
+    await click(q(target, 'preset-save'));
+    await settings.set(tempo, 'tool', 90, { tool: 'drone' });
+    await click(q(target, 'preset-recall-p1'));
+    expect(settings.get(tempo, { tool: 'drone' })).toBe(70);
+    expect(onRecalled).toHaveBeenCalledWith('Soft');
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('updates a memory with the current values', async () => {
+    const { target, settings } = render();
+    type(q(target, 'preset-name'), 'Soft');
+    await click(q(target, 'preset-save'));
+    await settings.set(tempo, 'tool', 80, { tool: 'drone' });
+    await click(q(target, 'preset-update-p1'));
+    expect(settings.get(tempo, { preset: 'p1', tool: 'drone' })).toBe(80);
+  });
+
+  it('renames, reorders and deletes; no duplicate, no default preset', async () => {
     const { target, api } = render();
     await saveTwo(target);
     expect(names(target)).toEqual(['One', 'Two']);
+    expect(q(target, 'preset-duplicate-p1')).toBeNull();
+    expect(q(target, 'preset-default')).toBeNull();
 
     await click(q(target, 'preset-rename-p1'));
     type(q(target, 'preset-rename-input'), 'Uno');
     await click(q(target, 'preset-rename-ok'));
     expect(names(target)).toEqual(['Uno', 'Two']);
 
-    await click(q(target, 'preset-duplicate-p1'));
-    expect(names(target)).toEqual(['Uno', 'Uno (copy)', 'Two']);
-
     await click(q(target, 'preset-down-p1'));
-    expect(names(target)).toEqual(['Uno (copy)', 'Uno', 'Two']);
-    await click(q(target, 'preset-up-p2'));
-    expect(names(target)).toEqual(['Uno (copy)', 'Two', 'Uno']);
-    expect((q(target, 'preset-up-p3') as HTMLButtonElement).disabled).toBe(true);
+    expect(names(target)).toEqual(['Two', 'Uno']);
+    expect((q(target, 'preset-up-p2') as HTMLButtonElement).disabled).toBe(true);
 
     await click(q(target, 'preset-delete-p2'));
-    expect(api.list()).toHaveLength(3);
+    expect(api.list()).toHaveLength(2);
     await click(q(target, 'preset-delete-yes-p2'));
-    expect(names(target)).toEqual(['Uno (copy)', 'Uno']);
-  });
-
-  it('sets the default preset, and clears it when that preset is deleted', async () => {
-    const { target, settings } = render();
-    await saveTwo(target);
-    const select = q(target, 'preset-default') as HTMLSelectElement;
-    select.value = 'p2';
-    select.dispatchEvent(new Event('change', { bubbles: true }));
-    flushSync();
-    expect(settings.get(defaultPreset)).toBe('p2');
-    await click(q(target, 'preset-delete-p2'));
-    await click(q(target, 'preset-delete-yes-p2'));
-    expect(settings.get(defaultPreset)).toBe('');
-    expect((q(target, 'preset-default') as HTMLSelectElement).value).toBe('');
-  });
-
-  it('saving from a preset says so and copies that preset', async () => {
-    const { target, api, settings } = render();
-    await saveTwo(target);
-    if (app) unmount(app);
-    app = mount(PresetManager, {
-      target,
-      props: {
-        api,
-        settings,
-        tools,
-        source: { kind: 'preset', id: 'p1' },
-        currentToolIds: ['tuner'],
-        t: createTranslate(() => 'en', allTables),
-        onClose: () => undefined,
-      },
-    });
-    flushSync();
-    expect(target.textContent).toContain('current values of preset “One”');
+    expect(names(target)).toEqual(['Uno']);
   });
 });

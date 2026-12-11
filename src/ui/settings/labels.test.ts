@@ -14,7 +14,7 @@ const registry = createAppToolRegistry();
 const settings = createSettingsEngine();
 registerAppSettings(settings, registry);
 const tr = (l: (typeof LANGS)[number]) => createTranslate(() => l, allTables);
-const pickers = corePickers({ presets: [{ id: 'x', name: 'X' }], t: tr('en') });
+const pickers = corePickers();
 const listed = settings.listDefs().filter((d) => isListed(d, pickers));
 const get = (id: string) => settings.getDef(id) as SettingDef;
 
