@@ -1,0 +1,25 @@
+# T44 — Direct links from messages to settings
+
+Issue: #106 · Labels: `scope:mvp`, `phase:2`, `tool:core`
+
+**Goal:** About 20 messages say "in the app settings" or "Free up space" with no way to get there. Give each an action button that opens the right place, and make the route open one setting (mockup Message.dc.html). Model: sonnet, because the route exists (T35) and the work is many small, similar edits with clear targets. Route: `#/settings/<drawer>/<settingId>` opens the drawer, scrolls to the setting, moves focus to its control and highlights its row (not by colour only); an unknown id, or a setting not shown at the drawer's current scope, opens the drawer only. Entry anchors use the same form: `#/settings/storage/settingsFile` focuses the "Fichier de réglages" entry (T43). Targets: data space limit `#/settings/storage/core.storage.maxDataMb` ("Augmenter la limite ›") for `recorder.blocked`, `cleanup.blocked.message`, `storage.space.full`, `recorder.notice.autoStopSpace`, `cleanup.bar.limit`; per-file limit `#/settings/storage/core.storage.maxFileMb` for `recorder.notice.autoStopFile`, `recorder.notice.fileLimit`, `looper.notice.fileLimit`; cleanup helper ("Libérer de l'espace ›", through `useCleanup`) for `recorder.notice.deleted`, `looper.notice.deleted`, `recorder.take.confirmDelete`, `looper.track.confirmDelete`, `recorder.notice.spaceLimit`; `drone.reference.hint` → Notes et accord (`#/settings/music`); `tuner.advanced.hint` → the Accordeur drawer row of the Tuner's own transposition (`#/settings/tuner/core.music.transposition`, at the current view's scope; D21: the Tuner's values are its own); Mains libres for `handsfree.off`, `handsfree.availability` (`#/settings/handsfree`) and `handsfree.tapZone.off` (`#/settings/handsfree/core.handsfree.tapZone`) (T42 already reworded these keys; this second edit adds the buttons, as intended); settings file `#/settings/storage/settingsFile` for `backup.warning`, `backup.save.hint`. Message texts drop "in the app settings" / "dans les réglages de l'app" where the button now says it. Microphone-refused errors (`tuner.error.denied`, `recorder.error.denied`) get one short help sentence and no link (browser permission is not an app setting); no unverified browser-specific steps. Out of this ticket: `language.firstLaunch.defaultHint` ("Vous pourrez la modifier plus tard dans les réglages"): the first-launch screen comes before any settings context, so it keeps its text and gets no link. One helper builds links (`settingsHref(drawer, id?)` in `src/ui/settings`) and one small component renders the action, so tools never build hashes by hand. Closing the settings returns to the screen of the message with focus on its action. This ticket may edit the i18n files and message components of `src/tools/{recorder,looper,drone,tuner}` (incl. `tuner/advanced`), `src/ui/{cleanup,storage,handsfree,backup}`, and `src/ui/settings` (route and highlight). Decisions: none new (the route form is in D23). Decision propagation: none needed; say so in the PR. Out of scope: glossary (T45); new messages.
+
+**Blocked by:** T41 (#103), T43 (#105)
+
+**Blocks:** T45 (#107)
+
+## Acceptance
+Levels (SPEC §13 D17): RL1 unit/component test, RL2 browser test with screenshots, RL3 human check.
+- [ ] [RL1] Route parser: `#/settings/<drawer>/<id>` gives drawer and id; unknown drawer → home; unknown id → drawer only; a setting not shown at the current scope → drawer only; `#share=…` is not a settings route
+- [ ] [RL2] Loading `#/settings/storage/core.storage.maxDataMb` opens Stockage et sauvegarde with the limit row in view, highlighted, and its field focused; screenshots EN and FR at 360x740
+- [ ] [RL2] Loading `#/settings/storage/settingsFile` opens Stockage et sauvegarde with the "Fichier de réglages" entry in view and focused; one more tap opens the settings file dialog
+- [ ] [RL1] Each of the 20 message keys listed in the goal renders an action with the listed target (table-driven test over the components that show them); `language.firstLaunch.defaultHint` has none
+- [ ] [RL2] Recorder at the data space limit: the blocked message shows "Augmenter la limite ›"; one tap opens the limit row; closing the settings returns to the Recorder with focus on the action; screenshots EN and FR
+- [ ] [RL2] After removing a take, the notice's "Libérer de l'espace ›" opens the cleanup helper in 1 tap
+- [ ] [RL2] The Tuner panel hint opens the Accordeur drawer at the transposition row of the Tuner's own value; the drone reference hint opens Notes et accord; the tap-zone-off text in the hands-free help opens Mains libres at the tap zone row
+- [ ] [RL1] None of the 20 keys still says "in the app settings", "in the settings", "dans les réglages" or "en los ajustes" (phrases found today; the test lists them)
+- [ ] [RL1] Microphone-refused errors have a help sentence and no settings action
+- [ ] [RL2] Every action button is at least 44x44 px and has an accessible name that names its target
+- [ ] [RL1] No setting added, renamed, removed or reinterpreted: the settings schema snapshot test passes without a version bump
+
+Spec: [docs/SPEC.md](../docs/SPEC.md)
