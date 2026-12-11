@@ -134,7 +134,7 @@ describe('ImportDialog', () => {
     await tick();
     flushSync();
     expect((q('import-name') as HTMLInputElement).value).toBe('Shared');
-    expect(q('import-values')?.textContent).toContain('1 values');
+    expect(q('import-values')?.textContent).toContain('1 value will');
     expect(b.presets.list()).toHaveLength(0);
     await click(q('import-confirm'));
     expect(b.presets.list().map((p) => p.name)).toEqual(['Shared']);

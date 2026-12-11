@@ -140,7 +140,7 @@ test('nothing is deleted without confirmation; confirmed deletion frees space an
   // Confirm: deleted for good.
   await page.getByTestId('cleanup-delete').click();
   await page.getByTestId('cleanup-confirm-yes').click();
-  await expect(page.getByTestId('cleanup-message')).toContainText('Deleted 1 file(s)');
+  await expect(page.getByTestId('cleanup-message')).toContainText('Deleted 1 file,');
   await expect(page.getByTestId('cleanup-row')).toHaveCount(0);
   await expect(page.getByTestId('cleanup-empty')).toBeVisible();
   expect(await helper(page).getByTestId('legend-unused').innerText()).not.toBe(unusedBefore);
@@ -196,3 +196,41 @@ test('the helper works at phone width in the other languages', async ({ page }) 
   });
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+for (const { lang, one, two } of [
+  { lang: 'en', one: 'Delete 1 selected file,', two: 'Delete 2 selected files,' },
+  {
+    lang: 'fr',
+    one: 'définitivement 1 fichier sélectionné,',
+    two: 'définitivement 2 fichiers sélectionnés,',
+  },
+]) {
+  test(`the delete confirmation has singular and plural forms (T37, ${lang})`, async ({
+    page,
+  }, testInfo) => {
+    const ids = await seed(page);
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('./');
+    await page.getByTestId(`first-lang-${lang}`).click();
+    await page.getByTestId('first-next').click();
+    await page.getByTestId('first-done').click();
+    await page.getByTestId('open-menu').click();
+    await page.getByTestId('open-settings').click();
+    await openDrawer(page, 'storage');
+    await page.getByTestId('open-cleanup').click();
+    await page.getByTestId('cleanup-tab-largest').click();
+
+    const confirm = page.getByTestId('cleanup-confirm');
+    const shoot = async (text: string, count: number) => {
+      await page.getByTestId('cleanup-delete').click();
+      await expect(confirm).toContainText(text);
+      await confirm.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: testInfo.outputPath(`t37-confirm-${lang}-${count}.png`) });
+      await page.getByTestId('cleanup-confirm-no').click();
+    };
+    await row(page, ids.a).getByTestId('cleanup-check').check();
+    await shoot(one, 1);
+    await row(page, ids.c).getByTestId('cleanup-check').check();
+    await shoot(two, 2);
+  });
+}

@@ -10,11 +10,11 @@ Issue: #99 · Labels: `scope:mvp`, `phase:2`, `tool:core`
 
 ## Acceptance
 Levels (SPEC §13 D17): RL1 unit/component test, RL2 browser test with screenshots, RL3 human check.
-- [ ] [RL1] `translate` with `{ count }` picks `.one` or `.other` with `Intl.PluralRules` for EN, ES and FR (tests for 0, 1, 2 and 1000000 in each language); a missing `.many` falls back to `.other`; a key without plural forms works as before
-- [ ] [RL1] Key check (`keys.test.ts`): a plural key counts as present when `.one` and `.other` exist in EN, ES and FR; `.many` is optional per language; a source call `t('x.y', { count })` passes when `x.y.other` exists
-- [ ] [RL1] The 13 strings listed in the goal are converted; no EN, ES or FR UI string has a plural mark glued to a word (regex `\w\((s|es)\)`); unit marks after a space such as "Entrée (s)" (seconds, `drone.fade.in` / `drone.fade.out`) are not matched
-- [ ] [RL2] Cleanup helper confirmation shows "Delete 1 selected file" and "Delete 2 selected files" (FR: "1 fichier", "2 fichiers"); screenshots EN and FR at 360x740
-- [ ] [RL1] SPEC §13 D26 recorded with `Affects:`; AGENTS.md "i18n keys" names the plural rule; swept files listed in the PR under "Decision propagation"
-- [ ] [RL1] No setting added, renamed, removed or reinterpreted: the settings schema snapshot test passes without a version bump
+- [x] [RL1] `translate` with `{ count }` picks `.one` or `.other` with `Intl.PluralRules` for EN, ES and FR (tests for 0, 1, 2 and 1000000 in each language); a missing `.many` falls back to `.other`; a key without plural forms works as before
+- [x] [RL1] Key check (`keys.test.ts`): a plural key counts as present when `.one` and `.other` exist in EN, ES and FR; `.many` is optional per language; a source call `t('x.y', { count })` passes when `x.y.other` exists
+- [x] [RL1] The 13 strings listed in the goal are converted; no EN, ES or FR UI string has a plural mark glued to a word (regex `\w\((s|es)\)`); unit marks after a space such as "Entrée (s)" (seconds, `drone.fade.in` / `drone.fade.out`) are not matched
+- [x] [RL2] Cleanup helper confirmation shows "Delete 1 selected file" and "Delete 2 selected files" (FR: "1 fichier", "2 fichiers"); screenshots EN and FR at 360x740
+- [x] [RL1] SPEC §13 D26 recorded with `Affects:`; AGENTS.md "i18n keys" names the plural rule; swept files listed in the PR under "Decision propagation"
+- [x] [RL1] No setting added, renamed, removed or reinterpreted: the settings schema snapshot test passes without a version bump
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

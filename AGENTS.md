@@ -85,6 +85,7 @@
 - Each ticket adds its own key files: `src/tools/<tool>/i18n/{en,es,fr}.json` or `src/core/<area>/i18n/{en,es,fr}.json`. Do not edit another ticket's file unless the ticket says so.
 - Keys are dotted and start with the owning folder: `<tool-or-area>.<screen-or-part>.<name>`, e.g. `metronome.controls.tempo`, `core.settings.theme`.
 - EN is the source; ES and FR must have the same keys (a test checks this once T04 lands). Use placeholders (`{count}`) rather than string concatenation.
+- Plural texts (SPEC §13 D26): store `<key>.one` and `<key>.other` (optional `<key>.many`) in EN, ES and FR, with `{count}` inside, and call `t('<key>', { count })`; `Intl.PluralRules` picks the form. Never write "(s)" plural marks.
 - No UI text in code. Product name "Music Training" (`APP_NAME`) and note names come from code/data, not translations.
 
 ## Settings registry
