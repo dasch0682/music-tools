@@ -15,6 +15,7 @@
     type Transposition,
   } from '../../core/music';
   import { Feature, More } from '../../ui/features';
+  import { ACTIONS, MessageAction } from '../../ui/settings';
   import { DRONE_OCTAVES, droneFrequency, writtenMidi } from './pitch';
   import { createDronePlayer, type DroneStart } from './player';
   import {
@@ -279,6 +280,7 @@
         {t(`core.music.transposition.${transposition}`)}
       </p>
       <p class="hint">{t('drone.reference.hint')}</p>
+      <MessageAction {t} action={ACTIONS.music} testid="drone-reference-action" />
     </Feature>
   </More>
 </section>

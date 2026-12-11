@@ -32,7 +32,7 @@
   "drone.fade.out": "Fade out (s)",
   "drone.fade.hint": "Leaving the tab stops the drone at once.",
   "drone.reference.a4": "A4 = {hz} Hz",
-  "drone.reference.hint": "Change these in the settings menu.",
+  "drone.reference.hint": "You can change these values.",
   "drone.feature.note.hint": "The note and octave pickers.",
   "drone.feature.sound.hint": "Sine, organ, strings or reed.",
   "drone.feature.volume.hint": "The volume slider.",

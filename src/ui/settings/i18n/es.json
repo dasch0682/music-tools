@@ -87,5 +87,19 @@
   "settings.unit.bpm": "BPM",
   "settings.unit.percent": "%",
   "settings.unit.seconds": "s",
-  "settings.unit.mb": "MB"
+  "settings.unit.mb": "MB",
+  "settings.action.dataLimit": "Aumentar el límite",
+  "settings.action.dataLimit.name": "Aumentar el límite: abre el límite de espacio para datos en los ajustes de Almacenamiento y copia",
+  "settings.action.fileLimit": "Cambiar el límite",
+  "settings.action.fileLimit.name": "Cambiar el límite: abre el tamaño máximo por archivo en los ajustes de Almacenamiento y copia",
+  "settings.action.music": "Notas y afinación",
+  "settings.action.music.name": "Notas y afinación: abre los ajustes de Notas y afinación",
+  "settings.action.transposition": "Cambiar la transposición",
+  "settings.action.transposition.name": "Cambiar la transposición: abre la transposición del afinador en sus ajustes",
+  "settings.action.handsfree": "Ajustes de Manos libres",
+  "settings.action.handsfree.name": "Ajustes de Manos libres: abre los ajustes de Manos libres",
+  "settings.action.tapZone": "Ajuste de la zona de toque",
+  "settings.action.tapZone.name": "Ajuste de la zona de toque: abre el interruptor de la zona de toque grande en los ajustes de Manos libres",
+  "settings.action.settingsFile": "Archivo de configuración",
+  "settings.action.settingsFile.name": "Archivo de configuración: abre la entrada Archivo de configuración en los ajustes de Almacenamiento y copia"
 }

@@ -444,6 +444,12 @@
     border-radius: 0.5rem;
     background: var(--shell-bg);
   }
+  /* The row a message pointed at (T44): a thicker frame, not only a colour. */
+  .row:global([data-target='true']) {
+    border: 3px solid var(--shell-accent);
+    padding: calc(0.75rem - 2px);
+    background: var(--shell-surface);
+  }
   .main {
     display: flex;
     flex-wrap: wrap;

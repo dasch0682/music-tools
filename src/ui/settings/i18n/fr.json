@@ -87,5 +87,19 @@
   "settings.unit.bpm": "BPM",
   "settings.unit.percent": "%",
   "settings.unit.seconds": "s",
-  "settings.unit.mb": "Mo"
+  "settings.unit.mb": "Mo",
+  "settings.action.dataLimit": "Augmenter la limite",
+  "settings.action.dataLimit.name": "Augmenter la limite : ouvre la limite d’espace pour les données dans les réglages Stockage et sauvegarde",
+  "settings.action.fileLimit": "Modifier la limite",
+  "settings.action.fileLimit.name": "Modifier la limite : ouvre la taille maximale par fichier dans les réglages Stockage et sauvegarde",
+  "settings.action.music": "Notes et accord",
+  "settings.action.music.name": "Notes et accord : ouvre les réglages Notes et accord",
+  "settings.action.transposition": "Changer la transposition",
+  "settings.action.transposition.name": "Changer la transposition : ouvre la transposition de l’accordeur dans ses réglages",
+  "settings.action.handsfree": "Réglages Mains libres",
+  "settings.action.handsfree.name": "Réglages Mains libres : ouvre les réglages Mains libres",
+  "settings.action.tapZone": "Réglage de la zone tactile",
+  "settings.action.tapZone.name": "Réglage de la zone tactile : ouvre l’interrupteur de la grande zone tactile dans les réglages Mains libres",
+  "settings.action.settingsFile": "Fichier de réglages",
+  "settings.action.settingsFile.name": "Fichier de réglages : ouvre l’entrée Fichier de réglages dans les réglages Stockage et sauvegarde"
 }

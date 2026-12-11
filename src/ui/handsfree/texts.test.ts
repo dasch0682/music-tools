@@ -28,12 +28,10 @@ describe('hands-free texts', () => {
     const drawer = t('settings.drawer.handsfree');
     const keys = ['handsfree.off', 'handsfree.tapZone.off', 'handsfree.availability'];
 
-    it(`${lang}: the texts that point to the settings name the ${drawer} drawer`, () => {
-      for (const key of keys) {
-        const text = t(key);
-        expect(text, key).toContain(drawer);
-        expect(text, key).not.toMatch(VAGUE);
-      }
+    it(`${lang}: the texts do not point vaguely; their action names the ${drawer} drawer (T44)`, () => {
+      for (const key of keys) expect(t(key), key).not.toMatch(VAGUE);
+      for (const key of ['settings.action.handsfree.name', 'settings.action.tapZone.name'])
+        expect(t(key), key).toContain(drawer);
     });
 
     it(`${lang}: no handsfree.* text says "(see settings)" without the drawer`, () => {

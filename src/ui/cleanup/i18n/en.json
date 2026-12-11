@@ -8,7 +8,7 @@
   "cleanup.bar.used": "Used: {size} MB",
   "cleanup.bar.unused": "Unused: {size} MB",
   "cleanup.bar.free": "Free before the limit: {size} MB",
-  "cleanup.bar.limit": "Space limit: {limit} MB (change it in the app settings)",
+  "cleanup.bar.limit": "Space limit: {limit} MB",
   "cleanup.bar.room": "Real room left: {room} MB (the smaller of the limit and what the browser allows)",
   "cleanup.tab.unused": "Unused for over a month",
   "cleanup.tab.largest": "Largest 10 files",
@@ -37,5 +37,5 @@
   "cleanup.error.inUse": "Something started using some of the selected data, so nothing was deleted.",
   "cleanup.error.failed": "The data could not be deleted. Nothing was deleted.",
   "cleanup.error.load": "The stored data could not be listed.",
-  "cleanup.blocked.message": "The data space limit is reached, so this was not saved. Free up space, or raise the limit in the app settings. Nothing is deleted automatically."
+  "cleanup.blocked.message": "The data space limit is reached, so this was not saved. Free up space or raise the limit. Nothing is deleted automatically."
 }

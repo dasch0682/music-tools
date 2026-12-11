@@ -3,6 +3,8 @@
   import type { Translate } from '../../core/i18n';
   import type { SettingsApi } from '../../core/settings';
   import { StorageBar } from '../cleanup';
+  import { ACTIONS } from '../settings/actions';
+  import MessageAction from '../settings/MessageAction.svelte';
   import { maxDataMbSetting, maxFileMb, type DataSpace, type StorageApi } from '../../core/storage';
 
   interface Props {
@@ -57,6 +59,9 @@
       <p class="notice" role="status" data-testid="data-space-notice" data-status={space.status}>
         {t(space.status === 'full' ? 'storage.space.full' : 'storage.space.warn')}
       </p>
+      {#if space.status === 'full'}
+        <MessageAction {t} action={ACTIONS.dataLimit} testid="data-space-limit-action" />
+      {/if}
     {/if}
     <p class="hint">{t('storage.space.hint')}</p>
     {#if onCleanup}

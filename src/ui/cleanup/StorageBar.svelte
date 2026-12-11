@@ -1,5 +1,7 @@
 <script lang="ts">
   import type { Translate } from '../../core/i18n';
+  import { ACTIONS } from '../settings/actions';
+  import MessageAction from '../settings/MessageAction.svelte';
   import { barSegments, type DataSpace } from '../../core/storage';
 
   interface Props {
@@ -50,6 +52,7 @@
   {#if !compact}
     <p class="limit" data-testid="bar-limit">
       {t('cleanup.bar.limit', { limit: mb(space.limits.maxDataBytes) })}
+      <MessageAction {t} action={ACTIONS.dataLimit} testid="bar-limit-action" />
     </p>
     <p class="room" data-testid="bar-room">
       {t('cleanup.bar.room', { room: mb(space.roomLeftBytes) })}

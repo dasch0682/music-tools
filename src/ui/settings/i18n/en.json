@@ -87,5 +87,19 @@
   "settings.unit.bpm": "BPM",
   "settings.unit.percent": "%",
   "settings.unit.seconds": "s",
-  "settings.unit.mb": "MB"
+  "settings.unit.mb": "MB",
+  "settings.action.dataLimit": "Raise the limit",
+  "settings.action.dataLimit.name": "Raise the limit: opens the data space limit in the Storage and backup settings",
+  "settings.action.fileLimit": "Change the limit",
+  "settings.action.fileLimit.name": "Change the limit: opens the size limit per file in the Storage and backup settings",
+  "settings.action.music": "Notes and tuning",
+  "settings.action.music.name": "Notes and tuning: opens the Notes and tuning settings",
+  "settings.action.transposition": "Change transposition",
+  "settings.action.transposition.name": "Change transposition: opens the Tuner’s transposition in its settings",
+  "settings.action.handsfree": "Hands-free settings",
+  "settings.action.handsfree.name": "Hands-free settings: opens the Hands-free settings",
+  "settings.action.tapZone": "Tap zone setting",
+  "settings.action.tapZone.name": "Tap zone setting: opens the big tap zone switch in the Hands-free settings",
+  "settings.action.settingsFile": "Settings file",
+  "settings.action.settingsFile.name": "Settings file: opens the Settings file entry in the Storage and backup settings"
 }

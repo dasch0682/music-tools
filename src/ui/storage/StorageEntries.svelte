@@ -14,18 +14,29 @@
 
   const data = $derived(
     [
-      { testid: 'open-backup', label: t('storage.entries.backup'), run: onBackup },
-      { testid: 'open-restore', label: t('storage.entries.restore'), run: onRestore },
+      { id: 'backup', testid: 'open-backup', label: t('storage.entries.backup'), run: onBackup },
+      {
+        id: 'restore',
+        testid: 'open-restore',
+        label: t('storage.entries.restore'),
+        run: onRestore,
+      },
     ].filter((e) => e.run !== undefined),
   );
   const settings = $derived(
     [
       {
+        id: 'settingsFile',
         testid: 'open-settings-file',
         label: t('storage.entries.settingsFile'),
         run: onSettingsFile,
       },
-      { testid: 'open-history', label: t('storage.entries.history'), run: onHistory },
+      {
+        id: 'history',
+        testid: 'open-history',
+        label: t('storage.entries.history'),
+        run: onHistory,
+      },
     ].filter((e) => e.run !== undefined),
   );
 </script>
@@ -36,7 +47,13 @@
     <ul>
       {#each data as e (e.testid)}
         <li>
-          <button type="button" class="entry" data-testid={e.testid} onclick={e.run}>
+          <button
+            type="button"
+            class="entry"
+            data-testid={e.testid}
+            data-entry={e.id}
+            onclick={e.run}
+          >
             <span>{e.label}</span><span aria-hidden="true">›</span>
           </button>
         </li>
@@ -50,7 +67,13 @@
     <ul>
       {#each settings as e (e.testid)}
         <li>
-          <button type="button" class="entry" data-testid={e.testid} onclick={e.run}>
+          <button
+            type="button"
+            class="entry"
+            data-testid={e.testid}
+            data-entry={e.id}
+            onclick={e.run}
+          >
             <span>{e.label}</span><span aria-hidden="true">›</span>
           </button>
         </li>
