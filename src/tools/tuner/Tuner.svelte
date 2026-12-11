@@ -412,7 +412,8 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 0.75rem;
+    /* Tight vertical rhythm: the essentials fit a 360x740 phone (SPEC §13 D22). */
+    gap: 0.5rem;
     max-width: 32rem;
     margin: 0 auto;
     text-align: center;
@@ -459,8 +460,8 @@
   }
   .note {
     margin: 0;
-    font-size: 4rem;
-    line-height: 1.1;
+    font-size: 3rem;
+    line-height: 1;
     font-weight: 600;
   }
   .octave {
@@ -500,6 +501,10 @@
     align-items: center;
     margin: 0.5rem 0;
   }
+  .tuner > .detail,
+  .tuner > .hint {
+    margin: 0;
+  }
   .detail input {
     width: 100%;
     max-width: 20rem;
@@ -530,14 +535,15 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.5rem;
+    gap: 0.25rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
   .string {
+    box-sizing: border-box;
     min-width: 2.75rem;
-    padding: 0.25rem 0.5rem;
+    padding: 0.25rem;
     border: 1px solid var(--shell-border);
     border-radius: 0.5rem;
     color: var(--shell-muted);
