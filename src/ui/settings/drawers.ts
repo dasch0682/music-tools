@@ -46,6 +46,23 @@ export const SETTINGS_MAP: Readonly<Record<DrawerId, readonly string[]>> = {
   help: [],
 };
 
+/**
+ * Shared music values a tool drawer also shows as the tool's own values, at "Preset X" or "All
+ * tools" scope only (SPEC §13 D21, D25). Only the tools whose code reads them: the Tuner does not
+ * read the temperament; the Metronome, Recorder and Looper read none (the Metronome's mini drone
+ * reads them in the Drone's scope). Everyone else edits them in Notes and tuning.
+ */
+export const TOOL_MUSIC: Readonly<Partial<Record<DrawerId, readonly string[]>>> = {
+  tuner: ids('core.music', ['a4', 'transposition', 'noteNaming']),
+  drone: ids('core.music', ['a4', 'transposition', 'noteNaming', 'temperament']),
+};
+
+/**
+ * Tool drawers that also show the three hands-free switches as the tool's own values: tools with
+ * hands-free actions (SPEC §8, §13 D25; `drawers.test.ts` checks it against the registry).
+ */
+export const HANDSFREE_TOOLS: readonly DrawerId[] = ['tuner', 'metronome', 'drone', 'recorder'];
+
 /** A tool's feature switches, shown apart from its own settings. */
 export const isFeatureSetting = (id: string): boolean => id.split('.')[1] === 'feature';
 

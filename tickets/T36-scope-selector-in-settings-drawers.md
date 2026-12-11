@@ -10,15 +10,15 @@ Issue: #98 · Labels: `scope:mvp`, `phase:2`, `tool:core`
 
 ## Acceptance
 Levels (SPEC §13 D17): RL1 unit/component test, RL2 browser test with screenshots, RL3 human check.
-- [ ] [RL1] Tool drawer options: in preset X holding the tool: "Toute l'app" and "Préréglage X"; in All tools: "Toute l'app" and "Tous les outils"; on the launch screen or for a tool not in preset X: "Toute l'app" only; the current view's scope is selected by default
-- [ ] [RL1] Writes through `SettingsApi`: tool drawer at "Toute l'app" → level app, scope {}; at "Préréglage X" → level tool, scope {preset X, tool}; at "Tous les outils" → level tool, scope {tool}; common drawer at "Préréglage X" → level preset, scope {preset X}
-- [ ] [RL1] Capability test (table-driven, from `defsForTarget` of the old select): for each old target (app, preset X, each tool in preset X, each tool in All tools) every setting it listed is editable at the same level and scope in some drawer, except the named exceptions of the goal, each with the drawer where it is reachable
-- [ ] [RL1] Old-data fixture: a store with `metronome.tempo` and `core.music.a4` set at preset level for preset X; the Métronome and Bourdon drawers at "Préréglage X" show "Vient du préréglage X"; "Effacer la valeur du préréglage" removes the preset-level entry; "Utiliser ici" writes the value at tool level
-- [ ] [RL1] Tuner and Drone drawers show A4, transposition and note naming at "Préréglage X" and "Tous les outils", not at "Toute l'app" (link to Notes et accord instead); tools with actions show the three hands-free switches at tool level
-- [ ] [RL2] A4 set in the Bourdon drawer at "Préréglage X" is used by the Drone and by the Metronome's mini drone (which reads the Drone scope); the Tuner keeps its own value; A4 set in the Accordeur drawer changes only the Tuner (D21)
-- [ ] [RL2] The selector is a radiogroup with an accessible name; arrow keys move the choice; each choice is at least 44x44 px; screenshots of the Accordeur drawer in preset scope and of Affichage, EN and FR at 360x740
-- [ ] [RL2] Drawers with only app-level settings (Langue et démarrage, Stockage et sauvegarde, Aide et avis) and the sleep row show "S'applique à toute l'app" and no selector
-- [ ] [RL1] SPEC §13 D25 recorded with `Affects:`; §5 updated; swept files listed in the PR under "Decision propagation"; `npm run lint` passes
-- [ ] [RL1] No setting added, renamed, removed or reinterpreted: the settings schema snapshot test passes without a version bump
+- [x] [RL1] Tool drawer options: in preset X holding the tool: "Toute l'app" and "Préréglage X"; in All tools: "Toute l'app" and "Tous les outils"; on the launch screen or for a tool not in preset X: "Toute l'app" only; the current view's scope is selected by default
+- [x] [RL1] Writes through `SettingsApi`: tool drawer at "Toute l'app" → level app, scope {}; at "Préréglage X" → level tool, scope {preset X, tool}; at "Tous les outils" → level tool, scope {tool}; common drawer at "Préréglage X" → level preset, scope {preset X}
+- [x] [RL1] Capability test (table-driven, from `defsForTarget` of the old select): for each old target (app, preset X, each tool in preset X, each tool in All tools) every setting it listed is editable at the same level and scope in some drawer, except the named exceptions of the goal, each with the drawer where it is reachable
+- [x] [RL1] Old-data fixture: a store with `metronome.tempo` and `core.music.a4` set at preset level for preset X; the Métronome and Bourdon drawers at "Préréglage X" show "Vient du préréglage X"; "Effacer la valeur du préréglage" removes the preset-level entry; "Utiliser ici" writes the value at tool level
+- [x] [RL1] Tuner and Drone drawers show A4, transposition and note naming at "Préréglage X" and "Tous les outils", not at "Toute l'app" (link to Notes et accord instead); tools with actions show the three hands-free switches at tool level
+- [x] [RL2] A4 set in the Bourdon drawer at "Préréglage X" is used by the Drone and by the Metronome's mini drone (which reads the Drone scope); the Tuner keeps its own value; A4 set in the Accordeur drawer changes only the Tuner (D21)
+- [x] [RL2] The selector is a radiogroup with an accessible name; arrow keys move the choice; each choice is at least 44x44 px; screenshots of the Accordeur drawer in preset scope and of Affichage, EN and FR at 360x740
+- [x] [RL2] Drawers with only app-level settings (Langue et démarrage, Stockage et sauvegarde, Aide et avis) and the sleep row show "S'applique à toute l'app" and no selector
+- [x] [RL1] SPEC §13 D25 recorded with `Affects:`; §5 updated; swept files listed in the PR under "Decision propagation"; `npm run lint` passes
+- [x] [RL1] No setting added, renamed, removed or reinterpreted: the settings schema snapshot test passes without a version bump
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

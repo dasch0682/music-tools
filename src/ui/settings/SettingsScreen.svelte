@@ -10,14 +10,13 @@
 
   interface Props {
     settings: SettingsApi;
-    /** Tools of the current view (preset or All tools), offered as per-tool targets. */
+    /**
+     * Tools of the current view: the open preset's tools, every tool in All tools, none on the
+     * launch screen. With `preset`, it tells the drawers which scopes to offer (SPEC §13 D25).
+     */
     tools: readonly { id: string; nameKey: string }[];
-    /** Ids of every registered tool (to tell tool settings from shared ones). */
-    toolIds: readonly string[];
     /** Current preset; omitted in "All tools" or on the launch screen. */
     preset?: { id: string; name: string } | undefined;
-    /** Tool a drawer starts on when it has settings for it; else the whole app. */
-    initialTool?: string | undefined;
     /** Shows the data space and the real room left in the storage drawer (SPEC §13 D12). */
     storage?: Pick<StorageApi, 'dataSpace'> | undefined;
     /** Opens the cleanup helper (T29) from the data space section. */
@@ -37,9 +36,7 @@
   let {
     settings,
     tools,
-    toolIds,
     preset,
-    initialTool,
     storage,
     onCleanup,
     onFeedback,
@@ -127,12 +124,11 @@
           {drawer}
           {settings}
           {tools}
-          {toolIds}
           {preset}
-          {initialTool}
           {storage}
           {onCleanup}
           {onFeedback}
+          {onDrawer}
           {t}
           {pickers}
         />
