@@ -385,7 +385,7 @@ describe('values stored at preset level by the old settings menu (SPEC §13 D25)
       preset: 'x',
     });
     expect(settings.entries({ id: 'core.music.a4' })).toEqual([]);
-    expect(sourceOf('core.music.a4')).toBe('Default value');
+    expect(sourceOf('core.music.a4')).toBeUndefined();
   });
 
   it('"Use here" writes the value at tool level', async () => {
@@ -401,6 +401,9 @@ describe('values stored at preset level by the old settings menu (SPEC §13 D25)
         value: 96,
       },
     ]);
-    expect(sourceOf('metronome.tempo')).toBe('Set here');
+    expect(
+      document.querySelector('[data-setting="metronome.tempo"] [data-testid="setting-marker"]')
+        ?.textContent,
+    ).toBe('Changed here');
   });
 });

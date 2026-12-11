@@ -29,6 +29,8 @@
     onFeedback?: (() => void) | undefined;
     /** Opens another drawer (links from a tool drawer to Notes and tuning / Hands-free). */
     onDrawer?: ((id: DrawerId) => void) | undefined;
+    /** Presets by id: named in the "Use everywhere" confirmation. */
+    presets?: readonly { id: string; name: string }[];
     t: Translate;
     pickers: Pickers;
   }
@@ -41,6 +43,7 @@
     onCleanup,
     onFeedback,
     onDrawer,
+    presets = [],
     t,
     pickers,
   }: Props = $props();
@@ -76,6 +79,11 @@
           ? 'settings.hint.toolInPreset'
           : 'settings.hint.preset',
   );
+  const theTool = (id: string) => {
+    const key = `settings.the.${id}`;
+    const text = t(key);
+    return text === key ? t(tools.find((x) => x.id === id)?.nameKey ?? key) : text;
+  };
   const appWideNote = $derived(t('settings.appWide'));
 </script>
 
@@ -129,6 +137,9 @@
             defs={rows.own}
             {target}
             {presetName}
+            {presets}
+            {tools}
+            {onDrawer}
             {t}
             {pickers}
             units={UNITS}
@@ -138,13 +149,45 @@
       {#if rows.music.length > 0}
         <section data-testid="drawer-music">
           <h3>{t('settings.drawer.music')}</h3>
-          <SettingsPanel {settings} defs={rows.music} {target} {presetName} {t} {pickers} />
+          <p class="only" data-testid="settings-only-here-music">
+            <span>{t('settings.onlyHere', { tool: theTool(drawer) })}</span>
+            <button type="button" onclick={() => onDrawer?.('music')}
+              >{t('settings.drawer.music')}</button
+            >
+          </p>
+          <SettingsPanel
+            {settings}
+            defs={rows.music}
+            {target}
+            {presetName}
+            {presets}
+            {tools}
+            {onDrawer}
+            {t}
+            {pickers}
+          />
         </section>
       {/if}
       {#if rows.handsfree.length > 0}
         <section data-testid="drawer-handsfree">
           <h3>{t('settings.drawer.handsfree')}</h3>
-          <SettingsPanel {settings} defs={rows.handsfree} {target} {presetName} {t} {pickers} />
+          <p class="only" data-testid="settings-only-here-handsfree">
+            <span>{t('settings.onlyHere', { tool: theTool(drawer) })}</span>
+            <button type="button" onclick={() => onDrawer?.('handsfree')}
+              >{t('settings.drawer.handsfree')}</button
+            >
+          </p>
+          <SettingsPanel
+            {settings}
+            defs={rows.handsfree}
+            {target}
+            {presetName}
+            {presets}
+            {tools}
+            {onDrawer}
+            {t}
+            {pickers}
+          />
         </section>
       {/if}
       {#each rows.links as link (link)}
@@ -160,15 +203,37 @@
       {#if rows.features.length > 0}
         <section data-testid="drawer-features">
           <h3>{t('settings.section.visibility')}</h3>
-          <SettingsPanel {settings} defs={rows.features} {target} {presetName} {t} {pickers} />
+          <SettingsPanel
+            {settings}
+            defs={rows.features}
+            {target}
+            {presetName}
+            {presets}
+            {tools}
+            {onDrawer}
+            {t}
+            {pickers}
+          />
         </section>
       {/if}
     {:else if rows.own.length > 0 || rows.appWide.length === 0}
-      <SettingsPanel {settings} defs={rows.own} {target} {presetName} {t} {pickers} units={UNITS} />
+      <SettingsPanel
+        {settings}
+        defs={rows.own}
+        {target}
+        {presetName}
+        {presets}
+        {tools}
+        {onDrawer}
+        {t}
+        {pickers}
+        units={UNITS}
+      />
     {/if}
     {#if !isToolDrawer(drawer) && rows.appWide.length > 0}
       <SettingsPanel
         {settings}
+        {presets}
         defs={rows.appWide}
         target={{ kind: 'app' }}
         {t}
@@ -247,6 +312,24 @@
     margin: 0;
     color: var(--shell-muted);
     font-size: 0.875rem;
+  }
+  .only {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.35rem;
+    font-size: 0.875rem;
+    color: var(--shell-muted);
+  }
+  .only button {
+    min-height: 2.5rem;
+    font: inherit;
+    color: inherit;
+    background: var(--shell-surface);
+    border: 1px solid var(--shell-border);
+    border-radius: 0.5rem;
+    padding: 0 0.6rem;
   }
   .link {
     display: flex;

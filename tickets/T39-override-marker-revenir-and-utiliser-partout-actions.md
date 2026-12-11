@@ -10,14 +10,14 @@ Issue: #101 · Labels: `scope:mvp`, `phase:2`, `tool:core`
 
 ## Acceptance
 Levels (SPEC §13 D17): RL1 unit/component test, RL2 browser test with screenshots, RL3 human check.
-- [ ] [RL1] Row state from the cascade: value at this scope → "Modifié ici" plus the fallback line (value and source); value from another level → "Vient de <source>"; default → no marker and no source line
-- [ ] [RL1] "Revenir à N (source)" shows the value and source that apply after clearing, and clears only this scope's value
-- [ ] [RL1] "Utiliser N partout…" then confirm: value N at app level; preset and tool values cleared; piece values kept (D3); cancel changes nothing
-- [ ] [RL1] The confirmation names each preset that loses its own value (and "Tous les outils" when the All tools value is cleared), with a correct plural for 1 and 2 in EN, ES and FR
-- [ ] [RL1] Notes et accord at "Préréglage X": with a Tuner tool-level A4 in preset X, the A4 row says "L'Accordeur a sa propre valeur" and links to the Accordeur drawer
-- [ ] [RL2] Accordeur drawer, preset scope, sensitivity changed: marker, fallback line, both actions and the confirmation dialog at 360x740; screenshots EN and FR
-- [ ] [RL2] The confirmation dialog is keyboard-usable (focus moves in, Escape cancels, focus returns to the action button)
-- [ ] [RL1] No EN, ES or FR string of `src/ui/settings` contains "Set for all", "Appliquer à tout", "Défini ici", "Valeur par défaut" or "commune à tous les outils"
-- [ ] [RL1] No setting added, renamed, removed or reinterpreted: the settings schema snapshot test passes without a version bump
+- [x] [RL1] Row state from the cascade: value at this scope → "Modifié ici" plus the fallback line (value and source); value from another level → "Vient de <source>"; default → no marker and no source line
+- [x] [RL1] "Revenir à N (source)" shows the value and source that apply after clearing, and clears only this scope's value
+- [x] [RL1] "Utiliser N partout…" then confirm: value N at app level; preset and tool values cleared; piece values kept (D3); cancel changes nothing
+- [x] [RL1] The confirmation names each preset that loses its own value (and "Tous les outils" when the All tools value is cleared), with a correct plural for 1 and 2 in EN, ES and FR
+- [x] [RL1] Notes et accord at "Préréglage X": with a Tuner tool-level A4 in preset X, the A4 row says "L'Accordeur a sa propre valeur" and links to the Accordeur drawer
+- [x] [RL2] Accordeur drawer, preset scope, sensitivity changed: marker, fallback line, both actions and the confirmation dialog at 360x740; screenshots EN and FR
+- [x] [RL2] The confirmation dialog is keyboard-usable (focus moves in, Escape cancels, focus returns to the action button)
+- [x] [RL1] No EN, ES or FR string of `src/ui/settings` contains "Set for all", "Appliquer à tout", "Défini ici", "Valeur par défaut" or "commune à tous les outils"
+- [x] [RL1] No setting added, renamed, removed or reinterpreted: the settings schema snapshot test passes without a version bump
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

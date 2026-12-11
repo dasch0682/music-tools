@@ -23,6 +23,8 @@
     onCleanup?: (() => void) | undefined;
     /** Opens the feedback form (T30); no entry when omitted. */
     onFeedback?: (() => void) | undefined;
+    /** Presets by id: named when "Use everywhere" would replace their own value. */
+    presets?: readonly { id: string; name: string }[];
     t: Translate;
     onClose: () => void;
     /** Choices for settings whose values are not in their definition (`corePickers`). */
@@ -40,6 +42,7 @@
     storage,
     onCleanup,
     onFeedback,
+    presets = [],
     t,
     onClose,
     pickers = {},
@@ -129,6 +132,7 @@
           {onCleanup}
           {onFeedback}
           {onDrawer}
+          {presets}
           {t}
           {pickers}
         />

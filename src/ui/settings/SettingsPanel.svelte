@@ -1,9 +1,12 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { isValidValue, type SettingDef, type SettingsApi } from '../../core/settings';
   import type { Translate } from '../../core/i18n';
   import { overridesBelow, targetLevel, targetScope, type SettingsTarget } from './select';
   import { pickerAllows, type Picker, type Pickers } from './pickers';
+  import { fallbackOf, replacedBySetForAll, toolsWithOwnValue } from './origin';
+  import ConfirmDialog from './ConfirmDialog.svelte';
+  import type { DrawerId } from './drawers';
 
   interface Props {
     settings: SettingsApi;
@@ -19,8 +22,26 @@
     presetName?: string | undefined;
     /** Note shown on every row (e.g. "Applies to the whole app", SPEC §13 D25). */
     note?: string | undefined;
+    /** Presets by id, to name the ones "Use everywhere" would replace. */
+    presets?: readonly { id: string; name: string }[];
+    /** Tools of the view: names for the "own value" lines (T39). */
+    tools?: readonly { id: string; nameKey: string }[];
+    /** Opens another drawer (the "own value" and "only changes" links). */
+    onDrawer?: ((id: DrawerId) => void) | undefined;
   }
-  let { settings, defs, target, t, pickers = {}, units = {}, presetName, note }: Props = $props();
+  let {
+    settings,
+    defs,
+    target,
+    t,
+    pickers = {},
+    units = {},
+    presetName,
+    note,
+    presets = [],
+    tools = [],
+    onDrawer,
+  }: Props = $props();
 
   const level = $derived(targetLevel(target));
   const scope = $derived(targetScope(target));
@@ -57,6 +78,7 @@
       value: settings.get(def, scope),
       source: settings.source(def, scope),
       overrides: overridesBelow(settings, def, target),
+      own: settings.source(def, scope) === level,
     };
   };
 
@@ -107,8 +129,81 @@
       ? String(value)
       : (picker.options[0]?.value ?? '');
   const fieldId = (def: SettingDef) => `setting-${def.id.replaceAll('.', '-')}`;
-  const sourceText = (source: string) =>
-    source === level ? t('settings.source.here') : t(`settings.source.${source}`);
+  const toolName = (id: string) => {
+    const tool = tools.find((x) => x.id === id);
+    return tool ? t(tool.nameKey) : id;
+  };
+  const presetLabel = (id: string) => presets.find((p) => p.id === id)?.name ?? id;
+  /** "the Tuner" with a capital first letter, for the start of a sentence. */
+  const theTool = (id: string) => {
+    const key = `settings.the.${id}`;
+    const text = t(key);
+    return text === key ? toolName(id) : text;
+  };
+  const capital = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
+  /** Where a value that is not at this scope comes from, as a name ("Whole app", "Preset X"). */
+  const originName = (source: string) =>
+    source === 'preset'
+      ? t('settings.scope.preset', { name: presetName ?? '' })
+      : source === 'app'
+        ? t('settings.scope.app')
+        : t('settings.scope.all');
+  /** The same, inside a sentence ("whole app", "preset X", "original value"). */
+  const fromName = (source: string) =>
+    source === 'preset'
+      ? t('settings.from.preset', { name: presetName ?? '' })
+      : t(`settings.from.${source}`);
+  function shown(def: SettingDef, value: unknown): string {
+    const picker = pickers[def.id];
+    const option = picker?.options.find((o) => o.value === value);
+    if (option) return option.label;
+    const defined = def.options?.find((o) => JSON.stringify(o.value) === JSON.stringify(value));
+    if (defined) return t(defined.labelKey);
+    if (typeof value === 'boolean') return t(value ? 'settings.value.on' : 'settings.value.off');
+    const unit = units[def.id];
+    return unit ? `${String(value)} ${t(unit)}` : String(value);
+  }
+  const ownLine = (def: SettingDef) => {
+    const fb = fallbackOf(settings, def, target);
+    const params = { value: shown(def, fb.value), source: fromName(fb.source) };
+    if (target.kind === 'app') return t('settings.own.app', params);
+    if (target.kind === 'preset')
+      return t('settings.own.preset', { ...params, preset: presetName ?? '' });
+    return target.preset === undefined
+      ? t('settings.own.toolAll', { ...params, tool: toolName(target.tool) })
+      : t('settings.own.toolPreset', {
+          ...params,
+          tool: toolName(target.tool),
+          preset: presetName ?? '',
+        });
+  };
+  const confirmText = (def: SettingDef, value: unknown) => {
+    const r = replacedBySetForAll(settings, def);
+    const params = {
+      value: shown(def, value),
+      names: r.presets.map(presetLabel).join(', '),
+    };
+    const count = r.presets.length;
+    if (count > 0 && r.allTools) return t('settings.confirm.presetsAll', { ...params, count });
+    if (count > 0) return t('settings.confirm.presets', { ...params, count });
+    if (r.allTools) return t('settings.confirm.allTools', params);
+    return t('settings.confirm.plain', params);
+  };
+
+  // "Use everywhere" asks first; the button that opened the question gets the focus back.
+  let confirming: string | undefined = $state();
+  let opener: HTMLElement | undefined;
+  async function closeConfirm(defId: string) {
+    confirming = undefined;
+    await tick();
+    const back =
+      opener && opener.isConnected
+        ? opener
+        : document.querySelector<HTMLElement>(
+            `[data-setting="${defId}"] input, [data-setting="${defId}"] select`,
+          );
+    back?.focus();
+  }
 </script>
 
 <div class="panel" data-testid="settings-panel">
@@ -240,25 +335,60 @@
             onclick={() => saved(settings.set(def, level, row.value, scope))}
             >{t('settings.useHere')}</button
           >
-        {:else}
-          <span class="source" data-testid="setting-source">{sourceText(row.source)}</span>
-        {/if}
-        {#if row.source === level}
+        {:else if row.own}
+          {@const fb = fallbackOf(settings, def, target)}
+          <span class="chip" data-testid="setting-marker">{t('settings.changedHere')}</span>
+          <span class="source" data-testid="setting-fallback">{ownLine(def)}</span>
           <button
             type="button"
             data-testid="setting-reset"
-            onclick={() => saved(settings.clear(def, level, scope))}>{t('settings.reset')}</button
+            onclick={() => saved(settings.clear(def, level, scope))}
+            >{t('settings.revert', {
+              value: shown(def, fb.value),
+              source: fromName(fb.source),
+            })}</button
           >
-        {/if}
-        {#if row.overrides > 0}
-          <button
-            type="button"
-            data-testid="setting-set-for-all"
-            onclick={() => saved(settings.setForAll(def, level, row.value, scope))}
-            >{t('settings.setForAll', { count: row.overrides })}</button
+          {#if def.levels.includes('app') && (level !== 'app' || row.overrides > 0)}
+            <button
+              type="button"
+              data-testid="setting-set-for-all"
+              onclick={(e) => {
+                opener = e.currentTarget;
+                confirming = def.id;
+              }}>{t('settings.useEverywhere', { value: shown(def, row.value) })}</button
+            >
+          {/if}
+        {:else if row.source !== 'default'}
+          <span class="source" data-testid="setting-source"
+            >{t('settings.comesFrom', { source: originName(row.source) })}</span
           >
         {/if}
       </div>
+      {#each toolsWithOwnValue(settings, def, target) as toolId (toolId)}
+        {#if onDrawer}
+          <p class="own-tool" data-testid="setting-tool-own" data-tool={toolId}>
+            <span>{capital(t('settings.toolOwn', { tool: theTool(toolId) }))}</span>
+            <button
+              type="button"
+              data-testid={`setting-tool-link-${toolId}`}
+              onclick={() => onDrawer(toolId as DrawerId)}
+              >{t('settings.toolOwn.open', { tool: toolName(toolId) })}</button
+            >
+          </p>
+        {/if}
+      {/each}
+      {#if confirming === def.id}
+        <ConfirmDialog
+          message={confirmText(def, row.value)}
+          confirmLabel={t('settings.confirm.ok')}
+          cancelLabel={t('settings.confirm.cancel')}
+          onCancel={() => closeConfirm(def.id)}
+          onConfirm={() => {
+            saved(settings.setForAll(def, 'app', row.value, {}));
+            void closeConfirm(def.id);
+          }}
+        />
+      {/if}
     </div>
   {/each}
   {#if failed}
@@ -364,6 +494,21 @@
   .source {
     color: var(--shell-muted);
     margin-right: auto;
+  }
+  .chip {
+    font-weight: 600;
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--shell-border);
+    border-radius: 1rem;
+  }
+  .own-tool {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--shell-muted);
   }
   .note {
     margin: 0;
