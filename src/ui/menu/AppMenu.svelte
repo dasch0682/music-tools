@@ -15,11 +15,9 @@
     onPresets?: (() => void) | undefined;
     /** Offered on every device, whatever the pointer type (SPEC §13 D28). */
     onHandsFree?: (() => void) | undefined;
-    onFeedback?: (() => void) | undefined;
     onSettings?: (() => void) | undefined;
   }
-  let { presets, value, t, onSwitch, onPresets, onHandsFree, onFeedback, onSettings }: Props =
-    $props();
+  let { presets, value, t, onSwitch, onPresets, onHandsFree, onSettings }: Props = $props();
 
   let open = $state(false);
   let root: HTMLElement | undefined = $state();
@@ -42,7 +40,6 @@
         label: t('handsfree.open'),
         run: onHandsFree,
       },
-      { testid: 'open-feedback', label: t('core.feedback.open'), run: onFeedback },
       { testid: 'open-settings', label: t('settings.open'), run: onSettings },
     ].filter((item) => item.run !== undefined),
   );

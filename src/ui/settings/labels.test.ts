@@ -52,15 +52,13 @@ describe('labels (T40)', () => {
     for (const d of listed) expect(tr(l)(d.labelKey), d.id).not.toMatch(unit);
   });
 
-  it('shows the unit next to A4, tempo, swing, fades, data limits and the sleep timeout', () => {
+  it('shows the unit next to A4, tempo, swing, fades and the sleep timeout', () => {
     const unitOf = (id: string) => get(id).unitKey ?? UNITS[id];
     expect(unitOf('core.music.a4')).toBe('settings.unit.hz');
     expect(unitOf('metronome.tempo')).toBe('settings.unit.bpm');
     expect(unitOf('metronome.swing')).toBe('settings.unit.percent');
     expect(unitOf('drone.fadeIn')).toBe('settings.unit.seconds');
     expect(unitOf('drone.fadeOut')).toBe('settings.unit.seconds');
-    expect(unitOf('core.storage.maxDataMb')).toBe('settings.unit.mb');
-    expect(unitOf('core.storage.maxFileMb')).toBe('settings.unit.mb');
     expect(unitOf('core.wakeLock.timeoutMinutes')).toBe('settings.unit.minutes');
     expect(LANGS.map((l) => tr(l)('settings.unit.mb'))).toEqual(['MB', 'MB', 'Mo']);
   });

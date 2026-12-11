@@ -2,7 +2,6 @@
   import { untrack } from 'svelte';
   import type { SettingsApi } from '../../core/settings';
   import type { Translate } from '../../core/i18n';
-  import type { DataSpace, StorageApi } from '../../core/storage';
   import DrawerView from './DrawerView.svelte';
   import { DRAWER_GROUPS, drawerNameKey, type DrawerId } from './drawers';
   import { drawerSummary } from './summary';
@@ -17,17 +16,9 @@
     tools: readonly { id: string; nameKey: string }[];
     /** Current preset; omitted in "All tools" or on the launch screen. */
     preset?: { id: string; name: string } | undefined;
-    /** Shows the data space and the real room left in the storage drawer (SPEC §13 D12). */
-    storage?: Pick<StorageApi, 'dataSpace'> | undefined;
-    /** Opens the cleanup helper (T29) from the data space section. */
-    onCleanup?: (() => void) | undefined;
     /** Storage drawer entries (SPEC §13 D29); each is left out when its handler is omitted. */
-    onBackup?: (() => void) | undefined;
-    onRestore?: (() => void) | undefined;
     onSettingsFile?: (() => void) | undefined;
     onHistory?: (() => void) | undefined;
-    /** Opens the feedback form (T30); no entry when omitted. */
-    onFeedback?: (() => void) | undefined;
     /** Presets by id: named when "Use everywhere" would replace their own value. */
     presets?: readonly { id: string; name: string }[];
     t: Translate;
@@ -48,13 +39,8 @@
     settings,
     tools,
     preset,
-    storage,
-    onCleanup,
-    onBackup,
-    onRestore,
     onSettingsFile,
     onHistory,
-    onFeedback,
     presets = [],
     t,
     onClose,
@@ -73,23 +59,9 @@
     const offs = settings.listDefs().map((d) => settings.subscribe(d, {}, bump));
     return () => offs.forEach((off) => off());
   });
-  // Read again each time the home is shown: the data may have changed (cleanup helper).
-  let space: DataSpace | undefined = $state.raw();
-  $effect(() => {
-    void version;
-    if (drawer !== undefined) return;
-    let live = true;
-    void storage?.dataSpace().then(
-      (s) => live && (space = s),
-      () => undefined,
-    );
-    return () => {
-      live = false;
-    };
-  });
   const summary = (id: DrawerId) => {
     void version;
-    return drawerSummary(id, { settings, t, preset: preset?.id, pickers, space });
+    return drawerSummary(id, { settings, t, preset: preset?.id, pickers });
   };
 
   let dialog: HTMLElement | undefined = $state();
@@ -144,13 +116,8 @@
           {settings}
           {tools}
           {preset}
-          {storage}
-          {onCleanup}
-          {onBackup}
-          {onRestore}
           {onSettingsFile}
           {onHistory}
-          {onFeedback}
           {onDrawer}
           {onHandsFreeHelp}
           {presets}

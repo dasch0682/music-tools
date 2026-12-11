@@ -2,9 +2,8 @@
   import { tick } from 'svelte';
   import type { SettingsApi } from '../../core/settings';
   import type { Translate } from '../../core/i18n';
-  import type { StorageApi } from '../../core/storage';
   import { APP_VERSION } from '../../core/schema/version';
-  import { DataSpace, StorageEntries } from '../storage';
+  import StorageEntries from './StorageEntries.svelte';
   import SettingsPanel from './SettingsPanel.svelte';
   import HandsFreeRow from './HandsFreeRow.svelte';
   import { isListed } from './select';
@@ -27,14 +26,9 @@
     /** Tools of the current view (none on the launch screen). */
     tools: readonly { id: string; nameKey: string }[];
     preset?: { id: string; name: string } | undefined;
-    storage?: Pick<StorageApi, 'dataSpace'> | undefined;
-    onCleanup?: (() => void) | undefined;
-    /** Storage drawer entries (SPEC §13 D29): the data group, then the settings group. */
-    onBackup?: (() => void) | undefined;
-    onRestore?: (() => void) | undefined;
+    /** Storage drawer entries (SPEC §13 D29): settings file and history. */
     onSettingsFile?: (() => void) | undefined;
     onHistory?: (() => void) | undefined;
-    onFeedback?: (() => void) | undefined;
     /** Opens another drawer (links from a tool drawer to Notes and tuning / Hands-free). */
     onDrawer?: ((id: DrawerId) => void) | undefined;
     /** Opens the hands-free help of the current tool (pedal key mapping); no link when omitted. */
@@ -51,13 +45,8 @@
     settings,
     tools,
     preset,
-    storage,
-    onCleanup,
-    onBackup,
-    onRestore,
     onSettingsFile,
     onHistory,
-    onFeedback,
     onDrawer,
     onHandsFreeHelp,
     presets = [],
@@ -183,19 +172,11 @@
 {/if}
 
 {#if drawer === 'help'}
-  {#if onFeedback}
-    <button type="button" class="feedback" data-testid="settings-feedback" onclick={onFeedback}>
-      {t('core.feedback.open')}
-    </button>
-  {/if}
   <p class="version">
     <span>{t('settings.version')}</span>
     <span data-testid="app-version">{APP_VERSION}</span>
   </p>
 {:else}
-  {#if drawer === 'storage' && storage}
-    <DataSpace {storage} {settings} {t} {onCleanup} />
-  {/if}
   {#key choice}
     {#if isToolDrawer(drawer)}
       {#if rows.own.length > 0}
@@ -308,7 +289,7 @@
     {/if}
   {/key}
   {#if drawer === 'storage'}
-    <StorageEntries {t} {onBackup} {onRestore} {onSettingsFile} {onHistory} />
+    <StorageEntries {t} {onSettingsFile} {onHistory} />
   {/if}
   {#if drawer === 'handsfree'}
     {#if onHandsFreeHelp}
@@ -394,9 +375,6 @@
   button:focus-visible {
     outline: 2px solid var(--shell-accent);
     outline-offset: 1px;
-  }
-  .feedback {
-    align-self: flex-start;
   }
   section {
     display: flex;

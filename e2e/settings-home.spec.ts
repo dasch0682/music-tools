@@ -53,14 +53,12 @@ for (const [lang, groups, drawers] of [
       'Tuner',
       'Metronome',
       'Drone',
-      'Recorder',
-      'Looper',
       'Notes and tuning',
       'Hands-free',
       'Display',
       'Language and startup',
-      'Storage and backup',
-      'Help and feedback',
+      'Settings file and history',
+      'About',
     ],
   ],
   [
@@ -70,18 +68,16 @@ for (const [lang, groups, drawers] of [
       'Accordeur',
       'Métronome',
       'Bourdon',
-      'Enregistreur',
-      'Boucle',
       'Notes et accord',
       'Mains libres',
       'Affichage',
       'Langue et démarrage',
-      'Stockage et sauvegarde',
-      'Aide et avis',
+      'Fichier et historique des réglages',
+      'À propos',
     ],
   ],
 ] as const) {
-  test(`home: three groups and eleven drawers in ${lang}`, async ({ page }, testInfo) => {
+  test(`home: three groups and nine drawers in ${lang}`, async ({ page }, testInfo) => {
     await page.goto('./');
     await page.getByTestId(`first-lang-${lang}`).click();
     await page.getByTestId('first-next').click();
@@ -183,7 +179,7 @@ test('Display: theme, text size and sleep minutes; the hands-free help follows',
   await shot(page, testInfo, 't35-display-handsfree-help');
 });
 
-test('Help has feedback and the version; Storage has the data space and both limits', async ({
+test('About has the version; the settings file drawer has its two entries', async ({
   page,
 }, testInfo) => {
   await startApp(page);
@@ -191,15 +187,11 @@ test('Help has feedback and the version; Storage has the data space and both lim
   await openDrawer(page, 'help');
   await expect(page.getByTestId('app-version')).toHaveText(version);
   await shot(page, testInfo, 't35-help');
-  await page.getByTestId('settings-feedback').click();
-  await expect(page.getByTestId('feedback-dialog')).toBeVisible();
-  await page.getByTestId('feedback-close').click();
   await page.getByTestId('settings-back').click();
 
   await openDrawer(page, 'storage');
-  await expect(page.getByTestId('data-space')).toBeVisible();
-  await expect(page.locator('[data-setting="core.storage.maxDataMb"] input')).toBeVisible();
-  await expect(page.locator('[data-setting="core.storage.maxFileMb"] input')).toHaveValue('5');
+  await expect(page.getByTestId('open-settings-file')).toBeVisible();
+  await expect(page.getByTestId('open-history')).toBeVisible();
   await shot(page, testInfo, 't35-storage');
 });
 

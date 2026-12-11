@@ -35,17 +35,11 @@ Mark each cell `ok`, `fail` (with a note below the table) or `n/a` (with the rea
 | 11 | Drone: each sound type, volume, fade in/out | | | | | |
 | 12 | Mini controls: click strip in Drone, drone strip in Metronome (in Advanced settings); main play starts both | | | | | |
 | 13 | Leaving a tab stops its sound | | | | | |
-| 14 | Recorder: record, stop, play back with waveform and seek, speed change keeps pitch | | | | | |
-| 15 | Recorder: take kept after closing and reopening; export/share the audio file | | | | | |
-| 16 | Recorder: note the format of the exported file (its file extension) | | | | | |
-| 17 | Looper: import an audio file and a video file; A–B loop; slow down keeps pitch | | | | | |
-| 18 | Looper: "Open in looper" from a Recorder take | | | | | |
-| 19 | Storage: data space shown in settings; cleanup helper opens | | | | | |
 | 20 | Hands-free: keyboard shortcuts / pedal keys, big tap zone | | | | | |
 | 21 | Screen stays on while a tool tab is shown; turns off after the inactivity timeout | | | | | |
 | 22 | Theme light/dark/system and text size apply at once | | | | | |
 | 23 | Preset: save, share by link, open the link on another device (or browser) | | | | | |
-| 24 | Settings file and data backup file (Settings › Storage and backup): save, then load on another device | | | | | |
+| 24 | Settings file (Settings › Settings file and history): save, then load on another device | | | | | |
 | 25 | Layout: phone portrait, tablet portrait and landscape, desktop; no sideways page scroll | | | | | |
 | 26 | Hands-free on a real Android phone and an iPhone, with a Bluetooth pedal or keyboard: Mains libres is in the menu; the toggle key starts and stops the Metronome; a pedal key can be learned in the help (T42) | | | | | |
 

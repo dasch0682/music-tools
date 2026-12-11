@@ -4,9 +4,9 @@ Issue: #16 · Labels: `scope:mvp`, `phase:1`, `tool:tuner`
 
 **Goal:** Instrument tunings with target strings.
 
-**Blocked by:** T15 (#15)
+**Blocked by:** T15 (#14)
 
-**Blocks:** T25 (#25)
+**Blocks:** T25 (#21)
 
 ## Acceptance
 - [x] Guitar standard + common alternates, bass, ukulele, violin family

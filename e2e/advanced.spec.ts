@@ -116,7 +116,7 @@ test('a v9 file that hid the panel controls: they and the button are all shown',
   await openStorageDrawer(page);
   await page.getByTestId('open-settings-file').click();
   await page.getByTestId('sf-file').setInputFiles(path);
-  await expect(page.getByTestId('sf-notices')).toContainText('Upgraded from v9 to v10');
+  await expect(page.getByTestId('sf-notices')).toContainText('Upgraded from v9 to v11');
   await page.getByTestId('sf-apply').click();
   await expect(page.getByTestId('sf-done')).toBeVisible();
   await page.reload();

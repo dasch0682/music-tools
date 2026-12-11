@@ -3,8 +3,8 @@ import { BASE_PATH, SW_SCOPE, SW_URL } from './deploy';
 import config from '../../vite.config';
 
 describe('deploy paths', () => {
-  it('serves the app under /mustrain/', () => {
-    expect(BASE_PATH).toBe('/mustrain/');
+  it('serves the app under /music-tools/', () => {
+    expect(BASE_PATH).toBe('/music-tools/');
   });
 
   it('uses the same path for Vite base and service-worker scope', () => {

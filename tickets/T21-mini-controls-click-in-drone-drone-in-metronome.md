@@ -4,9 +4,9 @@ Issue: #21 · Labels: `scope:mvp`, `phase:1`, `tool:drone`, `tool:metronome`
 
 **Goal:** Play drone and click together without leaving a tab.
 
-**Blocked by:** T19 (#19), T20 (#20)
+**Blocked by:** T19 (#18), T20 (#19)
 
-**Blocks:** T25 (#25), L04 (#29)
+**Blocks:** T25 (#21)
 
 ## Acceptance
 - [x] Drone tab: mini click strip (tempo, meter, on/off)

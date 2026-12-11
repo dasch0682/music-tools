@@ -15,7 +15,7 @@ import {
 
 function appSettings() {
   const settings = createSettingsEngine();
-  registerAppSettings(settings, createAppToolRegistry(), undefined);
+  registerAppSettings(settings, createAppToolRegistry());
   return settings;
 }
 const tool = { tool: 'drone' };

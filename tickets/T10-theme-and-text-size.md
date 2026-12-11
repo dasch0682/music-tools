@@ -6,7 +6,7 @@ Issue: #10 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 
 **Blocked by:** T06 (#6)
 
-**Blocks:** T25 (#25)
+**Blocks:** T25 (#21)
 
 ## Acceptance
 - [x] Theme light/dark/follow system (default system), via cascade

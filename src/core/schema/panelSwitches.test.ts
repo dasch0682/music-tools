@@ -23,7 +23,7 @@ const REMOVED = [
 
 function live() {
   const settings = createSettingsEngine();
-  registerAppSettings(settings, createAppToolRegistry(), undefined);
+  registerAppSettings(settings, createAppToolRegistry());
   return settings;
 }
 const entries = sample.entries as SettingEntry[];
@@ -40,7 +40,7 @@ describe('panel visibility switches removed (D27)', () => {
   });
 
   it('schema version 10, with a step that removes the 7 ids', () => {
-    expect(SETTINGS_SCHEMA_VERSION).toBe(10);
+    expect(SETTINGS_SCHEMA_VERSION).toBeGreaterThanOrEqual(10);
     const step = MIGRATIONS.find((s) => s.from === 9);
     expect(step?.to).toBe(10);
     expect(step?.summary).toBeTruthy();
@@ -54,7 +54,7 @@ describe('panel visibility switches removed (D27)', () => {
       expect(new Set(levels), id).toEqual(new Set(['app', 'preset', 'tool']));
     }
     const load = prepareLoad(sample, live());
-    expect(load.notices).toEqual([{ kind: 'upgraded', from: 9, to: 10 }]);
+    expect(load.notices).toEqual([{ kind: 'upgraded', from: 9, to: SETTINGS_SCHEMA_VERSION }]);
     expect(load.state.entries).toHaveLength(keptEntries.length);
     expect(load.state.entries).toEqual(expect.arrayContaining(keptEntries));
   });
@@ -84,7 +84,11 @@ describe('panel visibility switches removed (D27)', () => {
       ],
     };
     const { preview, payload } = await previewShare(JSON.stringify(link), live(), link.tools);
-    expect(preview).toMatchObject({ upgradedFrom: 9, schemaVersion: 10, skippedCount: 0 });
+    expect(preview).toMatchObject({
+      upgradedFrom: 9,
+      schemaVersion: SETTINGS_SCHEMA_VERSION,
+      skippedCount: 0,
+    });
     expect(payload.entries.map((e) => e.id)).toEqual(['tuner.sensitivity']);
   });
 });

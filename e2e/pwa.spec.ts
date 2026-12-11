@@ -4,10 +4,10 @@ import { passFirstLaunch } from './helpers';
 test('manifest is linked and served', async ({ page, request }) => {
   await page.goto('./');
   const href = await page.locator('link[rel="manifest"]').getAttribute('href');
-  expect(href).toBe('/mustrain/manifest.webmanifest');
-  const res = await request.get('/mustrain/manifest.webmanifest');
+  expect(href).toBe('/music-tools/manifest.webmanifest');
+  const res = await request.get('/music-tools/manifest.webmanifest');
   const manifest = await res.json();
-  expect(manifest.scope).toBe('/mustrain/');
+  expect(manifest.scope).toBe('/music-tools/');
   expect(manifest.icons.length).toBeGreaterThanOrEqual(3);
 });
 

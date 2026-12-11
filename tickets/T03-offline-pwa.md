@@ -6,7 +6,7 @@ Issue: #3 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 
 **Blocked by:** T01 (#1)
 
-**Blocks:** T25 (#25)
+**Blocks:** T25 (#21)
 
 ## Acceptance
 - [x] Manifest, icons, service worker precaching all assets

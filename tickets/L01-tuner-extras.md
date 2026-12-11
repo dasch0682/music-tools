@@ -4,7 +4,7 @@ Issue: #26 · Labels: `scope:later`, `phase:1`, `tool:tuner`
 
 **Goal:** Advanced tuner features.
 
-**Blocked by:** T17 (#17)
+**Blocked by:** T17 (#16)
 
 **Blocks:** none
 

@@ -4,7 +4,7 @@ Issue: #28 · Labels: `scope:later`, `phase:1`, `tool:drone`
 
 **Goal:** Richer drone.
 
-**Blocked by:** T20 (#20)
+**Blocked by:** T20 (#19)
 
 **Blocks:** none
 

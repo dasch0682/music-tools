@@ -5,30 +5,15 @@ import { settingsHref } from './route';
 
 /**
  * T44: the message keys that point at the settings, with the action each one carries. The
- * components that show them are tested next to the components (recorder, looper, drone, tuner,
- * cleanup, storage, handsfree, backup); this table is the one list of keys and targets.
+ * components that show them are tested next to the components (drone, tuner, handsfree); this
+ * table is the one list of keys and targets.
  */
-const KEYS: readonly [key: string, action: keyof typeof ACTIONS, href?: string][] = [
-  ['recorder.blocked', 'dataLimit', '#/settings/storage/core.storage.maxDataMb'],
-  ['cleanup.blocked.message', 'dataLimit', '#/settings/storage/core.storage.maxDataMb'],
-  ['storage.space.full', 'dataLimit', '#/settings/storage/core.storage.maxDataMb'],
-  ['recorder.notice.autoStopSpace', 'dataLimit', '#/settings/storage/core.storage.maxDataMb'],
-  ['cleanup.bar.limit', 'dataLimit', '#/settings/storage/core.storage.maxDataMb'],
-  ['recorder.notice.autoStopFile', 'fileLimit', '#/settings/storage/core.storage.maxFileMb'],
-  ['recorder.notice.fileLimit', 'fileLimit', '#/settings/storage/core.storage.maxFileMb'],
-  ['looper.notice.fileLimit', 'fileLimit', '#/settings/storage/core.storage.maxFileMb'],
-  ['recorder.notice.deleted', 'cleanup'],
-  ['looper.notice.deleted', 'cleanup'],
-  ['recorder.take.confirmDelete', 'cleanup'],
-  ['looper.track.confirmDelete', 'cleanup'],
-  ['recorder.notice.spaceLimit', 'cleanup'],
+const KEYS: readonly [key: string, action: keyof typeof ACTIONS, href: string][] = [
   ['drone.reference.hint', 'music', '#/settings/music'],
   ['tuner.advanced.hint', 'transposition', '#/settings/tuner/core.music.transposition'],
   ['handsfree.off', 'handsfree', '#/settings/handsfree'],
   ['handsfree.availability', 'handsfree', '#/settings/handsfree'],
   ['handsfree.tapZone.off', 'tapZone', '#/settings/handsfree/core.handsfree.tapZone'],
-  ['backup.warning', 'settingsFile', '#/settings/storage/settingsFile'],
-  ['backup.save.hint', 'settingsFile', '#/settings/storage/settingsFile'],
 ];
 
 /** Wordings that sent the user to "the settings" without a button (found before T44). */
@@ -47,15 +32,14 @@ const OLD_WORDING = [
 ];
 
 describe('message actions (T44)', () => {
-  it('lists the 20 keys, each with a target', () => {
-    expect(KEYS).toHaveLength(20);
-    expect(new Set(KEYS.map(([k]) => k)).size).toBe(20);
+  it('lists the 5 keys, each with a target', () => {
+    expect(KEYS).toHaveLength(5);
+    expect(new Set(KEYS.map(([k]) => k)).size).toBe(5);
   });
 
   it.each(KEYS)('%s → %s', (_key, action, href) => {
     const to = ACTIONS[action].to;
-    if (to === 'cleanup') expect(href).toBeUndefined();
-    else expect(settingsHref(to.drawer, to.id)).toBe(href);
+    expect(settingsHref(to.drawer, to.id)).toBe(href);
   });
 
   for (const lang of ['en', 'es', 'fr'] as const) {
@@ -78,7 +62,7 @@ describe('message actions (T44)', () => {
     });
 
     it(`${lang}: microphone-refused errors have a help sentence and no settings action`, () => {
-      for (const key of ['tuner.error.denied', 'recorder.error.denied']) {
+      for (const key of ['tuner.error.denied']) {
         const text = allTables[lang]?.[key] ?? '';
         expect(text, key).toMatch(/\S+\s+\S+\s+\S+/);
         for (const re of OLD_WORDING) expect(text, key).not.toMatch(re);

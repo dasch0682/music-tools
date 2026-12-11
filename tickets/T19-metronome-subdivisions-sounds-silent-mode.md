@@ -4,9 +4,9 @@ Issue: #19 · Labels: `scope:mvp`, `phase:1`, `tool:metronome`
 
 **Goal:** Richer click options.
 
-**Blocked by:** T18 (#18)
+**Blocked by:** T18 (#17)
 
-**Blocks:** T21 (#21), L02 (#27)
+**Blocks:** T21 (#20), L02 (#23)
 
 ## Acceptance
 - [x] Subdivisions (8ths, triplets, 16ths) and swing

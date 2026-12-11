@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { flushSync, mount, tick, unmount } from 'svelte';
+import { flushSync, mount, unmount } from 'svelte';
 import { createSettingsHistory } from '../../core/history';
 import { createPresets, toolMode } from '../../core/presets';
 import { createStubStorage } from '../../core/storage';
@@ -9,9 +9,7 @@ import type { ToolDefinition } from '../../core/tools';
 import Shell from './Shell.svelte';
 import Probe from './TestTool.svelte';
 import MiniHost from './TestMiniHost.svelte';
-import HandoffProbe from './TestHandoff.svelte';
 import TestMini from '../../core/tools/TestMini.svelte';
-import BlockedTool from '../cleanup/BlockedTool.svelte';
 import { allTables, createTranslate } from '../../core/i18n';
 import { defaultPreset } from './settings';
 import type { PresetSummary } from './types';
@@ -80,35 +78,6 @@ const inMenu = (target: Element, id: string) => {
   click(q(target, '[data-testid="open-menu"]'));
   return found;
 };
-
-describe('Shell feedback (T30)', () => {
-  it('is reachable from the launch screen, and from the settings menu', () => {
-    const settings = createSettingsEngine();
-    const { target } = render({ settings });
-    expect(q(document.body, '[data-testid="feedback-dialog"]')).toBeNull();
-    menu(target, 'open-feedback');
-    expect(q(document.body, '[data-testid="feedback-dialog"]')).not.toBeNull();
-    expect(q(document.body, '[data-testid="feedback-preview"]')?.textContent).toContain(
-      'Screen: launch screen',
-    );
-    click(q(document.body, '[data-testid="feedback-close"]'));
-    expect(q(document.body, '[data-testid="feedback-dialog"]')).toBeNull();
-    menu(target, 'open-settings');
-    click(q(document.body, '[data-drawer="help"]'));
-    click(q(document.body, '[data-testid="settings-feedback"]'));
-    expect(q(document.body, '[data-testid="feedback-dialog"]')).not.toBeNull();
-  });
-
-  it('records the tool tab and the scope (never the preset name) of the screen it came from', () => {
-    const settings = createSettingsEngine();
-    const { target } = render({ settings, defaultPresetId: 'p1' });
-    click(q(target, '[data-tool-id="tuner"]'));
-    menu(target, 'open-feedback');
-    const text = q(document.body, '[data-testid="feedback-preview"]')?.textContent ?? '';
-    expect(text).toContain('Screen: a preset, tab: tuner');
-    expect(text).not.toContain('Guitar');
-  });
-});
 
 describe('Shell', () => {
   it("gives a tab another tool's mini strip, in that tool's scope of the same preset (T21)", () => {
@@ -309,7 +278,7 @@ describe('Shell', () => {
     expect(q(target.ownerDocument.body, '[data-testid="import-dialog"]')).toBeNull();
   });
 
-  it('reaches the settings file and history from Storage and backup, not from the menu (D29)', async () => {
+  it('reaches the settings file and history from the settings file drawer, not from the menu (D29)', async () => {
     const body = document.body;
     const drawer = async (target: Element) => {
       menu(target, 'open-settings');
@@ -348,112 +317,5 @@ describe('Shell', () => {
     expect(q(body, '[data-testid="sf-dialog"]')).toBeNull();
     click(q(body, '[data-testid="hm-close"]'));
     expect(q(body, '[data-testid="settings-screen"]')).not.toBeNull();
-  });
-
-  it('opens the backup dialog from Save and from Restore (focus on its restore part)', async () => {
-    const body = document.body;
-    const storage = createStubStorage();
-    const { target } = render({ settings: createSettingsEngine(), storage });
-    menu(target, 'open-settings');
-    click(q(body, '[data-drawer="storage"]'));
-    await new Promise((r) => setTimeout(r, 20));
-    flushSync();
-    click(q(body, '[data-testid="open-backup"]'));
-    expect(q(body, '[data-testid="backup-dialog"]')).not.toBeNull();
-    click(q(body, '[data-testid="backup-close"]'));
-    expect(q(body, '[data-testid="backup-dialog"]')).toBeNull();
-    await tick();
-    expect(document.activeElement).toBe(q(body, '[data-testid="open-backup"]'));
-    click(q(body, '[data-testid="open-restore"]'));
-    await tick();
-    flushSync();
-    expect(q(body, '[data-testid="backup-dialog"]')).not.toBeNull();
-    expect(document.activeElement).toBe(q(body, '[data-testid="restore-file"]'));
-  });
-  it('opens the cleanup helper from the settings data space, and only with storage', async () => {
-    const body = document.body;
-    const settings = createSettingsEngine();
-    const none = render({ settings });
-    menu(none.target, 'open-settings');
-    click(q(body, '[data-drawer="storage"]'));
-    expect(q(body, '[data-testid="open-cleanup"]')).toBeNull();
-    unmount(app as ReturnType<typeof mount>);
-    app = undefined;
-    body.innerHTML = '';
-
-    const storage = createStubStorage();
-    const { target } = render({ settings: createSettingsEngine(), storage });
-    // The first shell's settings are still in the address bar.
-    window.history.replaceState(null, '', window.location.pathname);
-    menu(target, 'open-settings');
-    click(q(body, '[data-drawer="storage"]'));
-    await new Promise((r) => setTimeout(r, 20));
-    flushSync();
-    click(q(body, '[data-testid="open-cleanup"]'));
-    expect(q(body, '[data-testid="cleanup-helper"]')).not.toBeNull();
-    click(q(body, '[data-testid="cleanup-close"]'));
-    expect(q(body, '[data-testid="cleanup-helper"]')).toBeNull();
-    // Settings stay open underneath.
-    expect(q(body, '[data-testid="settings-screen"]')).not.toBeNull();
-  });
-
-  it('lets a tool open the cleanup helper when the space limit blocks a recording', () => {
-    const body = document.body;
-    const blocked = { ...tool('recorder'), component: BlockedTool as never };
-    const { target } = render({ tools: [blocked], storage: createStubStorage() });
-    click(q(target, '[data-testid="launch-all"]'));
-    expect(q(body, '[data-testid="space-blocked"]')).not.toBeNull();
-    click(q(body, '[data-testid="space-blocked-open"]'));
-    expect(q(body, '[data-testid="cleanup-helper"]')).not.toBeNull();
-  });
-
-  it('offers no cleanup button to a blocked tool when there is no storage', () => {
-    const body = document.body;
-    const blocked = { ...tool('recorder'), component: BlockedTool as never };
-    const { target } = render({ tools: [blocked] });
-    click(q(target, '[data-testid="launch-all"]'));
-    expect(q(body, '[data-testid="space-blocked"]')).not.toBeNull();
-    expect(q(body, '[data-testid="space-blocked-open"]')).toBeNull();
-  });
-
-  it('hands data from one tool to another by pointer, opening its tab (T23 "Open in looper")', () => {
-    const body = document.body;
-    const probes = ['recorder', 'looper', 'tuner'].map((id) => ({
-      ...tool(id),
-      component: HandoffProbe as never,
-    }));
-    // The preset has the recorder but not the looper: the looper opens in All tools.
-    const { target } = render({
-      tools: probes,
-      presets: [{ id: 'p1', name: 'Rec', toolIds: ['recorder', 'tuner'] }],
-      defaultPresetId: 'p1',
-      storage: createStubStorage(),
-    });
-    const text = (id: string) => q(body, `[data-testid="${id}"]`)?.textContent ?? '';
-    expect(text('handoff-tool')).toBe('recorder');
-    expect(text('handoff-storage')).toBe('yes');
-    expect(text('handoff-can')).toBe('ynn');
-    click(q(body, '[data-testid="handoff-send-missing"]'));
-    expect(text('handoff-sent')).toBe('false');
-    expect(text('handoff-tool')).toBe('recorder');
-    click(q(body, '[data-testid="handoff-send"]'));
-    flushSync();
-    expect(text('handoff-tool')).toBe('looper');
-    expect(text('handoff-received')).toBe('c1-9-abc:Take 1');
-    expect(q(target, '[role="tab"][aria-selected="true"]')?.textContent).toMatch(/looper/i);
-    // Delivered once only: back to the recorder and to the looper again, nothing new.
-    const tabs = () => [...target.querySelectorAll<HTMLElement>('[role="tab"]')];
-    click(tabs()[0] ?? null);
-    expect(text('handoff-tool')).toBe('recorder');
-    click(tabs()[1] ?? null);
-    expect(text('handoff-tool')).toBe('looper');
-    expect(text('handoff-received')).toBe('');
-  });
-
-  it('gives tools no storage when the shell has none', () => {
-    const probe = { ...tool('recorder'), component: HandoffProbe as never };
-    const { target } = render({ tools: [probe] });
-    click(q(target, '[data-testid="launch-all"]'));
-    expect(q(document.body, '[data-testid="handoff-storage"]')?.textContent).toBe('no');
   });
 });

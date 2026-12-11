@@ -7,7 +7,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   use: {
-    baseURL: `http://localhost:${PORT}/mustrain/`,
+    baseURL: `http://localhost:${PORT}/music-tools/`,
   },
   projects: [
     {
@@ -23,9 +23,7 @@ export default defineConfig({
   ],
   webServer: {
     command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
-    // Adds the test harness page (e2e/harness/data.html) to this build only (vite.config.ts).
-    env: { MUSTRAIN_E2E_HARNESS: '1' },
-    url: `http://localhost:${PORT}/mustrain/`,
+    url: `http://localhost:${PORT}/music-tools/`,
     reuseExistingServer: !process.env.CI,
   },
 });

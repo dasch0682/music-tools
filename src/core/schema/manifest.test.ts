@@ -73,7 +73,7 @@ describe('schema manifest', () => {
 
   it('flags an app setting registered without a snapshot update (what CI relies on)', () => {
     const settings = createSettingsEngine();
-    registerAppSettings(settings, createAppToolRegistry(), undefined);
+    registerAppSettings(settings, createAppToolRegistry());
     const snapshot = JSON.parse(
       readFileSync(
         join(import.meta.dirname, 'snapshots', `v${SETTINGS_SCHEMA_VERSION}.json`),

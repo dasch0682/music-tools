@@ -9,13 +9,6 @@
   ],
   "presets": [{ "id": "p1", "name": "Warm-up", "toolIds": ["tuner"], "order": 0 }],
   "expect": {
-    "ids": [
-      "core.theme",
-      "core.textSize",
-      "core.language",
-      "core.language.enabled",
-      "core.storage.maxDataMb",
-      "core.storage.maxFileMb"
-    ]
+    "ids": ["core.theme", "core.textSize", "core.language", "core.language.enabled"]
   }
 }

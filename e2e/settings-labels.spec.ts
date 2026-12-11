@@ -89,6 +89,5 @@ test('units sit next to the fields and temperament is not listed', async ({ page
   await expect(unit('core.wakeLock.timeoutMinutes')).toHaveText('min');
   await page.getByTestId('settings-back').click();
   await openDrawer(page, 'storage');
-  await expect(unit('core.storage.maxDataMb')).toHaveText('MB');
   expect(await noSideScroll(page)).toBe(true);
 });

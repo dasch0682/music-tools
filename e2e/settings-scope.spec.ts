@@ -28,9 +28,6 @@ async function openPresetX(page: Page) {
   await page.getByTestId('open-menu').click();
   await page.getByTestId('open-presets').click();
   await page.getByTestId('preset-name').fill('X');
-  for (const tool of ['recorder', 'looper']) {
-    await page.getByTestId(`preset-tool-${tool}`).uncheck();
-  }
   await page.getByTestId('preset-save').click();
   await expect(page.getByTestId('presets-list')).toContainText('X');
   await page.getByTestId('presets-close').click();

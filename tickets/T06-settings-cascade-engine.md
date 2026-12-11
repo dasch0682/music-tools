@@ -6,7 +6,7 @@ Issue: #6 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 
 **Blocked by:** T05 (#5)
 
-**Blocks:** T07 (#7), T10 (#10), T11 (#11), T14 (#14), T27 (#62)
+**Blocks:** T07 (#7), T10 (#9), T11 (#10), T14 (#13), T27 (#62)
 
 ## Acceptance
 - [x] Typed settings registry; each setting declares allowed levels

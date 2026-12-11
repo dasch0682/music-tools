@@ -6,7 +6,7 @@ Issue: #12 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 
 **Blocked by:** T01 (#1), T04 (#4)
 
-**Blocks:** T15 (#15), T20 (#20), L10 (#35), L13 (#38)
+**Blocks:** T15 (#14), T20 (#19)
 
 ## Acceptance
 - [x] Note ↔ frequency with A4 reference

@@ -1,5 +1,5 @@
 /** Path the app is served from on GitHub Pages. Vite `base` uses it. */
-export const BASE_PATH = '/mustrain/';
+export const BASE_PATH = '/music-tools/';
 
 /** Service-worker scope. Must equal the Vite base so the SW controls the whole app. */
 export const SW_SCOPE = BASE_PATH;

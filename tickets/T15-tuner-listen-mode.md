@@ -4,9 +4,9 @@ Issue: #15 · Labels: `scope:mvp`, `phase:1`, `tool:tuner`
 
 **Goal:** Chromatic tuner from the microphone.
 
-**Blocked by:** T12 (#12), T13 (#13), T11 (#11)
+**Blocked by:** T12 (#11), T13 (#12), T11 (#10)
 
-**Blocks:** T16 (#16), T17 (#17)
+**Blocks:** T16 (#15), T17 (#16)
 
 ## Acceptance
 - [x] Pitch detection robust for wind, strings, voice; documented algorithm
