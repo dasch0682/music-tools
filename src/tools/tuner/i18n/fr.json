@@ -27,7 +27,6 @@
   "tuner.level.label": "Niveau d'entrée et seuil de bruit",
   "tuner.level.hint": "Les sons sous la marque sont ignorés. Augmentez la sensibilité pour les instruments doux, baissez-la dans un lieu bruyant.",
   "tuner.reference.a4": "La4 = {hz} Hz",
-  "tuner.reference.hint": "Modifiez-les dans le menu des réglages.",
   "tuner.sensitivity.value": "Sensibilité du micro : {value}",
   "tuner.feature.strings": "Accords de cordes",
   "tuner.settings.tuning": "Accord des cordes de l'accordeur",

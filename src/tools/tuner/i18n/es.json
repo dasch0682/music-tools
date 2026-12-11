@@ -27,7 +27,6 @@
   "tuner.level.label": "Nivel de entrada y umbral de ruido",
   "tuner.level.hint": "Se ignoran los sonidos por debajo de la marca. Sube la sensibilidad para instrumentos suaves y bájala en lugares ruidosos.",
   "tuner.reference.a4": "La4 = {hz} Hz",
-  "tuner.reference.hint": "Cámbialos en el menú de ajustes.",
   "tuner.sensitivity.value": "Sensibilidad del micrófono: {value}",
   "tuner.feature.strings": "Afinaciones de cuerdas",
   "tuner.settings.tuning": "Afinación de cuerdas del afinador",

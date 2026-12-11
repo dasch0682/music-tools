@@ -37,6 +37,7 @@ test('feedback: open from a tool, live preview, GitHub link opened in a new tab 
   const outside = watchNetwork(page);
   await startApp(page);
   await page.getByTestId('launch-all').click();
+  await page.getByTestId('open-menu').click();
   await page.getByTestId('open-feedback').click();
   const preview = page.getByTestId('feedback-preview');
   await expect(preview).toContainText('Screen: All tools');
@@ -74,6 +75,7 @@ test('feedback: file download works with the network off and its content equals 
   context,
 }) => {
   await startApp(page);
+  await page.getByTestId('open-menu').click();
   await page.getByTestId('open-feedback').click();
   await expect(page.getByTestId('feedback-preview')).toContainText('launch screen');
   await page.getByTestId('feedback-text').fill('Offline note');
@@ -108,6 +110,7 @@ test('feedback: a screenshot chosen by the user shows a thumbnail, goes only int
 }) => {
   await interceptOpen(page);
   await startApp(page);
+  await page.getByTestId('open-menu').click();
   await page.getByTestId('open-feedback').click();
   await page.getByTestId('feedback-text').fill('Look at this');
   await page.getByTestId('feedback-screenshot').setInputFiles({
@@ -153,6 +156,7 @@ test('feedback: also reachable from the settings menu of a tool, and writes noth
     const dbs = await indexedDB.databases();
     return { local: localStorage.length, dbs: dbs.map((d) => d.name) };
   });
+  await page.getByTestId('open-menu').click();
   await page.getByTestId('open-settings').click();
   await page.getByTestId('settings-feedback').click();
   await expect(page.getByTestId('feedback-dialog')).toBeVisible();
@@ -181,6 +185,7 @@ for (const [lang, title, send] of [
     await page.getByTestId('first-next').click();
     await page.getByTestId('first-done').click();
     await page.getByTestId('launch-all').click();
+    await page.getByTestId('open-menu').click();
     await page.getByTestId('open-feedback').click();
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
     await expect(page.getByTestId('feedback-send-file')).toContainText(send);

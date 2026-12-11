@@ -3,6 +3,7 @@ import { startApp } from './helpers';
 
 test('theme and text size change from the settings menu and survive a reload', async ({ page }) => {
   await startApp(page);
+  await page.getByTestId('open-menu').click();
   await page.getByTestId('open-settings').click();
   await page.locator('#setting-core-theme').selectOption({ label: 'Dark' });
   await page.locator('#setting-core-textSize').selectOption({ label: 'Large' });

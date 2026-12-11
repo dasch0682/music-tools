@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { startApp } from './helpers';
+import { closeAdvanced, openAdvanced, startApp } from './helpers';
 
 /**
  * Metronome in a real browser (T18). Clicks are recorded by wrapping `OscillatorNode.start`
@@ -33,12 +33,13 @@ test('metronome schedules clicks one beat apart, with accents and count-in', asy
   await page.getByTestId('metronome-unit').selectOption('8');
   await page.getByTestId('metronome-tempo').fill('240');
   await page.getByTestId('metronome-tempo').press('Enter');
+  await openAdvanced(page);
   await expect(page.getByTestId('metronome-beat')).toHaveCount(7);
   await page.getByTestId('metronome-beat').nth(1).click();
   await page.getByTestId('metronome-beat').nth(1).click();
   await expect(page.getByTestId('metronome-beat').nth(1)).toHaveAttribute('data-accent', 'off');
-  await page.getByTestId('more').locator('summary').click();
   await page.getByTestId('metronome-count-in').selectOption('1');
+  await closeAdvanced(page);
 
   await page.getByTestId('metronome-toggle').click();
   await expect(page.getByTestId('metronome-status')).toHaveText('Count-in…');
@@ -77,10 +78,11 @@ test('metronome subdivisions with swing, click sound and silent mode (T19)', asy
   await expect(page.getByTestId('metronome')).toBeVisible();
 
   // 120 BPM, swung eighths (2:1 ≈ 67 %), wood sound.
+  await openAdvanced(page);
   await page.getByTestId('metronome-subdivision').selectOption('eighths');
   await page.getByTestId('metronome-swing').fill('67');
-  await page.getByTestId('more').locator('summary').click();
   await page.getByTestId('metronome-sound').selectOption('wood');
+  await closeAdvanced(page);
   await page.getByTestId('metronome-toggle').click();
   await expect(page.getByTestId('metronome-status')).toHaveText('Playing');
   await expect(page.getByTestId('metronome-pulse')).not.toHaveAttribute('data-beat', '');
@@ -100,7 +102,9 @@ test('metronome subdivisions with swing, click sound and silent mode (T19)', asy
   expect(clicks[1]?.hz).toBeLessThan(clicks[0]?.hz ?? 0);
 
   // Silent mode: the visual beat runs, no oscillator starts.
+  await openAdvanced(page);
   await page.getByTestId('metronome-silent').check();
+  await closeAdvanced(page);
   const before = (await read()).length;
   await page.getByTestId('metronome-toggle').click();
   await expect(page.getByTestId('metronome-status')).toHaveText('Playing');

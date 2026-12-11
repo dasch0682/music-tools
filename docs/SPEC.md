@@ -6,7 +6,7 @@ This file is the source of truth for all tickets in `/tickets` and GitHub Issues
 ## 1. Product principles
 
 - Day-to-day helper for any musician: tuning, rhythm, rehearsing, practice.
-- Distraction-free. Every tool is simple to use. Basics shown; advanced features under **More**.
+- Distraction-free. Every tool is simple to use. Basics shown; advanced features under **More**, or, in the Metronome and the Tuner, in the tool's own **Advanced settings** panel (D21).
 - Any feature can be hidden, in every tool, including in "All tools".
 - **Local only.** No account, no server, no tracking. All data stays on the device. The only thing that leaves the device is what the user chooses to send as feedback, after seeing it (§14, D19).
 - **Offline PWA.** Installable; fully usable with no network.
@@ -28,7 +28,7 @@ This file is the source of truth for all tickets in `/tickets` and GitHub Issues
 
 - **Launch screen**: choose "All tools" or a saved preset. A setting can define a default preset to skip this screen (chosen by preset name in the settings menu, or none; D6).
 - Inside a preset (or All tools): the preset's tools are **bottom tabs**; the tab bar **scrolls sideways** when there are more tabs than fit.
-- Top bar: preset switcher (later: piece switcher next to it), quick language switch when several languages are enabled.
+- Top bar: one slim row (at most 56 CSS px on a phone) with the current tool's name (app name when no tool is shown), the quick language switch when several languages are enabled, and a menu button (D20). The menu holds the preset switcher (start screen, All tools, presets; later: piece switcher next to it), the preset manager, backup, settings file, hands-free help (only with a fine pointer, `(any-pointer: fine)`), send feedback and app settings.
 - Leaving a tab **stops its sound**. To combine sounds, tools offer **mini controls** (see Drone/Metronome).
 
 ## 4. Languages and note names
@@ -109,11 +109,15 @@ Two completely separate channels (D8). Storage: IndexedDB. Request **persistent 
 - Transposition display (concert, B♭, E♭, F).
 - A4 reference (e.g. 415–466 Hz), from cascade.
 - Mic sensitivity / noise threshold.
+- Advanced settings panel (D21): mic sensitivity and A4 reference.
+- Main view (D22): instrument (string preset) selector, needle and listen button fit a 360×740 screen without scrolling.
 
 ### Metronome
 - Tempo + tap tempo; time signatures incl. odd meters; accent per beat (loud/normal/soft/off).
 - Subdivisions and swing; click sounds; visual beat + vibration (silent mode); count-in.
 - Mini drone control strip (note + on/off).
+- Advanced settings panel (D21): subdivision, swing, beat accents, click sound, count-in, vibration, silent mode and the mini drone strip.
+- Main view (D22): tempo, time signature and start/stop fit a 360×740 screen without scrolling.
 
 ### Drone
 - Note + octave; sound type (sine, organ, strings, reed); shared A4 + temperament from cascade; transposition-aware note picker; volume + fade in/out.
@@ -199,6 +203,9 @@ Decision log. Each entry: id, decision, date, `Affects:`, optional `Forbidden:` 
 - **D17** *(Level names renamed RL1–RL3 by D18; text below keeps the original names.)* Every acceptance item is validated at one of three levels: L1 = automated unit/component tests (Vitest); L2 = automated browser tests (Playwright e2e in real Chromium, screenshots saved as CI artifacts and attached to the PR as evidence); L3 = human check, only for what automation cannot prove (real audio hardware/microphone, real phones, non-Chromium browsers, subjective feel). A human is needed only for L3: a ticket gets `review:human` only if it has L3 items; L1 and L2 must pass in CI before merge; anything user-visible (UI) has at least one L2 test. 2026-12-07. Affects: §11 (Validation levels); AGENTS.md ("Doing a ticket", "Tests"); `tools/gen_tickets.py` and `tickets/` (level tag on each acceptance item of open tickets); T25, L21.
 - **D18** The validation levels of D17 are renamed RL1, RL2, RL3 ("RL" = Review Level), because L01…L21 are also ticket ids and the names clash. Meaning unchanged: RL1 = unit/component tests, RL2 = automated browser tests, RL3 = human check. Level tags on acceptance items are `[RL1]`/`[RL2]`/`[RL3]`. 2026-12-07. Affects: §11 (Validation levels); AGENTS.md; `tickets/`; `tools/gen_tickets.py`; D17. Forbidden: `\[L[123]\]`, `\bL[123] (unit|browser|human)`
 - **D19** In-app feedback that keeps its context, with two outputs and an agent loop on the repo side. Outputs: a pre-filled GitHub new-issue link, and a downloadable feedback file for users without a GitHub account (the owner imports it as an issue). Context sent: screen/tool, app version, language, browser, screen size, plus a settings snapshot and an optional screenshot. The settings snapshot is a settings payload only (D8) and never contains data (audio, takes, tracks, pieces' content). The screenshot is chosen by the user explicitly, never captured automatically, and goes only into the file, never into the link. The user sees exactly what will be sent before sending; no personal data is collected, nothing is stored or tracked, nothing is sent by the app itself. A link longer than the limit falls back to the file (D7). MVP: tickets T30 (feature) and T31 (loop) block T25. 2026-12-07. Affects: §1, §12, new §14; T25, T30, T31; AGENTS.md ("Feedback loop"); `docs/FEEDBACK-LOOP.md`, `src/core/feedback`.
+- **D20** The top toolbar is replaced by a slim bar (current tool name, menu button, quick language switch) and a single menu holding every former toolbar action: the preset switcher, presets, backup ("save" in the request), settings file, hands-free help, send feedback and app settings. Hands-free help is in the menu only when `(any-pointer: fine)` matches; otherwise it is absent from the DOM. Hands-free behaviour and its settings are unchanged. 2026-12-11. Affects: §3; T02, T32; `src/ui/menu`, `src/ui/shell`; `docs/checklists/T30-phone-feedback.md`. Forbidden: `Top bar: preset switcher`
+- **D21** The Metronome and the Tuner each have their own "Advanced settings" button and panel; there is no shared advanced section. Metronome panel: subdivision, swing, beat accents, click sound, count-in, vibration, silent mode, mini drone (on/off, note). Tuner panel: microphone sensitivity, A4 reference. Bottom sheet below 900 CSS px wide, side panel from 900 px (the app's existing width breakpoint; the request's 768 px was an assumption to be aligned with it), by width only. Same settings and keys as before (A4 set in the Tuner panel is the Tuner's own value of `core.music.a4`): no settings schema bump. Other tools keep More. 2026-12-11. Affects: §1, §9; T11, T21, T33, T34; `src/ui/advanced`, `src/core/tools` (comments).
+- **D22** The Metronome and Tuner main views show their essential controls (Metronome: tempo, time signature, start/stop; Tuner: instrument selector, needle gauge, listen button) and the Advanced settings button together, without vertical scrolling, at 360×740 CSS px in EN and FR; the settings listed in D21 are only in the panel. Other tools are not covered. 2026-12-11. Affects: §9; T33; `src/tools/tuner` (layout).
 
 ## 14. Feedback (core, D19)
 

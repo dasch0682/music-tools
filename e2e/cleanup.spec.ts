@@ -61,6 +61,7 @@ async function seed(page: Page) {
 
 async function openHelper(page: Page) {
   await startApp(page);
+  await page.getByTestId('open-menu').click();
   await page.getByTestId('open-settings').click();
   await page.getByTestId('open-cleanup').click();
   await expect(page.getByTestId('cleanup-helper')).toBeVisible();
@@ -145,6 +146,7 @@ test('nothing is deleted without confirmation; confirmed deletion frees space an
 
   // After a reload the file is gone, everything else is untouched.
   await page.reload();
+  await page.getByTestId('open-menu').click();
   await page.getByTestId('open-settings').click();
   await page.getByTestId('open-cleanup').click();
   await page.getByTestId('cleanup-tab-largest').click();
@@ -180,6 +182,7 @@ test('the helper works at phone width in the other languages', async ({ page }) 
   await page.getByTestId('first-lang-fr').click();
   await page.getByTestId('first-next').click();
   await page.getByTestId('first-done').click();
+  await page.getByTestId('open-menu').click();
   await page.getByTestId('open-settings').click();
   await page.getByTestId('open-cleanup').click();
   await expect(page.locator('#cleanup-title')).toHaveText('Libérer de l’espace');

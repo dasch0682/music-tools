@@ -68,20 +68,31 @@ const click = (el: HTMLElement | null) => {
   el?.click();
   flushSync();
 };
+/** Clicks a top-bar menu item, opening the menu first (T32). */
+const menu = (target: Element, id: string) => {
+  click(q(target, '[data-testid="open-menu"]'));
+  click(q(target, `[data-testid="${id}"]`));
+};
+const inMenu = (target: Element, id: string) => {
+  click(q(target, '[data-testid="open-menu"]'));
+  const found = q(target, `[data-testid="${id}"]`);
+  click(q(target, '[data-testid="open-menu"]'));
+  return found;
+};
 
 describe('Shell feedback (T30)', () => {
   it('is reachable from the launch screen, and from the settings menu', () => {
     const settings = createSettingsEngine();
     const { target } = render({ settings });
     expect(q(document.body, '[data-testid="feedback-dialog"]')).toBeNull();
-    click(q(target, '[data-testid="open-feedback"]'));
+    menu(target, 'open-feedback');
     expect(q(document.body, '[data-testid="feedback-dialog"]')).not.toBeNull();
     expect(q(document.body, '[data-testid="feedback-preview"]')?.textContent).toContain(
       'Screen: launch screen',
     );
     click(q(document.body, '[data-testid="feedback-close"]'));
     expect(q(document.body, '[data-testid="feedback-dialog"]')).toBeNull();
-    click(q(target, '[data-testid="open-settings"]'));
+    menu(target, 'open-settings');
     click(q(document.body, '[data-testid="settings-feedback"]'));
     expect(q(document.body, '[data-testid="feedback-dialog"]')).not.toBeNull();
   });
@@ -90,7 +101,7 @@ describe('Shell feedback (T30)', () => {
     const settings = createSettingsEngine();
     const { target } = render({ settings, defaultPresetId: 'p1' });
     click(q(target, '[data-tool-id="tuner"]'));
-    click(q(target, '[data-testid="open-feedback"]'));
+    menu(target, 'open-feedback');
     const text = q(document.body, '[data-testid="feedback-preview"]')?.textContent ?? '';
     expect(text).toContain('Screen: a preset, tab: tuner');
     expect(text).not.toContain('Guitar');
@@ -158,10 +169,7 @@ describe('Shell', () => {
   it('switches preset from the top bar and reports the tool left', () => {
     const onToolLeft = vi.fn();
     const { target } = render({ defaultPresetId: 'p1', onToolLeft });
-    const select = q(target, '[data-testid="preset-switcher"]') as HTMLSelectElement;
-    select.value = 'all';
-    select.dispatchEvent(new Event('change', { bubbles: true }));
-    flushSync();
+    menu(target, 'switch-all');
     expect(target.querySelectorAll('[role="tab"]')).toHaveLength(3);
     expect(onToolLeft).toHaveBeenCalledWith('drone');
   });
@@ -176,6 +184,17 @@ describe('Shell', () => {
     const one = render({ languages: ['en'] });
     expect(q(one.target, '[data-testid="lang-es"]')).toBeNull();
     expect(q(one.target, '[role="group"]')).toBeNull();
+  });
+
+  it('names the tool on screen in the top bar, else the app (T32)', () => {
+    const { target } = render({ defaultPresetId: 'p1' });
+    const title = () => q(target, '[data-testid="topbar-title"]')?.textContent;
+    const t = createTranslate(() => 'en', allTables);
+    expect(title()).toBe(t('drone.name'));
+    click(q(target, '[data-tool-id="tuner"]'));
+    expect(title()).toBe(t('tuner.name'));
+    menu(target, 'switch-launch');
+    expect(title()).toBe('Music Training');
   });
 
   it('keeps the tab bar horizontally scrollable', () => {
@@ -209,9 +228,9 @@ describe('Shell', () => {
       const { target } = render({ settings, presetsApi: api, presets: [] });
       click(q(target, '[data-testid="launch-all"]'));
       expect(target.querySelectorAll('[role="tab"]')).toHaveLength(3);
-      expect(q(target, '[data-testid="open-presets"]')).not.toBeNull();
+      expect(inMenu(target, 'open-presets')).not.toBeNull();
       // The only preset UI is the manager, which edits presets, never the All tools list.
-      click(q(target, '[data-testid="open-presets"]'));
+      menu(target, 'open-presets');
       expect(q(document.body, '[data-testid="preset-row-q1"]')).toBeNull();
       expect(target.querySelectorAll('[role="tab"]')).toHaveLength(3);
     });
@@ -223,10 +242,7 @@ describe('Shell', () => {
       expect(mode(target)).toBe('a');
       click(q(target, '[data-testid="pick-mode-b"]'));
       expect(mode(target)).toBe('b');
-      const select = q(target, '[data-testid="preset-switcher"]') as HTMLSelectElement;
-      select.value = 'launch';
-      select.dispatchEvent(new Event('change', { bubbles: true }));
-      flushSync();
+      menu(target, 'switch-launch');
       click(q(target, '[data-testid="launch-all"]'));
       expect(mode(target)).toBe('b');
       expect(settings.get(toolMode, { tool: 'tuner' })).toBe('b');
@@ -294,7 +310,7 @@ describe('Shell', () => {
   it('shows the settings file button only with a settings history, and opens its dialogs', async () => {
     const body = document.body;
     const none = render();
-    expect(q(none.target, '[data-testid="open-settings-file"]')).toBeNull();
+    expect(inMenu(none.target, 'open-settings-file')).toBeNull();
     unmount(app as ReturnType<typeof mount>);
     app = undefined;
 
@@ -303,7 +319,7 @@ describe('Shell', () => {
     const presetsApi = createPresets({ settings });
     const settingsHistory = createSettingsHistory({ settings, presets: presetsApi, storage });
     const { target } = render({ settings, presetsApi, settingsHistory });
-    click(q(target, '[data-testid="open-settings-file"]'));
+    menu(target, 'open-settings-file');
     expect(q(body, '[data-testid="sf-dialog"]')).not.toBeNull();
     click(q(body, '[data-testid="sf-history"]'));
     expect(q(body, '[data-testid="hm-dialog"]')).not.toBeNull();
@@ -316,7 +332,7 @@ describe('Shell', () => {
     const body = document.body;
     const settings = createSettingsEngine();
     const none = render({ settings });
-    click(q(none.target, '[data-testid="open-settings"]'));
+    menu(none.target, 'open-settings');
     expect(q(body, '[data-testid="open-cleanup"]')).toBeNull();
     unmount(app as ReturnType<typeof mount>);
     app = undefined;
@@ -324,7 +340,7 @@ describe('Shell', () => {
 
     const storage = createStubStorage();
     const { target } = render({ settings: createSettingsEngine(), storage });
-    click(q(target, '[data-testid="open-settings"]'));
+    menu(target, 'open-settings');
     await new Promise((r) => setTimeout(r, 20));
     flushSync();
     click(q(body, '[data-testid="open-cleanup"]'));

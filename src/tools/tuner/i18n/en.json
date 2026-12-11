@@ -27,7 +27,6 @@
   "tuner.level.label": "Input level and noise threshold",
   "tuner.level.hint": "Sounds below the mark are ignored. Raise the sensitivity for quiet instruments, lower it in noisy rooms.",
   "tuner.reference.a4": "A4 = {hz} Hz",
-  "tuner.reference.hint": "Change these in the settings menu.",
   "tuner.sensitivity.value": "Microphone sensitivity: {value}",
   "tuner.feature.strings": "String presets",
   "tuner.settings.tuning": "Tuner string preset",

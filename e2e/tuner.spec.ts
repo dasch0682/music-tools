@@ -56,8 +56,13 @@ test('tuner listens to the microphone and shows note, needle and cents', async (
   await expect(page.getByTestId('tuner-needle')).toBeVisible();
   await page.getByTestId('tuner-toggle').click();
   await expect(page.getByTestId('tuner-note')).toHaveText('A3', { timeout: 10_000 });
-  await page.getByTestId('more').locator('summary').click();
   await expect(page.getByTestId('tuner-cents')).toContainText(/22\d\.\d Hz/);
+  // A4 in the Advanced settings panel applies to the running reading (T34): 220 Hz is flat at 442.
+  await page.getByTestId('advanced-open').click();
+  await page.getByTestId('tuner-a4').selectOption('442');
+  await page.getByTestId('advanced-close').click();
+  await expect(page.getByTestId('tuner-cents')).toContainText(/^\s*−\d+ cents/);
+  await expect(page.getByTestId('tuner-toggle')).toHaveAttribute('aria-pressed', 'true');
   await page.getByTestId('tuner-toggle').click();
   await expect(page.getByTestId('tuner-note')).toHaveText('–');
 });

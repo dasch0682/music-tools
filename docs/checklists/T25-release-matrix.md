@@ -30,10 +30,10 @@ Mark each cell `ok`, `fail` (with a note below the table) or `n/a` (with the rea
 | 6 | Tuner Listen: microphone permission asked; a played note shows its name, needle and cents | | | | | |
 | 7 | Tuner string presets: target strings shown, detected string marked | | | | | |
 | 8 | Tuner Play: the chosen note sounds | | | | | |
-| 9 | Metronome: steady clicks, tap tempo, odd meter (e.g. 7/8), accents, count-in | | | | | |
+| 9 | Metronome: steady clicks, tap tempo, odd meter (e.g. 7/8), accents and count-in (in Advanced settings) | | | | | |
 | 10 | Metronome: subdivisions, swing, click sounds; visual beat; vibration in silent mode (phones) | | | | | |
 | 11 | Drone: each sound type, volume, fade in/out | | | | | |
-| 12 | Mini controls: click strip in Drone, drone strip in Metronome; main play starts both | | | | | |
+| 12 | Mini controls: click strip in Drone, drone strip in Metronome (in Advanced settings); main play starts both | | | | | |
 | 13 | Leaving a tab stops its sound | | | | | |
 | 14 | Recorder: record, stop, play back with waveform and seek, speed change keeps pitch | | | | | |
 | 15 | Recorder: take kept after closing and reopening; export/share the audio file | | | | | |

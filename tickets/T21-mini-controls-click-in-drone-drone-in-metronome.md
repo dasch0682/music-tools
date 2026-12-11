@@ -10,7 +10,7 @@ Issue: #21 · Labels: `scope:mvp`, `phase:1`, `tool:drone`, `tool:metronome`
 
 ## Acceptance
 - [x] Drone tab: mini click strip (tempo, meter, on/off)
-- [x] Metronome tab: mini drone strip (note, on/off)
+- [x] Metronome tab: mini drone strip (note, on/off), in its Advanced settings panel (SPEC §13 D21)
 - [x] Main play starts both if mini is on
 
 Spec: [docs/SPEC.md](../docs/SPEC.md)

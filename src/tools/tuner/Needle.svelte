@@ -57,7 +57,8 @@
   .needle {
     display: block;
     width: 100%;
-    max-width: 22rem;
+    /* Shrinks on short screens so the listen button stays in view (SPEC §13 D22). */
+    max-width: min(22rem, max(14rem, 34dvh));
     margin: 0 auto;
     color: var(--shell-text);
   }

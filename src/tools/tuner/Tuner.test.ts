@@ -65,16 +65,18 @@ const listen = async () => {
 const at = (f: number, c: number) => () => tone(f * 2 ** (c / 1200), { harmonics: STRING });
 
 describe('Tuner (Listen mode)', () => {
-  it('shows note and needle as basics; cents, sensitivity and reference under More', () => {
+  it('shows note, needle and cents in view; sensitivity and A4 in the Advanced settings panel', () => {
     render({ audio: fakeAudio(at(440, 0)) });
-    const more = must(q('more'));
-    expect(q('tuner-note')).not.toBeNull();
-    expect(q('tuner-needle')).not.toBeNull();
-    expect(more.contains(q('tuner-note'))).toBe(false);
-    expect(more.contains(q('tuner-needle'))).toBe(false);
-    for (const id of ['tuner-cents', 'tuner-sensitivity', 'tuner-level', 'tuner-reference']) {
-      expect(more.contains(q(id)), id).toBe(true);
+    const view = must(q('tuner'));
+    const panel = must(q('advanced-panel'));
+    for (const id of ['tuner-note', 'tuner-needle', 'tuner-cents', 'tuner-tuning', 'tuner-toggle']) {
+      expect(view.contains(q(id)), id).toBe(true);
     }
+    for (const id of ['tuner-sensitivity', 'tuner-level', 'tuner-a4', 'tuner-reference']) {
+      expect(panel.contains(q(id)), id).toBe(true);
+      expect(view.contains(q(id)), id).toBe(false);
+    }
+    expect(q('more')).toBeNull();
     expect(text('tuner-status')).toBe('Tap Listen and play a note');
   });
 
@@ -123,6 +125,23 @@ describe('Tuner (Listen mode)', () => {
     render({ audio: fakeAudio(at(293.66, 0)), language: 'fr' });
     await listen();
     expect(text('tuner-note')).toBe('Ré4');
+  });
+
+  it('the A4 control writes the tool value of core.music.a4 and applies at once', async () => {
+    const { settings } = render({ audio: fakeAudio(at(440, 0)) });
+    await listen();
+    const select = must(q('tuner-a4')) as HTMLSelectElement;
+    expect(select.value).toBe('440');
+    expect([select.options[0]?.value, select.options[select.options.length - 1]?.value]).toEqual([
+      '415',
+      '466',
+    ]);
+    select.value = '442';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    flushSync();
+    expect(settings.get(a4Setting, scope)).toBe(442);
+    expect(settings.source(a4Setting, scope)).toBe('tool');
+    await vi.waitFor(() => expect(text('tuner-cents')).toMatch(/^−8 cents/));
   });
 
   it('the sensitivity control writes the tool value of the cascade and gates quiet input', async () => {
@@ -186,8 +205,7 @@ describe('Tuner (string presets)', () => {
 
   it('is chromatic by default; the picker writes the tool value and shows the target strings', () => {
     const { settings } = render({ audio: fakeAudio(at(440, 0)) });
-    const more = must(q('more'));
-    expect(more.contains(q('tuner-tuning'))).toBe(false);
+    expect(must(q('tuner')).contains(q('tuner-tuning'))).toBe(true);
     expect(q('tuner-strings')).toBeNull();
     const select = must(q('tuner-tuning')) as HTMLSelectElement;
     expect(select.value).toBe('chromatic');

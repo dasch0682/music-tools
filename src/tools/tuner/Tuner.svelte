@@ -12,7 +12,8 @@
     type NoteNamingSetting,
     type Transposition,
   } from '../../core/music';
-  import { Feature, More } from '../../ui/features';
+  import { AdvancedPanel } from '../../ui/advanced';
+  import { Feature } from '../../ui/features';
   import Needle from './Needle.svelte';
   import { createListener, type ListenStart } from './listener';
   import {
@@ -184,6 +185,14 @@
     if (settings) void settings.set(tuningSetting, 'tool', value, scope);
   }
 
+  function setA4(value: number) {
+    a4 = value;
+    if (settings) void settings.set(a4Setting, 'tool', value, scope);
+  }
+  const a4Min = a4Setting.min ?? a4Setting.default;
+  const a4Max = a4Setting.max ?? a4Setting.default;
+  const a4Options = Array.from({ length: a4Max - a4Min + 1 }, (_, i) => a4Min + i);
+
   const centsText = (c: number) => `${c > 0 ? '+' : c < 0 ? '−' : '±'}${Math.abs(Math.round(c))}`;
   const needleLabel = $derived(
     offset !== null ? t('tuner.needle.value', { cents: centsText(offset) }) : t('tuner.needle.idle'),
@@ -287,6 +296,17 @@
     <Needle cents={offset} label={needleLabel} />
   </Feature>
 
+  <Feature {features} id="cents">
+    <p class="detail" data-testid="tuner-cents">
+      {#if reading}
+        {t('tuner.cents.value', { cents: centsText(offset ?? reading.cents) })} ·
+        {t('tuner.cents.hz', { hz: reading.frequency.toFixed(1) })}
+      {:else}
+        {t('tuner.cents.none')}
+      {/if}
+    </p>
+  </Feature>
+
   <Feature {features} id="strings">
     <label class="detail">
       <span>{t('tuner.strings.label')}</span>
@@ -333,56 +353,58 @@
   </button>
   {/if}
 
-  <More {features} {t}>
+  <AdvancedPanel
+    {t}
+    tool={t('tuner.name')}
+    {features}
+    ids={mode === 'listen' ? ['sensitivity', 'reference'] : ['reference']}
+  >
     {#if mode === 'listen'}
-    <Feature {features} id="cents">
-      <p class="detail" data-testid="tuner-cents">
-        {#if reading}
-          {t('tuner.cents.value', { cents: centsText(offset ?? reading.cents) })} ·
-          {t('tuner.cents.hz', { hz: reading.frequency.toFixed(1) })}
-        {:else}
-          {t('tuner.cents.none')}
-        {/if}
-      </p>
-    </Feature>
-
-    <Feature {features} id="sensitivity">
-      <label class="detail">
-        <span>{t('tuner.sensitivity.value', { value: sensitivity })}</span>
-        <input
-          type="range"
-          min={sensitivitySetting.min}
-          max={sensitivitySetting.max}
-          step={sensitivitySetting.step}
-          value={sensitivity}
-          data-testid="tuner-sensitivity"
-          oninput={(e) => setSensitivity(Number(e.currentTarget.value))}
-        />
-      </label>
-      <div
-        class="meter"
-        role="meter"
-        aria-label={t('tuner.level.label')}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(meter(level))}
-        data-testid="tuner-level"
-      >
-        <span class="fill" style:width={`${meter(level)}%`}></span>
-        <span class="mark" style:left={`${meter(thresholdDb)}%`}></span>
-      </div>
-      <p class="hint">{t('tuner.level.hint')}</p>
-    </Feature>
+      <Feature {features} id="sensitivity">
+        <label class="detail">
+          <span>{t('tuner.sensitivity.value', { value: sensitivity })}</span>
+          <input
+            type="range"
+            min={sensitivitySetting.min}
+            max={sensitivitySetting.max}
+            step={sensitivitySetting.step}
+            value={sensitivity}
+            data-testid="tuner-sensitivity"
+            oninput={(e) => setSensitivity(Number(e.currentTarget.value))}
+          />
+        </label>
+        <div
+          class="meter"
+          role="meter"
+          aria-label={t('tuner.level.label')}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(meter(level))}
+          data-testid="tuner-level"
+        >
+          <span class="fill" style:width={`${meter(level)}%`}></span>
+          <span class="mark" style:left={`${meter(thresholdDb)}%`}></span>
+        </div>
+        <p class="hint">{t('tuner.level.hint')}</p>
+      </Feature>
     {/if}
 
     <Feature {features} id="reference">
+      <label class="detail">
+        <span>{t('tuner.advanced.a4')}</span>
+        <select value={a4} data-testid="tuner-a4" onchange={(e) => setA4(Number(e.currentTarget.value))}>
+          {#each a4Options as hz (hz)}
+            <option value={hz}>{t('tuner.cents.hz', { hz })}</option>
+          {/each}
+        </select>
+      </label>
       <p class="detail" data-testid="tuner-reference">
         {t('tuner.reference.a4', { hz: a4 })} ·
         {t(`core.music.transposition.${transposition}`)}
       </p>
-      <p class="hint">{t('tuner.reference.hint')}</p>
+      <p class="hint">{t('tuner.advanced.hint')}</p>
     </Feature>
-  </More>
+  </AdvancedPanel>
 </section>
 
 <style>
@@ -390,7 +412,8 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 0.75rem;
+    /* Tight vertical rhythm: the essentials fit a 360x740 phone (SPEC §13 D22). */
+    gap: 0.5rem;
     max-width: 32rem;
     margin: 0 auto;
     text-align: center;
@@ -437,8 +460,8 @@
   }
   .note {
     margin: 0;
-    font-size: 4rem;
-    line-height: 1.1;
+    font-size: 3rem;
+    line-height: 1;
     font-weight: 600;
   }
   .octave {
@@ -478,6 +501,10 @@
     align-items: center;
     margin: 0.5rem 0;
   }
+  .tuner > .detail,
+  .tuner > .hint {
+    margin: 0;
+  }
   .detail input {
     width: 100%;
     max-width: 20rem;
@@ -508,14 +535,15 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.5rem;
+    gap: 0.25rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
   .string {
+    box-sizing: border-box;
     min-width: 2.75rem;
-    padding: 0.25rem 0.5rem;
+    padding: 0.25rem;
     border: 1px solid var(--shell-border);
     border-radius: 0.5rem;
     color: var(--shell-muted);
