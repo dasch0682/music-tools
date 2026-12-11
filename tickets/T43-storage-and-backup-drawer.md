@@ -1,0 +1,22 @@
+# T43 — Storage and backup drawer
+
+Issue: #105 · Labels: `scope:mvp`, `phase:2`, `tool:core`
+
+**Goal:** Move "Sauvegarde" (data backup) and "Fichier de réglages" (settings file) out of the app menu into the "Stockage et sauvegarde" drawer, with a direct "Historique des réglages" entry, in two separate groups (owner decision 4; mockup Stockage.dc.html). Model: sonnet, because it moves existing dialogs behind new entries and changes D20, with tests and a sweep. Blocked by T42 only because both edit `src/ui/menu/AppMenu.svelte` (and its test and `e2e/menu.spec.ts`); there is no functional dependency. Drawer content, top to bottom: "S'applique à toute l'app."; data space block with "Libérer de l'espace" (T26, T29); data space limit and per-file limit with hints ("Enregistrements, pistes et audio importé. Les réglages ne comptent pas. Le navigateur peut imposer une limite plus basse." / "Par enregistrement ou import."); group "Vos sons (données)": "Sauvegarder prises, pistes et audio ›", "Restaurer une sauvegarde ›" (both open the T28 backup dialog; the restore entry puts focus on its restore part); group "Vos réglages et préréglages": "Fichier de réglages ›", "Historique des réglages ›" (the T27 dialogs; today the history manager is reached only through the settings file dialog, whose own history button stays); footer "Ce sont deux fichiers distincts. Pour changer d'appareil, il faut les deux." The two channels stay separate (D8). The mockup's "5 Mo ≈ 5 minutes d'enregistrement" may be shown only if computed from `RECORDING_BITRATE` (arithmetic only, D14). The menu keeps: preset switcher, presets, hands-free, send feedback, settings. Test ids: `open-backup` and `open-settings-file` move into the drawer; new `open-restore`, `open-history`. This ticket may edit `src/ui/menu/AppMenu.svelte` and its test, `src/ui/shell/Shell.svelte` and `Shell.test.ts` (menu handlers), the storage drawer in `src/ui/settings`, `src/ui/storage/*` (new keys go there), `src/ui/backup` and `src/ui/history` (entry points only), and e2e `menu`, `backup`, `history`, `cleanup`, `data`, `release`. Decisions: record SPEC §13 D29 (backup, settings file and settings history are reached from Settings › Stockage et sauvegarde, in a data group and a settings group, not from the app menu; D8 unchanged; owner decision 4; Affects: §3, §7; T09, T27, T28, T32; `src/ui/menu`, `src/ui/settings`); mark D20 "(menu contents changed by D29)" after the T42 mark; update SPEC §3 (menu contents) and §7. Decision propagation sweep: `tickets/T32-*` (goal list, and the "2 taps or fewer" item: backup, settings file and history now take menu → Réglages → Stockage et sauvegarde → entry), `tools/gen_tickets.py`, `docs/checklists/T25-release-matrix.md`, `docs/RELEASE-NOTES.md`; mirror ticket edits into issue bodies (#91). Out of scope: backup, restore, settings file or history behaviour; message links (T44).
+
+**Blocked by:** T35 (#97), T42 (#104)
+
+**Blocks:** T44 (#106)
+
+## Acceptance
+Levels (SPEC §13 D17): RL1 unit/component test, RL2 browser test with screenshots, RL3 human check.
+- [ ] [RL1] The app menu has no backup or settings-file item; it still has the preset switcher, presets, hands-free (when a tool is shown), send feedback and settings
+- [ ] [RL2] Stockage et sauvegarde shows, in order: the app-wide note, data space with "Libérer de l'espace", both limits with hints and units, the data group (save, restore), the settings group (settings file, history) and the two-files footer; screenshots EN and FR at 360x740
+- [ ] [RL2] `open-backup` and `open-restore` open the backup dialog, `open-settings-file` the settings file dialog, `open-history` the history manager; closing returns to the drawer with focus on the entry
+- [ ] [RL2] Save a data backup file and a settings file from the drawer, then load both in a fresh context (existing T27/T28 e2e flows, rerouted through the drawer, still pass)
+- [ ] [RL1] The two groups are separate lists with their own headings; no data-group entry opens a settings dialog and the reverse (D8)
+- [ ] [RL2] Each entry is at least 44x44 px; labels fit at 360 px in EN and FR
+- [ ] [RL1] SPEC §13 D29 recorded, D20 marked (second mark), §3 and §7 updated; swept files listed in the PR under "Decision propagation"; `npm run lint` passes
+- [ ] [RL1] No setting added, renamed, removed or reinterpreted: the settings schema snapshot test passes without a version bump
+
+Spec: [docs/SPEC.md](../docs/SPEC.md)

@@ -52,6 +52,17 @@ flowchart LR
     T32["T32 Compact top bar with a single menu"]
     T33["T33 Essential controls visible without scrolling (metronome and tuner)"]
     T34["T34 Per-tool advanced settings panel"]
+    T35["T35 Settings home, drawers and drawer route"]
+    T36["T36 Scope selector in settings drawers"]
+    T37["T37 Plural forms in translations"]
+    T38["T38 Remove visibility switches of Advanced-panel controls"]
+    T39["T39 Override marker, "Revenir à" and "Utiliser partout" actions"]
+    T40["T40 Setting labels, hints and units"]
+    T41["T41 Sliders and 44 px touch targets in setting rows"]
+    T42["T42 Hands-free on every device"]
+    T43["T43 Storage and backup drawer"]
+    T44["T44 Direct links from messages to settings"]
+    T45["T45 One glossary for UI wording"]
   end
   subgraph P3[Phase 3]
     L06["L06 Pieces: active piece and piece page"]
@@ -170,6 +181,18 @@ flowchart LR
   T27 --> T30
   T30 --> T31
   T34 --> T33
+  T35 --> T36
+  T36 --> T39
+  T37 --> T39
+  T38 --> T40
+  T39 --> T40
+  T40 --> T41
+  T36 --> T42
+  T35 --> T43
+  T42 --> T43
+  T41 --> T44
+  T43 --> T44
+  T44 --> T45
   T27 --> L20
   T13 --> L21
   T23 --> L21
@@ -232,5 +255,16 @@ flowchart LR
 | T32 Compact top bar with a single menu | #91 | 2 | mvp | — |
 | T33 Essential controls visible without scrolling (metronome and tuner) | #92 | 2 | mvp | T34 |
 | T34 Per-tool advanced settings panel | #93 | 2 | mvp | — |
+| T35 Settings home, drawers and drawer route | #97 | 2 | mvp | — |
+| T36 Scope selector in settings drawers | #98 | 2 | mvp | T35 |
+| T37 Plural forms in translations | #99 | 2 | mvp | — |
+| T38 Remove visibility switches of Advanced-panel controls | #100 | 2 | mvp | — |
+| T39 Override marker, "Revenir à" and "Utiliser partout" actions | #101 | 2 | mvp | T36, T37 |
+| T40 Setting labels, hints and units | #102 | 2 | mvp | T38, T39 |
+| T41 Sliders and 44 px touch targets in setting rows | #103 | 2 | mvp | T40 |
+| T42 Hands-free on every device | #104 | 2 | mvp | T36 |
+| T43 Storage and backup drawer | #105 | 2 | mvp | T35, T42 |
+| T44 Direct links from messages to settings | #106 | 2 | mvp | T41, T43 |
+| T45 One glossary for UI wording | #107 | 2 | mvp | T44 |
 | L20 Settings merge | #65 | 0 | later | T27 |
 | L21 Automated browser audio tests | #67 | 0 | later | T13, T23 |
