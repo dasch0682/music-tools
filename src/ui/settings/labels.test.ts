@@ -60,7 +60,6 @@ describe('labels (T40)', () => {
     expect(unitOf('drone.fadeIn')).toBe('settings.unit.seconds');
     expect(unitOf('drone.fadeOut')).toBe('settings.unit.seconds');
     expect(unitOf('core.wakeLock.timeoutMinutes')).toBe('settings.unit.minutes');
-    expect(LANGS.map((l) => tr(l)('settings.unit.mb'))).toEqual(['MB', 'MB', 'Mo']);
   });
 
   it('every tool feature has a hint, and every hint key has a text in EN, ES and FR', () => {

@@ -37,14 +37,13 @@ function close() {
 }
 afterEach(close);
 
-/** The view the settings are opened from: preset X (holding every tool), All tools, launch. */
-type View = 'preset' | 'all' | 'launch';
-const PRESET_X = { id: 'x', name: 'X' };
+/** With every tool shown (All tools, SPEC §13 D31) or none. */
+type View = 'all' | 'none';
 
 function render(
   settings: SettingsApi,
   drawer: DrawerId,
-  view: View = 'preset',
+  view: View = 'all',
   onDrawer: (id: DrawerId) => void = () => undefined,
 ) {
   close();
@@ -52,8 +51,7 @@ function render(
     target: document.body,
     props: {
       settings,
-      tools: view === 'launch' ? [] : registry.list(),
-      preset: view === 'preset' ? PRESET_X : undefined,
+      tools: view === 'none' ? [] : registry.list(),
       t,
       pickers,
       drawer,
@@ -74,17 +72,6 @@ const slots = () =>
   );
 const slotOf = (target: SettingsTarget) =>
   `${targetLevel(target)}:${JSON.stringify(targetScope(target))}`;
-const choices = () =>
-  [...document.querySelectorAll<HTMLInputElement>('[data-testid="settings-scope"] input')].map(
-    (i) => `${i.value}${i.checked ? '*' : ''}`,
-  );
-function pick(value: string) {
-  const radio = document.querySelector<HTMLInputElement>(`[data-testid="scope-${value}"]`);
-  if (!radio) return false;
-  radio.click();
-  flushSync();
-  return true;
-}
 /** Opens the tool drawer's Hands-free row (T42): its three switches show only behind the button. */
 function openHandsFreeRow() {
   document.querySelector<HTMLElement>('[data-testid="handsfree-row-open"]')?.click();
@@ -130,59 +117,26 @@ describe('settings map (SPEC §13 D23)', () => {
   });
 });
 
-describe('scope selector (SPEC §13 D25)', () => {
-  it('tool drawer options: preset X, All tools, launch screen, tool not in preset X', () => {
+describe('drawer scope (SPEC §13 D31: one view, no selector)', () => {
+  it('shows no scope selector in any drawer; app drawers say they apply to the whole app', () => {
     const settings = appSettings();
-    render(settings, 'tuner', 'preset');
-    expect(choices()).toEqual(['app', 'preset*']);
-    expect(document.body.textContent).toContain('Preset X');
-    // One view since D31: a single scope, no selector.
-    render(settings, 'tuner', 'all');
-    expect(choices()).toEqual([]);
-    render(settings, 'tuner', 'launch');
-    expect(choices()).toEqual([]);
-    close();
-    app = mount(SettingsScreen, {
-      target: document.body,
-      props: {
-        settings,
-        tools: registry.list().filter((tool) => tool.id !== 'tuner'),
-        preset: PRESET_X,
-        t,
-        pickers,
-        drawer: 'tuner',
-        onClose: () => undefined,
-        onDrawer: () => undefined,
-        onBack: () => undefined,
-      },
-    });
-    flushSync();
-    expect(choices()).toEqual([]);
-  });
-
-  it('common drawers: Whole app, plus Preset X when a preset is open; app drawers: none', () => {
-    const settings = appSettings();
-    for (const drawer of ['music', 'handsfree', 'display'] as const) {
-      render(settings, drawer, 'preset');
-      expect(choices(), drawer).toEqual(['app', 'preset*']);
-      render(settings, drawer, 'all');
-      expect(choices(), drawer).toEqual([]);
+    for (const drawer of DRAWER_IDS) {
+      render(settings, drawer);
+      expect(document.querySelector('[data-testid="settings-scope"]'), drawer).toBeNull();
     }
     for (const drawer of ['language', 'storage', 'help'] as const) {
-      render(settings, drawer, 'preset');
-      expect(choices(), drawer).toEqual([]);
+      render(settings, drawer);
       expect(document.querySelector('[data-testid="settings-app-wide"]')?.textContent).toBe(
         'Applies to the whole app',
       );
     }
   });
 
-  it('writes through SettingsApi at the level and scope of the choice', () => {
+  it('writes through SettingsApi at the level and scope of the drawer', () => {
     const settings = appSettings();
     const set = vi.spyOn(settings, 'set');
-    const write = (drawer: DrawerId, view: View, choice: string, id: string) => {
+    const write = (drawer: DrawerId, id: string, view: View = 'all') => {
       render(settings, drawer, view);
-      pick(choice);
       const input = row(id)?.querySelector<HTMLInputElement>('input[type="number"]');
       if (!input) throw new Error(`no ${id} in ${drawer}`);
       input.value = String(Number(input.value) + 1);
@@ -190,52 +144,30 @@ describe('scope selector (SPEC §13 D25)', () => {
       flushSync();
       return set.mock.calls.at(-1)?.slice(1);
     };
-    expect(write('metronome', 'preset', 'app', 'metronome.tempo')).toEqual(['app', 121, {}]);
-    expect(write('metronome', 'preset', 'preset', 'metronome.tempo')).toEqual([
-      'tool',
-      122,
-      { preset: 'x', tool: 'metronome' },
-    ]);
-    expect(write('metronome', 'all', 'all', 'metronome.tempo')).toEqual([
-      'tool',
-      122,
-      { tool: 'metronome' },
-    ]);
-    expect(write('music', 'preset', 'preset', 'core.music.a4')).toEqual([
-      'preset',
-      441,
-      { preset: 'x' },
-    ]);
-    expect(write('drone', 'preset', 'preset', 'core.music.a4')).toEqual([
-      'tool',
-      442,
-      { preset: 'x', tool: 'drone' },
-    ]);
+    expect(write('metronome', 'metronome.tempo')).toEqual(['tool', 121, { tool: 'metronome' }]);
+    expect(write('metronome', 'metronome.tempo', 'none')).toEqual(['app', 121, {}]);
+    expect(write('music', 'core.music.a4')).toEqual(['app', 441, {}]);
+    expect(write('drone', 'core.music.a4')).toEqual(['tool', 442, { tool: 'drone' }]);
   });
 
-  it('Tuner and Drone show A4, transposition and note naming at Preset X and All tools only', () => {
+  it('Tuner and Drone show A4, transposition and note naming as their own values', () => {
     const settings = appSettings();
     const shared = () => rows().filter((id) => id.startsWith('core.music.'));
-    for (const view of ['preset', 'all'] as const) {
-      render(settings, 'tuner', view);
-      expect(shared(), view).toEqual(MUSIC);
-      render(settings, 'drone', view);
-      expect(shared(), view).toEqual(MUSIC);
-    }
     for (const drawer of ['tuner', 'drone'] as const) {
       const onDrawer = vi.fn();
-      render(settings, drawer, 'preset', onDrawer);
-      pick('app');
-      expect(shared(), drawer).toEqual([]);
-      (document.querySelector('[data-testid="settings-link-music"]') as HTMLElement).click();
+      render(settings, drawer, 'all', onDrawer);
+      expect(shared(), drawer).toEqual(MUSIC);
+      (
+        document.querySelector('[data-testid="settings-only-here-music"] button') as HTMLElement
+      ).click();
       expect(onDrawer).toHaveBeenCalledWith('music');
-    }
-    for (const drawer of ['metronome'] as const) {
-      render(settings, drawer, 'preset');
+      // Without tools, writing them would change every tool: a link instead.
+      render(settings, drawer, 'none');
       expect(shared(), drawer).toEqual([]);
-      pick('app');
-      expect(document.querySelector('[data-testid="settings-link-music"]'), drawer).toBeNull();
+      expect(document.querySelector('[data-testid="settings-link-music"]')).not.toBeNull();
     }
+    render(settings, 'metronome');
+    expect(shared()).toEqual([]);
   });
 
   it('tools with hands-free actions show one row that opens the three switches at tool level', () => {
@@ -246,32 +178,29 @@ describe('scope selector (SPEC §13 D25)', () => {
     expect([...HANDSFREE_TOOLS]).toEqual(withActions);
     const settings = appSettings();
     for (const tool of toolIds) {
-      for (const view of ['preset', 'all'] as const) {
-        render(settings, tool as DrawerId, view);
-        // One row, the switches only behind its button (T42).
-        const hasRow = document.querySelector('[data-testid="handsfree-row-open"]') !== null;
-        expect(hasRow, `${tool} ${view} row`).toBe(withActions.includes(tool));
-        openHandsFreeRow();
-        const scope = JSON.stringify(view === 'preset' ? { preset: 'x', tool } : { tool });
-        const found = slots().filter((s) => s.startsWith('core.handsfree.'));
-        expect(found, `${tool} ${view}`).toEqual(
-          withActions.includes(tool) ? HANDSFREE.map((id) => `${id}@tool:${scope}`) : [],
-        );
-      }
-      render(settings, tool as DrawerId, 'preset');
-      pick('app');
-      expect(rows().filter((id) => id.startsWith('core.handsfree.'))).toEqual([]);
-      expect(document.querySelector('[data-testid="settings-link-handsfree"]') !== null).toBe(
-        withActions.includes(tool),
+      render(settings, tool as DrawerId);
+      // One row, the switches only behind its button (T42).
+      const hasRow = document.querySelector('[data-testid="handsfree-row-open"]') !== null;
+      expect(hasRow, `${tool} row`).toBe(withActions.includes(tool));
+      openHandsFreeRow();
+      const scope = JSON.stringify({ tool });
+      const found = slots().filter((s) => s.startsWith('core.handsfree.'));
+      expect(found, tool).toEqual(
+        withActions.includes(tool) ? HANDSFREE.map((id) => `${id}@tool:${scope}`) : [],
       );
     }
   });
 
-  it('the Hands-free row says "Same as everywhere" until a tool-level value exists (T42)', () => {
+  it('the Hands-free row says "Same as everywhere" until a tool-level value exists (T42)', async () => {
     const settings = appSettings();
     const status = () =>
       document.querySelector<HTMLElement>('[data-testid="handsfree-row-status"]')?.textContent;
-    render(settings, 'metronome', 'preset');
+    // A memory's value is not the tool's own value.
+    await settings.set('core.handsfree.keyboard', 'tool', false, {
+      preset: 'x',
+      tool: 'metronome',
+    });
+    render(settings, 'metronome');
     expect(status()).toBe('Same as everywhere');
     openHandsFreeRow();
     const box = row('core.handsfree.keyboard')?.querySelector<HTMLInputElement>('input');
@@ -279,30 +208,21 @@ describe('scope selector (SPEC §13 D25)', () => {
     if (!box) return;
     box.click();
     flushSync();
-    expect(settings.entries({ id: 'core.handsfree.keyboard' })).toEqual([
-      {
-        id: 'core.handsfree.keyboard',
-        level: 'tool',
-        scope: { preset: 'x', tool: 'metronome' },
-        value: false,
-      },
-    ]);
+    expect(settings.entries({ id: 'core.handsfree.keyboard' })).toContainEqual({
+      id: 'core.handsfree.keyboard',
+      level: 'tool',
+      scope: { tool: 'metronome' },
+      value: false,
+    });
     expect(status()).toBe('Set for this tool');
-    // The value of preset X's slot is not the value of the All tools slot.
-    render(settings, 'metronome', 'all');
-    expect(status()).toBe('Same as everywhere');
-    // Not offered at Whole app.
-    render(settings, 'metronome', 'preset');
-    pick('app');
-    expect(document.querySelector('[data-testid="drawer-handsfree"]')).toBeNull();
   });
 
-  it('the sleep row is app-wide in Display, whatever the scope', () => {
+  it('the sleep row is app-wide in Display', () => {
     const settings = appSettings();
-    render(settings, 'display', 'preset');
+    render(settings, 'display');
     expect(slots()).toEqual([
-      'core.theme@preset:{"preset":"x"}',
-      'core.textSize@preset:{"preset":"x"}',
+      'core.theme@app:{}',
+      'core.textSize@app:{}',
       'core.wakeLock.timeoutMinutes@app:{}',
     ]);
     const note = row('core.wakeLock.timeoutMinutes')?.querySelector(
@@ -313,10 +233,10 @@ describe('scope selector (SPEC §13 D25)', () => {
   });
 });
 
-describe('no capability of the old target select is lost (SPEC §13 D25)', () => {
+describe('every setting stays editable (SPEC §13 D25, D31)', () => {
   /**
    * Named exceptions: shared values not shown in a tool drawer because no code of that tool reads
-   * them, with the drawer where they stay editable (at app and preset level).
+   * them, with the drawer where they stay editable (at app level).
    */
   const EXCEPTIONS: [tool: string, ids: readonly string[], drawer: DrawerId][] = [
     ['metronome', MUSIC, 'music'],
@@ -324,21 +244,13 @@ describe('no capability of the old target select is lost (SPEC §13 D25)', () =>
   const isException = (tool: string | undefined, id: string) =>
     EXCEPTIONS.some(([t, ids]) => t === tool && ids.includes(id));
 
-  /** Every slot some drawer can write, in each view and each offered scope. */
+  /** Every slot some drawer can write. */
   function reachable(settings: SettingsApi): Set<string> {
     const found = new Set<string>();
-    for (const view of ['preset', 'all', 'launch'] as const) {
-      for (const drawer of DRAWER_IDS) {
-        render(settings, drawer, view);
-        const offered = [
-          ...document.querySelectorAll<HTMLInputElement>('[data-testid="settings-scope"] input'),
-        ].map((i) => i.value);
-        for (const value of offered.length > 0 ? offered : ['']) {
-          if (value) pick(value);
-          openHandsFreeRow();
-          for (const s of slots()) found.add(s);
-        }
-      }
+    for (const drawer of DRAWER_IDS) {
+      render(settings, drawer);
+      openHandsFreeRow();
+      for (const s of slots()) found.add(s);
     }
     close();
     return found;
@@ -346,10 +258,9 @@ describe('no capability of the old target select is lost (SPEC §13 D25)', () =>
 
   const targets: [string, SettingsTarget][] = [
     ['whole app', { kind: 'app' }],
-    ['preset X', { kind: 'preset', preset: 'x' }],
-    ...toolIds.flatMap((tool): [string, SettingsTarget][] => [
-      [`${tool} in preset X`, { kind: 'tool', tool, preset: 'x' }],
-      [`${tool} in All tools`, { kind: 'tool', tool }],
+    ...toolIds.map((tool): [string, SettingsTarget] => [
+      `${tool} in All tools`,
+      { kind: 'tool', tool },
     ]),
   ];
 
@@ -361,13 +272,10 @@ describe('no capability of the old target select is lost (SPEC §13 D25)', () =>
     for (const def of defsForTarget(settings.listDefs(), target, toolIds, pickers)) {
       const tool = target.kind === 'tool' ? target.tool : undefined;
       if (isException(tool, def.id)) continue;
+      // A tool's own setting is read only by that tool: its app-level value is not offered.
       const owner = def.id.split('.')[0] ?? '';
-      // A tool's own setting is read only by that tool: the old "preset X" target's value is
-      // now written in preset X's slot of that tool (same effect; old values: see below).
-      const slot =
-        target.kind === 'preset' && toolIds.includes(owner)
-          ? slotOf({ kind: 'tool', tool: owner, preset: target.preset })
-          : slotOf(target);
+      if (target.kind === 'app' && toolIds.includes(owner)) continue;
+      const slot = slotOf(target);
       if (!found.has(`${def.id}@${slot}`)) missing.push(`${def.id}@${slot}`);
     }
     expect(missing).toEqual([]);
@@ -390,73 +298,9 @@ describe('no capability of the old target select is lost (SPEC §13 D25)', () =>
 
   it.each(EXCEPTIONS)('exception: %s does not show %j; %s has them', (tool, ids, drawer) => {
     for (const id of ids) {
-      for (const target of [
-        { kind: 'tool', tool, preset: 'x' },
-        { kind: 'tool', tool },
-      ] as const) {
-        expect(found.has(`${id}@${slotOf(target)}`), id).toBe(false);
-      }
+      expect(found.has(`${id}@${slotOf({ kind: 'tool', tool })}`), id).toBe(false);
       expect(SETTINGS_MAP[drawer]).toContain(id);
       expect(found.has(`${id}@${slotOf({ kind: 'app' })}`), id).toBe(true);
-      expect(found.has(`${id}@${slotOf({ kind: 'preset', preset: 'x' })}`), id).toBe(true);
     }
-  });
-});
-
-describe('values stored at preset level by the old settings menu (SPEC §13 D25)', () => {
-  async function fixture() {
-    const settings = appSettings();
-    await settings.set('metronome.tempo', 'preset', 96, { preset: 'x' });
-    await settings.set('core.music.a4', 'preset', 445, { preset: 'x' });
-    return settings;
-  }
-  const sourceOf = (id: string) =>
-    row(id)?.querySelector('[data-testid="setting-source"]')?.textContent;
-  const button = (id: string, testId: string) =>
-    row(id)?.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
-
-  it('Metronome and Drone at Preset X show where the value comes from', async () => {
-    const settings = await fixture();
-    render(settings, 'metronome');
-    expect(sourceOf('metronome.tempo')).toBe('From preset X');
-    expect(row('metronome.tempo')?.querySelector('input')?.value).toBe('96');
-    render(settings, 'drone');
-    expect(sourceOf('core.music.a4')).toBe('From preset X');
-    expect(button('core.music.a4', 'setting-clear-preset')?.textContent).toBe(
-      'Clear the preset value',
-    );
-    expect(button('core.music.a4', 'setting-use-here')?.textContent).toBe('Use here');
-  });
-
-  it('"Clear the preset value" removes the preset-level entry', async () => {
-    const settings = await fixture();
-    const clear = vi.spyOn(settings, 'clear');
-    render(settings, 'drone');
-    button('core.music.a4', 'setting-clear-preset')?.click();
-    flushSync();
-    expect(clear).toHaveBeenCalledWith(expect.objectContaining({ id: 'core.music.a4' }), 'preset', {
-      preset: 'x',
-    });
-    expect(settings.entries({ id: 'core.music.a4' })).toEqual([]);
-    expect(sourceOf('core.music.a4')).toBeUndefined();
-  });
-
-  it('"Use here" writes the value at tool level', async () => {
-    const settings = await fixture();
-    render(settings, 'metronome');
-    button('metronome.tempo', 'setting-use-here')?.click();
-    flushSync();
-    expect(settings.entries({ id: 'metronome.tempo', level: 'tool' })).toEqual([
-      {
-        id: 'metronome.tempo',
-        level: 'tool',
-        scope: { preset: 'x', tool: 'metronome' },
-        value: 96,
-      },
-    ]);
-    expect(
-      document.querySelector('[data-setting="metronome.tempo"] [data-testid="setting-marker"]')
-        ?.textContent,
-    ).toBe('Changed here');
   });
 });

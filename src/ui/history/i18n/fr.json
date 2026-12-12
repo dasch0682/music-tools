@@ -1,8 +1,7 @@
 {
-  "history.open": "Fichier de réglages",
   "history.close": "Fermer",
   "history.file.title": "Fichier de réglages et historique",
-  "history.file.scope": "Un fichier de réglages contient uniquement vos réglages et préréglages. Jamais d'enregistrements ni d'autres données : utilisez une sauvegarde de données pour cela.",
+  "history.file.scope": "Un fichier de réglages contient uniquement vos réglages et vos mémoires.",
   "history.file.save.title": "Enregistrer un fichier de réglages",
   "history.file.save.hint": "Utilisez-le pour copier vos réglages et préréglages sur un autre appareil ou en garder une copie.",
   "history.file.save.button": "Enregistrer le fichier de réglages",

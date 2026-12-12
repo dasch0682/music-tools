@@ -55,8 +55,7 @@ export const TOOL_MUSIC: Readonly<Partial<Record<DrawerId, readonly string[]>>> 
 };
 
 /**
- * Tool drawers that also show one Hands-free row (the three switches behind a button, at Preset X
- * or All tools scope; SPEC §13 D28, T42): tools with hands-free actions (SPEC §8, §13 D25; `drawers.test.ts` checks it against the registry).
+ * Tool drawers that also show one Hands-free row (the three switches behind a button, in All tools; SPEC §13 D28, T42): tools with hands-free actions (SPEC §8, §13 D25; `drawers.test.ts` checks it against the registry).
  */
 export const HANDSFREE_TOOLS: readonly DrawerId[] = ['tuner', 'metronome', 'drone'];
 

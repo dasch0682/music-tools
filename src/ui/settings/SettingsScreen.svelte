@@ -9,17 +9,12 @@
 
   interface Props {
     settings: SettingsApi;
-    /**
-     * Tools of the current view: the open preset's tools, every tool in All tools, none on the
-     * launch screen. With `preset`, it tells the drawers which scopes to offer (SPEC §13 D25).
-     */
+    /** The tools shown (All tools, SPEC §13 D31). */
     tools: readonly { id: string; nameKey: string }[];
-    /** Current preset; omitted in "All tools" or on the launch screen. */
-    preset?: { id: string; name: string } | undefined;
     /** Storage drawer entries (SPEC §13 D29); each is left out when its handler is omitted. */
     onSettingsFile?: (() => void) | undefined;
     onHistory?: (() => void) | undefined;
-    /** Presets by id: named when "Use everywhere" would replace their own value. */
+    /** Memories (presets) by id: named when "Use everywhere" would replace their own value. */
     presets?: readonly { id: string; name: string }[];
     t: Translate;
     onClose: () => void;
@@ -38,7 +33,6 @@
   let {
     settings,
     tools,
-    preset,
     onSettingsFile,
     onHistory,
     presets = [],
@@ -61,7 +55,7 @@
   });
   const summary = (id: DrawerId) => {
     void version;
-    return drawerSummary(id, { settings, t, preset: preset?.id, pickers });
+    return drawerSummary(id, { settings, t, pickers });
   };
 
   let dialog: HTMLElement | undefined = $state();
@@ -115,7 +109,6 @@
           {focusId}
           {settings}
           {tools}
-          {preset}
           {onSettingsFile}
           {onHistory}
           {onDrawer}

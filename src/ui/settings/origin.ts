@@ -1,5 +1,5 @@
 import { isValidValue, type SettingDef, type SettingsApi } from '../../core/settings';
-import { targetLevel, type SettingsTarget } from './select';
+import type { SettingsTarget } from './select';
 
 /**
  * Where a row's value falls back to when its own value at the drawer's scope is cleared
@@ -7,7 +7,7 @@ import { targetLevel, type SettingsTarget } from './select';
  */
 export interface Fallback {
   value: unknown;
-  source: 'preset' | 'app' | 'default';
+  source: 'app' | 'default';
 }
 
 export function fallbackOf(
@@ -16,12 +16,6 @@ export function fallbackOf(
   target: SettingsTarget,
 ): Fallback {
   const entries = settings.entries({ id: def.id }).filter((e) => isValidValue(def, e.value));
-  if (target.kind === 'tool' && target.preset !== undefined) {
-    const own = entries.find(
-      (e) => e.level === 'preset' && e.scope.preset === target.preset && e.scope.tool === undefined,
-    );
-    if (own) return { value: own.value, source: 'preset' };
-  }
   if (target.kind !== 'app') {
     const app = entries.find((e) => e.level === 'app');
     if (app) return { value: app.value, source: 'app' };
@@ -29,7 +23,10 @@ export function fallbackOf(
   return { value: def.default, source: 'default' };
 }
 
-/** What "Use everywhere" would replace: the presets and "All tools" that hold their own value. */
+/**
+ * What "Use everywhere" would replace: the memories (stored as presets, SPEC §13 D31) and "All
+ * tools" that hold their own value.
+ */
 export interface Replaced {
   presets: string[];
   allTools: boolean;
@@ -48,20 +45,18 @@ export function replacedBySetForAll(settings: SettingsApi, def: SettingDef): Rep
 }
 
 /**
- * Tools that hold their own value of a shared setting in the drawer's scope (Notes and tuning,
- * Hands-free): Whole app → their "All tools" values; Preset X → their values in preset X.
+ * Tools that hold their own "All tools" value of a shared setting shown at app level (Notes and
+ * tuning, Hands-free).
  */
 export function toolsWithOwnValue(
   settings: SettingsApi,
   def: SettingDef,
   target: SettingsTarget,
 ): string[] {
-  if (target.kind === 'tool' || targetLevel(target) === 'piece') return [];
+  if (target.kind === 'tool') return [];
   const tools: string[] = [];
   for (const e of settings.entries({ id: def.id, level: 'tool' })) {
-    const inScope =
-      target.kind === 'preset' ? e.scope.preset === target.preset : e.scope.preset === undefined;
-    if (inScope && e.scope.tool !== undefined && !tools.includes(e.scope.tool))
+    if (e.scope.preset === undefined && e.scope.tool !== undefined && !tools.includes(e.scope.tool))
       tools.push(e.scope.tool);
   }
   return tools;

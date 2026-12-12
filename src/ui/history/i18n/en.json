@@ -1,8 +1,7 @@
 {
-  "history.open": "Settings file",
   "history.close": "Close",
   "history.file.title": "Settings file and history",
-  "history.file.scope": "A settings file holds your settings and presets only. It never holds recordings or other data: use a data backup for those.",
+  "history.file.scope": "A settings file holds your settings and memories only.",
   "history.file.save.title": "Save a settings file",
   "history.file.save.hint": "Use it to copy your settings and presets to another device or keep a copy.",
   "history.file.save.button": "Save settings file",

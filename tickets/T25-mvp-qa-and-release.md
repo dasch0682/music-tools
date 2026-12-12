@@ -4,7 +4,7 @@ Issue: #25 · Labels: `scope:mvp`, `phase:2`, `tool:core`
 
 **Goal:** Ship the first release.
 
-**Blocked by:** T03 (#3), T08 (#8), T10 (#9), T14 (#13), T16 (#15), T17 (#16), T21 (#20), T27 (#62)
+**Blocked by:** T03 (#3), T10 (#9), T14 (#13), T16 (#15), T17 (#16), T21 (#20), T27 (#62)
 
 **Blocks:** none
 

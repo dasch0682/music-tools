@@ -1,7 +1,6 @@
 import { Blob as NodeBlob } from 'node:buffer';
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
-import { hashChunked, isContentId, type Hasher } from './contentId';
 import { MIGRATIONS, openStorage, setMigrationClock, type Migration } from './idb';
 
 const fresh = () => ({ indexedDB: new IDBFactory() });
@@ -12,13 +11,13 @@ const nodeBlob = (text: string, type = '') => new NodeBlob([text], { type }) as 
 async function v1WithBlobs(factory: IDBFactory, blobs: Array<{ id: string; blob: Blob }>) {
   const v1 = await openStorage({ indexedDB: factory, migrations: MIGRATIONS.slice(0, 1) });
   expect(v1.schemaVersion).toBe(1);
-  await v1.put('takes', { id: 'old-take', audioId: 'rec-1' } as never);
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
     const r = factory.open('mustrain', 1);
     r.onsuccess = () => resolve(r.result);
     r.onerror = () => reject(r.error);
   });
-  const tx = db.transaction('blobs', 'readwrite');
+  const tx = db.transaction(['blobs', 'takes'], 'readwrite');
+  tx.objectStore('takes').put({ id: 'old-take', audioId: 'rec-1' });
   for (const b of blobs) {
     tx.objectStore('blobs').put({
       id: b.id,
@@ -36,64 +35,40 @@ describe('IndexedDB storage (fake-indexeddb)', () => {
     expect(st.schemaVersion).toBe(3);
   });
 
-  it('upgrades T05 audio blobs to content ids through the layout version (v1 → v2)', async () => {
+  it('keeps T05 audio blobs and old items through the layout upgrades (v1 → v3)', async () => {
     const factory = new IDBFactory();
-    await v1WithBlobs(factory, [
-      { id: 'rec-1', blob: nodeBlob('first recording') },
-      { id: 'rec-2', blob: nodeBlob('first recording') }, // same bytes: stored once afterwards
-      { id: 'rec-3', blob: nodeBlob('another one') },
-    ]);
+    await v1WithBlobs(factory, [{ id: 'rec-1', blob: nodeBlob('first recording') }]);
     setMigrationClock(() => 42);
     const st = await openStorage({ indexedDB: factory });
     setMigrationClock(Date.now);
     expect(st.schemaVersion).toBe(3);
-    await st.whenSettled();
-    const all = await st.listData();
-    expect(all).toHaveLength(2);
-    expect(all.every((d) => isContentId(d.id) && !d.temporary)).toBe(true);
-    const first = await hashChunked(nodeBlob('first recording'));
-    expect(await st.finalId('rec-1')).toBe(first);
-    expect(await st.finalId('rec-2')).toBe(first);
-    expect(await (await st.getData('rec-3'))?.blob.text()).toBe('another one');
-    expect(await st.dataInfo('rec-1')).toMatchObject({ mimeType: 'audio/webm', unusedSince: 42 });
-    // Items are kept as they were.
-    expect(await st.get('takes', 'old-take')).toEqual({ id: 'old-take', audioId: 'rec-1' });
-  });
-
-  it('finishes reconciling temporary data left from an earlier session', async () => {
-    const factory = new IDBFactory();
-    const never: Hasher = () => new Promise(() => undefined); // the app closed while hashing
-    const first = await openStorage({ indexedDB: factory, hasher: never });
-    const tmp = await first.putData(nodeBlob('unfinished'));
-    await first.put('takes', { id: 't1', dataRefs: { audio: tmp } });
-    const second = await openStorage({ indexedDB: factory });
-    await second.whenSettled();
-    const fin = await hashChunked(nodeBlob('unfinished'));
-    expect((await second.listData()).map((d) => d.id)).toEqual([fin]);
-    expect((await second.get('takes', 't1'))?.dataRefs).toEqual({ audio: fin });
-    expect(await second.finalId(tmp)).toBe(fin);
-  });
-
-  it('persists data, pointers and aliases across reopening', async () => {
-    const factory = new IDBFactory();
-    const a = await openStorage({ indexedDB: factory });
-    const tmp = await a.putData(nodeBlob('kept', 'audio/ogg'));
-    const fin = await a.finalId(tmp);
-    await a.put('tracks', { id: 'k1', dataRefs: { audio: fin } });
-    const b = await openStorage({ indexedDB: factory });
-    expect(await b.dataInfo(tmp)).toMatchObject({ id: fin, used: true, mimeType: 'audio/ogg' });
-    expect(await b.pointersTo(fin)).toEqual([{ store: 'tracks', itemId: 'k1', slot: 'audio' }]);
+    // Nothing reads them since D30, but the bytes and the old take are still there.
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const r = factory.open('mustrain');
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+    });
+    const tx = db.transaction(['data', 'dataBytes', 'takes']);
+    const get = <T>(store: string, key: string) =>
+      new Promise<T>((resolve) => {
+        const r = tx.objectStore(store).get(key);
+        r.onsuccess = () => resolve(r.result as T);
+      });
+    expect(await get('data', 'rec-1')).toMatchObject({ mimeType: 'audio/webm', unusedSince: 42 });
+    expect(await get<{ blob: Blob }>('dataBytes', 'legacy-rec-1')).toBeDefined();
+    expect(await get('takes', 'old-take')).toEqual({ id: 'old-take', audioId: 'rec-1' });
+    db.close();
   });
 
   it('stores, lists, filters by pieceId and deletes items', async () => {
     const st = await openStorage(fresh());
-    await st.put('takes', { id: 't1', pieceId: 'p1' });
-    await st.put('takes', { id: 't2' });
-    expect(await st.get('takes', 't1')).toEqual({ id: 't1', pieceId: 'p1' });
-    expect(await st.list('takes')).toHaveLength(2);
-    expect((await st.list('takes', { pieceId: 'p1' })).map((i) => i.id)).toEqual(['t1']);
-    await st.delete('takes', 't1');
-    expect(await st.get('takes', 't1')).toBeUndefined();
+    await st.put('settings', { id: 't1', pieceId: 'p1' });
+    await st.put('settings', { id: 't2' });
+    expect(await st.get('settings', 't1')).toEqual({ id: 't1', pieceId: 'p1' });
+    expect(await st.list('settings')).toHaveLength(2);
+    expect((await st.list('settings', { pieceId: 'p1' })).map((i) => i.id)).toEqual(['t1']);
+    await st.delete('settings', 't1');
+    expect(await st.get('settings', 't1')).toBeUndefined();
   });
 
   it('persists across reopening the database', async () => {
@@ -105,15 +80,15 @@ describe('IndexedDB storage (fake-indexeddb)', () => {
 
   it('applies bulk writes across stores', async () => {
     const st = await openStorage(fresh());
-    await st.put('tracks', { id: 'x' });
+    await st.put('history', { id: 'x' });
     await st.bulk([
       { op: 'put', store: 'presets', item: { id: 'a' } },
       { op: 'put', store: 'settings', item: { id: 'b' } },
-      { op: 'delete', store: 'tracks', id: 'x' },
+      { op: 'delete', store: 'history', id: 'x' },
     ]);
     expect(await st.get('presets', 'a')).toBeDefined();
     expect(await st.get('settings', 'b')).toBeDefined();
-    expect(await st.get('tracks', 'x')).toBeUndefined();
+    expect(await st.get('history', 'x')).toBeUndefined();
   });
 
   it('bulk is all or none', async () => {
@@ -152,7 +127,6 @@ describe('IndexedDB storage (fake-indexeddb)', () => {
     expect(v2.schemaVersion).toBe(2);
     await v2.put('settings', { id: 's1' });
     await v2.put('presets', { id: 'p1' });
-    await v2.put('takes', { id: 't1' });
     // Opening with the history store missing cannot work: it does not exist yet at v2.
     await expect(v2.put('history', { id: 'h1' })).rejects.toBeDefined();
 
@@ -160,18 +134,9 @@ describe('IndexedDB storage (fake-indexeddb)', () => {
     expect(v3.schemaVersion).toBe(3);
     expect((await v3.list('settings')).map((i) => i.id)).toEqual(['s1']);
     expect((await v3.list('presets')).map((i) => i.id)).toEqual(['p1']);
-    expect((await v3.list('takes')).map((i) => i.id)).toEqual(['t1']);
     expect(await v3.list('history')).toEqual([]);
     await v3.put('history', { id: 'h1' });
     expect((await v3.list('history')).map((i) => i.id)).toEqual(['h1']);
-  });
-
-  it('keeps history out of the data space (SPEC §13 D11)', async () => {
-    const st = await openStorage(fresh());
-    const before = await st.dataSpace();
-    await st.put('history', { id: 'h1', entries: new Array(500).fill({ id: 'x' }) } as never);
-    expect(await st.dataSpace()).toEqual(before);
-    expect(await st.listData()).toEqual([]);
   });
 
   it('requests persistent storage and reports quota/usage', async () => {

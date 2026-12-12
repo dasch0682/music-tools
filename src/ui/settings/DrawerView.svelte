@@ -9,23 +9,14 @@
   import { isListed } from './select';
   import { focusTarget } from './route';
   import { UNITS, type DrawerId } from './drawers';
-  import {
-    defaultScope,
-    drawerRows,
-    hasScopeSelector,
-    isToolDrawer,
-    scopeChoices,
-    scopeTarget,
-    type ScopeChoice,
-  } from './scope';
+  import { drawerRows, drawerScope, hasScope, isToolDrawer, scopeTarget } from './scope';
   import type { Pickers } from './pickers';
 
   interface Props {
     drawer: DrawerId;
     settings: SettingsApi;
-    /** Tools of the current view (none on the launch screen). */
+    /** The tools shown (All tools, SPEC §13 D31). */
     tools: readonly { id: string; nameKey: string }[];
-    preset?: { id: string; name: string } | undefined;
     /** Storage drawer entries (SPEC §13 D29): settings file and history. */
     onSettingsFile?: (() => void) | undefined;
     onHistory?: (() => void) | undefined;
@@ -33,7 +24,7 @@
     onDrawer?: ((id: DrawerId) => void) | undefined;
     /** Opens the hands-free help of the current tool (pedal key mapping); no link when omitted. */
     onHandsFreeHelp?: (() => void) | undefined;
-    /** Presets by id: named in the "Use everywhere" confirmation. */
+    /** Memories (presets) by id: named in the "Use everywhere" confirmation. */
     presets?: readonly { id: string; name: string }[];
     t: Translate;
     pickers: Pickers;
@@ -44,7 +35,6 @@
     drawer,
     settings,
     tools,
-    preset,
     onSettingsFile,
     onHistory,
     onDrawer,
@@ -102,12 +92,9 @@
     };
   });
 
-  // The scope selector (SPEC §13 D25): `app`, `preset` or `all`; the view's scope first.
-  const view = $derived({ preset: preset?.id, tools: tools.map((tool) => tool.id) });
-  const choices = $derived(scopeChoices(drawer, view));
-  // svelte-ignore state_referenced_locally
-  let choice: ScopeChoice = $state(defaultScope(drawer, view));
-  const target = $derived(scopeTarget(drawer, choice, preset?.id));
+  // One scope per drawer since D31: a tool drawer writes All tools, a common drawer the whole app.
+  const choice = $derived(drawerScope(drawer, tools.length > 0));
+  const target = $derived(scopeTarget(drawer, choice));
   const rows = $derived(
     drawerRows(
       drawer,
@@ -115,23 +102,12 @@
       settings.listDefs().filter((d) => isListed(d, pickers)),
     ),
   );
-  const presetName = $derived(preset?.name);
-  const scopeLabel = (c: ScopeChoice) =>
-    c === 'app'
-      ? t('settings.scope.app')
-      : c === 'preset'
-        ? t('settings.scope.preset', { name: preset?.name ?? '' })
-        : t('settings.scope.all');
   const hint = $derived(
-    choice === 'app'
-      ? isToolDrawer(drawer)
+    choice === 'all'
+      ? 'settings.hint.toolInAll'
+      : isToolDrawer(drawer)
         ? 'settings.hint.toolApp'
-        : 'settings.hint.app'
-      : choice === 'all'
-        ? 'settings.hint.toolInAll'
-        : isToolDrawer(drawer)
-          ? 'settings.hint.toolInPreset'
-          : 'settings.hint.preset',
+        : 'settings.hint.app',
   );
   const theTool = (id: string) => {
     const key = `settings.the.${id}`;
@@ -141,29 +117,7 @@
   const appWideNote = $derived(t('settings.appWide'));
 </script>
 
-{#if hasScopeSelector(drawer) && choices.length > 1}
-  <p class="scope-label" id="settings-scope-label">{t('settings.scope')}</p>
-  <div
-    class="scope"
-    role="radiogroup"
-    aria-labelledby="settings-scope-label"
-    data-testid="settings-scope"
-  >
-    {#each choices as c (c)}
-      <label class="choice">
-        <input
-          type="radio"
-          name="settings-scope"
-          value={c}
-          data-testid={`scope-${c}`}
-          bind:group={choice}
-        />
-        <span>{scopeLabel(c)}</span>
-      </label>
-    {/each}
-  </div>
-  <p class="hint" data-testid="settings-hint">{t(hint)}</p>
-{:else if hasScopeSelector(drawer)}
+{#if hasScope(drawer)}
   <p class="hint" data-testid="settings-hint">{t(hint)}</p>
 {:else}
   <p class="hint" data-testid="settings-app-wide">{appWideNote}</p>
@@ -188,7 +142,6 @@
             {settings}
             defs={rows.own}
             {target}
-            {presetName}
             {presets}
             {tools}
             {onDrawer}
@@ -211,7 +164,6 @@
             {settings}
             defs={rows.music}
             {target}
-            {presetName}
             {presets}
             {tools}
             {onDrawer}
@@ -226,7 +178,6 @@
           defs={rows.handsfree}
           {target}
           toolName={t(tools.find((x) => x.id === drawer)?.nameKey ?? `${drawer}.name`)}
-          {presetName}
           {presets}
           {tools}
           {onDrawer}
@@ -254,7 +205,6 @@
             {settings}
             defs={rows.features}
             {target}
-            {presetName}
             {presets}
             {tools}
             {onDrawer}
@@ -268,7 +218,6 @@
         {settings}
         defs={rows.own}
         {target}
-        {presetName}
         {presets}
         {tools}
         {onDrawer}
@@ -286,7 +235,7 @@
         {t}
         {pickers}
         units={UNITS}
-        note={hasScopeSelector(drawer) ? appWideNote : undefined}
+        note={hasScope(drawer) ? appWideNote : undefined}
       />
     {/if}
   {/key}
@@ -325,42 +274,6 @@
   .pedal-link:focus-visible {
     outline: 2px solid var(--shell-accent);
     outline-offset: 2px;
-  }
-  .scope-label {
-    margin: 0;
-  }
-  .scope {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-  .choice {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 44px;
-    min-width: 2.75rem;
-    box-sizing: border-box;
-    padding: 0 0.75rem;
-    border: 1px solid var(--shell-border);
-    border-radius: 0.5rem;
-    background: var(--shell-bg);
-    cursor: pointer;
-  }
-  .choice:has(input:checked) {
-    border-color: var(--shell-accent);
-    border-width: 2px;
-    font-weight: 600;
-  }
-  .choice:has(input:focus-visible) {
-    outline: 2px solid var(--shell-accent);
-    outline-offset: 1px;
-  }
-  .choice input {
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    margin: 0;
   }
   button {
     min-height: 44px;

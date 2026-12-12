@@ -106,24 +106,16 @@ describe('settings history: safety snapshots', () => {
     expect(items.some((i) => i.id === kept.id)).toBe(true);
   });
 
-  it('snapshots hold settings and presets only, never data, and are not counted as data', async () => {
+  it('snapshots hold settings and presets only', async () => {
     const r = await rig();
-    await r.storage.put('takes', { id: 't1' });
-    await r.storage.putData(new Blob(['audio bytes'], { type: 'audio/webm' }));
-    await r.storage.whenSettled();
-    const before = await r.storage.dataSpace();
     for (let i = 0; i < 4; i++) await r.history.snapshot('import');
     await r.history.keep(loaded(r, [app(3)]), { name: 'N' });
-    const after = await r.storage.dataSpace();
-    expect(after).toEqual(before);
-    expect(await r.storage.listData()).toHaveLength(1);
     for (const rec of await r.storage.list<StoredItem & Record<string, unknown>>('history')) {
       expect(
         Object.keys(rec)
-          .filter((k) => !['dataRefs', 'pieceId'].includes(k))
+          .filter((k) => k !== 'pieceId')
           .sort(),
       ).toEqual(expect.arrayContaining(['entries', 'presets', 'schemaVersion', 'appVersion']));
-      expect(rec.dataRefs).toBeUndefined();
     }
   });
 });
@@ -189,15 +181,6 @@ describe('settings history: accept as is', () => {
     await expect(r.history.accept(loaded(r, [app(9)]))).rejects.toMatchObject({ code: 'save' });
     expect(r.settings.get('a.n')).toBe(5);
     expect(r.history.list()).toEqual([]);
-  });
-
-  it('never touches data', async () => {
-    const r = await rig();
-    await r.storage.put('takes', { id: 't1' });
-    const id = await r.storage.finalId(await r.storage.putData(new Blob(['x'])));
-    await r.history.accept(loaded(r, [app(9)]));
-    expect((await r.storage.list('takes')).map((i) => i.id)).toEqual(['t1']);
-    expect((await r.storage.listData()).map((d) => d.id)).toEqual([id]);
   });
 });
 
