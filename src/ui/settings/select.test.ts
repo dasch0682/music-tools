@@ -58,12 +58,7 @@ describe('settings menu selection', () => {
 
   it('maps targets to cascade level and scope', () => {
     expect([targetLevel({ kind: 'app' }), targetScope({ kind: 'app' })]).toEqual(['app', {}]);
-    expect(targetScope({ kind: 'preset', preset: 'p1' })).toEqual({ preset: 'p1' });
     expect(targetScope({ kind: 'tool', tool: 'tuner' })).toEqual({ tool: 'tuner' });
-    expect(targetScope({ kind: 'tool', tool: 'tuner', preset: 'p1' })).toEqual({
-      preset: 'p1',
-      tool: 'tuner',
-    });
   });
 
   it('counts the values "set for all" would clear, never pieces', async () => {
@@ -75,7 +70,6 @@ describe('settings menu selection', () => {
     await s.set(num, 'tool', 442, { tool: 'tuner' });
     await s.set(num, 'piece', 443, { piece: 'pc' });
     expect(overridesBelow(s, num, { kind: 'app' })).toBe(4);
-    expect(overridesBelow(s, num, { kind: 'preset', preset: 'p1' })).toBe(1);
     expect(overridesBelow(s, num, { kind: 'tool', tool: 'tuner' })).toBe(0);
   });
 

@@ -19,11 +19,11 @@ describe('translate', () => {
   });
   it('merges every key file into EN, ES and FR tables', () => {
     for (const code of ['en', 'es', 'fr']) {
-      expect(allTables[code]?.['shell.launch.allTools']).toBeTruthy();
+      expect(allTables[code]?.['shell.tabs.label']).toBeTruthy();
       expect(allTables[code]?.['core.pwa.update.later']).toBeTruthy();
       expect(allTables[code]?.['language.firstLaunch.next']).toBeTruthy();
     }
-    expect(allTables['fr']?.['shell.launch.toolCount.other']).toBe('{count} outils');
+    expect(allTables['fr']?.['shell.tabs.label']).toBe('Outils');
   });
 });
 

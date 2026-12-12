@@ -1,4 +1,4 @@
-/** One-line summaries of the home rows: current values in the current view's scope (D23). */
+/** One-line summaries of the home rows: current values in All tools (D23, D31). */
 import type { Translate } from '../../core/i18n';
 import { APP_VERSION } from '../../core/schema/version';
 import type { SettingScope, SettingsApi } from '../../core/settings';
@@ -8,17 +8,12 @@ import type { Pickers } from './pickers';
 export interface SummaryInput {
   settings: SettingsApi;
   t: Translate;
-  /** Current preset; omitted in "All tools" or on the launch screen. */
-  preset?: string | undefined;
   pickers?: Pickers;
 }
 
 export function drawerSummary(drawer: DrawerId, input: SummaryInput): string {
-  const { settings, t, preset, pickers = {} } = input;
-  const scope: SettingScope = {
-    ...(preset === undefined ? {} : { preset }),
-    ...(TOOL_DRAWERS.includes(drawer) ? { tool: drawer } : {}),
-  };
+  const { settings, t, pickers = {} } = input;
+  const scope: SettingScope = TOOL_DRAWERS.includes(drawer) ? { tool: drawer } : {};
   /** `text` of the current value, or nothing when the setting is not registered. */
   const part = (id: string, text: (value: unknown) => string): string[] =>
     settings.getDef(id) ? [text(settings.get(id, scope))] : [];

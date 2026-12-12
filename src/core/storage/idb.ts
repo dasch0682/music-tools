@@ -1,23 +1,26 @@
-import { isContentId, type Hasher } from './contentId';
-import { createStorageApi, type DataRecord, type DataTx, type PointerRecord } from './data';
-import { createWorkerHasher } from './hasher';
-import type { StorageApi, StorageEstimate, StoredItem, StoreName } from './types';
+import type { StorageApi, StorageEstimate, StorageOp, StoredItem, StoreName } from './types';
 
 /** Name of the IndexedDB database. */
 export const DB_NAME = 'mustrain';
 /** T05 layout only: audio blobs (`{ id, blob, meta }`); moved to the data stores by v2. */
 const LEGACY_BLOB_STORE = 'blobs';
-/** Item stores created by the v1 migration. Frozen: later stores get their own migration. */
-const V1_ITEM_STORES: readonly StoreName[] = ['settings', 'presets', 'takes', 'tracks'];
+/**
+ * Item stores created by the v1 migration. Frozen: later stores get their own migration.
+ * `takes` and `tracks` (Recorder, Looper; removed by SPEC §13 D30) are kept as they are.
+ */
+const V1_ITEM_STORES = ['settings', 'presets', 'takes', 'tracks'] as const;
 /** Settings history (v3, T27). */
 const HISTORY: StoreName = 'history';
-const ITEM_STORES: readonly StoreName[] = [...V1_ITEM_STORES, HISTORY];
-/** Data stores (v2): records, bytes, pointers, temporary-id aliases. */
+/**
+ * Data stores (v2): records, bytes, pointers, temporary-id aliases. Audio of the removed
+ * Recorder and Looper is kept there untouched; nothing reads it since D30.
+ */
 const DATA = 'data';
 const BYTES = 'dataBytes';
 const POINTERS = 'dataPointers';
 const ALIASES = 'dataAliases';
-const ALL_STORES = [...ITEM_STORES, DATA, BYTES, POINTERS, ALIASES];
+/** Content ids of the v2 data layout (`c1-<size>-<sha256 base64url>`). */
+const CONTENT_ID = /^c1-(0|[1-9][0-9]*)-[A-Za-z0-9_-]{43}$/;
 
 /**
  * One migration upgrades the database from version `n - 1` to `n`
@@ -64,10 +67,10 @@ export const MIGRATIONS: readonly Migration[] = [
       const at = migrationNow();
       for (const r of old.result as LegacyBlob[]) {
         // An old id that happens to look like a content id must not skip hashing.
-        const id = isContentId(r.id) ? `legacy-${r.id}` : r.id;
+        const id = CONTENT_ID.test(r.id) ? `legacy-${r.id}` : r.id;
         const blobKey = `legacy-${r.id}`;
         tx.objectStore(BYTES).put({ key: blobKey, blob: r.blob });
-        const record: DataRecord = {
+        const record = {
           id,
           blobKey,
           mimeType: r.meta?.mimeType ?? r.blob.type ?? '',
@@ -95,10 +98,6 @@ export interface IdbDeps {
   storageManager?: Pick<StorageManager, 'persist' | 'estimate'>;
   name?: string;
   migrations?: readonly Migration[];
-  /** Computes content ids. Default: background worker (in-thread fallback). */
-  hasher?: Hasher;
-  /** Clock (ms since epoch). */
-  now?: () => number;
 }
 
 const req = <T>(r: IDBRequest<T>): Promise<T> =>
@@ -129,40 +128,9 @@ function open(deps: IdbDeps): Promise<IDBDatabase> {
   });
 }
 
-/** Data-store access inside one IndexedDB transaction. */
-function txOf(tx: IDBTransaction): DataTx {
-  const os = (name: string) => tx.objectStore(name);
-  return {
-    getItem: async (store, id) => (await req(os(store).get(id))) as StoredItem | undefined,
-    putItem: async (store, item) => void (await req(os(store).put(item))),
-    deleteItem: async (store, id) => void (await req(os(store).delete(id))),
-    listItems: async (store, pieceId) =>
-      (await req(
-        pieceId === undefined ? os(store).getAll() : os(store).index('pieceId').getAll(pieceId),
-      )) as StoredItem[],
-    getRecord: async (id) => (await req(os(DATA).get(id))) as DataRecord | undefined,
-    putRecord: async (r) => void (await req(os(DATA).put(r))),
-    deleteRecord: async (id) => void (await req(os(DATA).delete(id))),
-    allRecords: async () => (await req(os(DATA).getAll())) as DataRecord[],
-    getBlob: async (key) => ((await req(os(BYTES).get(key))) as { blob: Blob } | undefined)?.blob,
-    putBlob: async (key, blob) => void (await req(os(BYTES).put({ key, blob }))),
-    deleteBlob: async (key) => void (await req(os(BYTES).delete(key))),
-    pointersOf: async (id) =>
-      (await req(os(POINTERS).index('dataId').getAll(id))) as PointerRecord[],
-    allPointers: async () => (await req(os(POINTERS).getAll())) as PointerRecord[],
-    putPointer: async (p) => void (await req(os(POINTERS).put(p))),
-    deletePointer: async (key) => void (await req(os(POINTERS).delete(key))),
-    getAlias: async (id) => ((await req(os(ALIASES).get(id))) as { to: string } | undefined)?.to,
-    putAlias: async (id, to) => void (await req(os(ALIASES).put({ id, to }))),
-    aliasesTo: async (to) =>
-      ((await req(os(ALIASES).index('to').getAllKeys(to))) as IDBValidKey[]).map(String),
-    deleteAlias: async (id) => void (await req(os(ALIASES).delete(id))),
-  };
-}
-
 /**
  * Real storage layer on IndexedDB. Resolves after the schema is upgraded to the latest
- * version. Same contract as the stub (`StorageApi`); the rules live in `data.ts`.
+ * version. Same contract as the stub (`StorageApi`).
  */
 export async function openStorage(
   deps: IdbDeps = { indexedDB, storageManager: globalThis.navigator?.storage },
@@ -171,17 +139,23 @@ export async function openStorage(
   // Another tab upgrading the schema must not stay blocked by this connection.
   db.onversionchange = () => db.close();
   const sm = deps.storageManager;
-  // Every transaction covers every store (items and data change together); tests may pass
-  // migrations that create only some of them.
-  const stores = ALL_STORES.filter((n) => db.objectStoreNames.contains(n));
 
-  const run = async <T>(mode: IDBTransactionMode, fn: (tx: DataTx) => Promise<T>): Promise<T> => {
-    const tx = db.transaction(stores, mode);
+  const read = async <T>(store: StoreName, fn: (os: IDBObjectStore) => IDBRequest): Promise<T> => {
+    const tx = db.transaction(store, 'readonly');
+    return (await req(fn(tx.objectStore(store)))) as T;
+  };
+
+  /** All or none: one transaction over the stores the writes touch. */
+  const write = async (ops: readonly StorageOp[]): Promise<void> => {
+    if (ops.length === 0) return;
+    const tx = db.transaction([...new Set(ops.map((o) => o.store))], 'readwrite');
     const finished = done(tx);
-    let result: T;
     try {
-      // Only IndexedDB requests are awaited inside, so the transaction stays active.
-      result = await fn(txOf(tx));
+      for (const o of ops) {
+        const os = tx.objectStore(o.store);
+        if (o.op === 'put') os.put(o.item);
+        else os.delete(o.id);
+      }
     } catch (e) {
       try {
         tx.abort();
@@ -192,38 +166,38 @@ export async function openStorage(
       throw e;
     }
     await finished;
-    return result;
   };
 
-  return createStorageApi(
-    {
-      schemaVersion: db.version,
-      read: (fn) => run('readonly', fn),
-      write: (fn) => run('readwrite', fn),
-      requestPersistent: async () => {
-        if (!sm?.persist) return false;
-        try {
-          return await sm.persist();
-        } catch {
-          return false;
-        }
-      },
-      estimate: async (): Promise<StorageEstimate> => {
-        if (!sm?.estimate) return {};
-        try {
-          const { usage, quota } = await sm.estimate();
-          return {
-            ...(usage !== undefined && { usage }),
-            ...(quota !== undefined && { quota }),
-          };
-        } catch {
-          return {};
-        }
-      },
+  return {
+    schemaVersion: db.version,
+    get: <T extends StoredItem>(store: StoreName, id: string) =>
+      read<T | undefined>(store, (os) => os.get(id)),
+    put: (store, item) => write([{ op: 'put', store, item }]),
+    delete: (store, id) => write([{ op: 'delete', store, id }]),
+    list: <T extends StoredItem>(store: StoreName, filter: { pieceId?: string } = {}) =>
+      read<T[]>(store, (os) =>
+        filter.pieceId === undefined ? os.getAll() : os.index('pieceId').getAll(filter.pieceId),
+      ),
+    bulk: write,
+    requestPersistent: async () => {
+      if (!sm?.persist) return false;
+      try {
+        return await sm.persist();
+      } catch {
+        return false;
+      }
     },
-    {
-      hasher: deps.hasher ?? createWorkerHasher(),
-      ...(deps.now && { now: deps.now }),
+    estimate: async (): Promise<StorageEstimate> => {
+      if (!sm?.estimate) return {};
+      try {
+        const { usage, quota } = await sm.estimate();
+        return {
+          ...(usage !== undefined && { usage }),
+          ...(quota !== undefined && { quota }),
+        };
+      } catch {
+        return {};
+      }
     },
-  );
+  };
 }

@@ -1,6 +1,0 @@
-{
-  "core.storage.maxDataMb": "Espace maximal pour les données",
-  "core.storage.maxFileMb": "Taille maximale par fichier et par import",
-  "core.storage.hint.maxDataMb": "À la limite, les nouveaux enregistrements sont refusés. Rien n’est supprimé automatiquement.",
-  "core.storage.hint.maxFileMb": "Les fichiers plus gros ne sont ni stockés ni importés."
-}

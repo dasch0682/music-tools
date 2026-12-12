@@ -20,11 +20,9 @@
     units?: Readonly<Record<string, string>>;
     /** Setting id → i18n key of the hint under a row (settings without `hintKey`). */
     hints?: Readonly<Record<string, string>>;
-    /** Name of the open preset: a tool row at "Preset X" whose value is stored at preset level. */
-    presetName?: string | undefined;
     /** Note shown on every row (e.g. "Applies to the whole app", SPEC §13 D25). */
     note?: string | undefined;
-    /** Presets by id, to name the ones "Use everywhere" would replace. */
+    /** Memories (presets) by id, to name the ones "Use everywhere" would replace. */
     presets?: readonly { id: string; name: string }[];
     /** Tools of the view: names for the "own value" lines (T39). */
     tools?: readonly { id: string; nameKey: string }[];
@@ -39,7 +37,6 @@
     pickers = {},
     units = UNITS,
     hints = HINTS,
-    presetName,
     note,
     presets = [],
     tools = [],
@@ -65,13 +62,6 @@
   let invalid: string | undefined = $state();
   let failed = $state(false);
 
-  /**
-   * A tool at "Preset X" whose value comes from the preset level (stored by the old settings
-   * menu, or set in a common drawer): shown as such, removable or copied here (SPEC §13 D25).
-   */
-  const presetOf = $derived(
-    target.kind === 'tool' && target.preset !== undefined ? target.preset : undefined,
-  );
   /** Where a row writes: `data-slot` (level and scope), for tests. */
   const slot = $derived(`${level}:${JSON.stringify(scope)}`);
 
@@ -144,18 +134,11 @@
     return text === key ? toolName(id) : text;
   };
   const capital = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
-  /** Where a value that is not at this scope comes from, as a name ("Whole app", "Preset X"). */
+  /** Where a value that is not at this scope comes from, as a name ("Whole app", "All tools"). */
   const originName = (source: string) =>
-    source === 'preset'
-      ? t('settings.scope.preset', { name: presetName ?? '' })
-      : source === 'app'
-        ? t('settings.scope.app')
-        : t('settings.scope.all');
-  /** The same, inside a sentence ("whole app", "preset X", "original value"). */
-  const fromName = (source: string) =>
-    source === 'preset'
-      ? t('settings.from.preset', { name: presetName ?? '' })
-      : t(`settings.from.${source}`);
+    source === 'app' ? t('settings.scope.app') : t('settings.scope.all');
+  /** The same, inside a sentence ("whole app", "original value"). */
+  const fromName = (source: string) => t(`settings.from.${source}`);
   const unitOf = (def: SettingDef) => def.unitKey ?? units[def.id];
   /** Number settings with a 0–100 range get a slider next to the number field (T41). */
   const isPercentRange = (def: SettingDef) => def.min === 0 && def.max === 100;
@@ -174,15 +157,7 @@
     const fb = fallbackOf(settings, def, target);
     const params = { value: shown(def, fb.value), source: fromName(fb.source) };
     if (target.kind === 'app') return t('settings.own.app', params);
-    if (target.kind === 'preset')
-      return t('settings.own.preset', { ...params, preset: presetName ?? '' });
-    return target.preset === undefined
-      ? t('settings.own.toolAll', { ...params, tool: toolName(target.tool) })
-      : t('settings.own.toolPreset', {
-          ...params,
-          tool: toolName(target.tool),
-          preset: presetName ?? '',
-        });
+    return t('settings.own.toolAll', { ...params, tool: toolName(target.tool) });
   };
   const confirmText = (def: SettingDef, value: unknown) => {
     const r = replacedBySetForAll(settings, def);
@@ -352,23 +327,7 @@
         <p class="note" data-testid="setting-app-wide">{note}</p>
       {/if}
       <div class="meta">
-        {#if presetOf !== undefined && row.source === 'preset'}
-          <span class="source" data-testid="setting-source"
-            >{t('settings.source.fromPreset', { name: presetName ?? '' })}</span
-          >
-          <button
-            type="button"
-            data-testid="setting-clear-preset"
-            onclick={() => saved(settings.clear(def, 'preset', { preset: presetOf }))}
-            >{t('settings.clearPreset')}</button
-          >
-          <button
-            type="button"
-            data-testid="setting-use-here"
-            onclick={() => saved(settings.set(def, level, row.value, scope))}
-            >{t('settings.useHere')}</button
-          >
-        {:else if row.own}
+        {#if row.own}
           {@const fb = fallbackOf(settings, def, target)}
           <span class="chip" data-testid="setting-marker">{t('settings.changedHere')}</span>
           <span class="source" data-testid="setting-fallback">{ownLine(def)}</span>

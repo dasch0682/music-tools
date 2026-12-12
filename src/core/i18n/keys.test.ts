@@ -121,13 +121,13 @@ describe('keys used in source', () => {
   });
 
   it('the checker itself finds a missing key', () => {
-    expect(missingIn("t('shell.launch.title') t('nope.key')")).toEqual(['nope.key']);
+    expect(missingIn("t('shell.tabs.label') t('nope.key')")).toEqual(['nope.key']);
   });
 
   it('accepts a plural key only when the call passes a count', () => {
-    expect(missingIn("t('shell.launch.toolCount', { count: 2 })")).toEqual([]);
-    expect(missingIn("t('shell.launch.toolCount', {\n  count,\n})")).toEqual([]);
-    expect(missingIn("t('shell.launch.toolCount')")).toEqual(['shell.launch.toolCount']);
+    expect(missingIn("t('metronome.countIn.bars', { count: 2 })")).toEqual([]);
+    expect(missingIn("t('metronome.countIn.bars', {\n  count,\n})")).toEqual([]);
+    expect(missingIn("t('metronome.countIn.bars')")).toEqual(['metronome.countIn.bars']);
     expect(missingIn("t('nope.key', { count: 2 })")).toEqual(['nope.key']);
   });
 
@@ -137,7 +137,6 @@ describe('keys used in source', () => {
       'history.notice.invalid',
       'history.notice.pieces',
       'history.manager.safetyHint',
-      'shell.launch.toolCount',
       'sharing.import.values',
       'sharing.import.skipped',
       'sharing.import.unknownTools',

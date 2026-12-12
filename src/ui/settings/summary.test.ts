@@ -29,13 +29,10 @@ describe('home row summaries (SPEC §13 D23)', () => {
     expect(drawerSummary('help', input)).toBe(`Version ${APP_VERSION}`);
   });
 
-  it('follows the scope of the current view', async () => {
+  it('shows All tools values, never a memory’s', async () => {
     const settings = setup();
     await settings.set<number>('metronome.tempo', 'tool', 90, { preset: 'p1', tool: 'metronome' });
-    await settings.set<string>('core.theme', 'preset', 'dark', { preset: 'p1' });
-    const input = { settings, t, pickers };
-    expect(drawerSummary('metronome', { ...input, preset: 'p1' })).toMatch(/^90 BPM/);
-    expect(drawerSummary('metronome', input)).toMatch(/^120 BPM/);
-    expect(drawerSummary('display', { ...input, preset: 'p1' })).toMatch(/^Dark/);
+    await settings.set<number>('metronome.tempo', 'tool', 100, { tool: 'metronome' });
+    expect(drawerSummary('metronome', { settings, t, pickers })).toMatch(/^100 BPM/);
   });
 });

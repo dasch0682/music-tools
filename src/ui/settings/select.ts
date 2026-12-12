@@ -8,30 +8,17 @@ import {
 import type { Pickers } from './pickers';
 
 /**
- * Where a settings row writes: the whole app, one preset, or one tool (SPEC §5). Each drawer's
- * scope selector picks it (`scope.ts`, SPEC §13 D25).
+ * Where a settings row writes: the whole app, or one tool's values in All tools (SPEC §5, §13
+ * D31). Each drawer has one (`scope.ts`).
  */
-export type SettingsTarget =
-  | { kind: 'app' }
-  | { kind: 'preset'; preset: string }
-  /** `preset` omitted = the tool's values in "All tools". */
-  | { kind: 'tool'; tool: string; preset?: string };
+export type SettingsTarget = { kind: 'app' } | { kind: 'tool'; tool: string };
 
 export function targetLevel(target: SettingsTarget): SettingLevel {
   return target.kind;
 }
 
 export function targetScope(target: SettingsTarget): SettingScope {
-  switch (target.kind) {
-    case 'app':
-      return {};
-    case 'preset':
-      return { preset: target.preset };
-    case 'tool':
-      return target.preset === undefined
-        ? { tool: target.tool }
-        : { preset: target.preset, tool: target.tool };
-  }
+  return target.kind === 'app' ? {} : { tool: target.tool };
 }
 
 /**
@@ -85,10 +72,5 @@ export function overridesBelow(
   const lower: readonly SettingLevel[] = SETTING_LEVELS.slice(
     SETTING_LEVELS.indexOf(level) + 1,
   ).filter((l) => l !== 'piece');
-  return settings
-    .entries({ id: def.id })
-    .filter(
-      (e) =>
-        lower.includes(e.level) && (target.kind !== 'preset' || e.scope.preset === target.preset),
-    ).length;
+  return settings.entries({ id: def.id }).filter((e) => lower.includes(e.level)).length;
 }

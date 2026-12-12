@@ -1,18 +1,5 @@
 {
-  "shell.launch.title": "Sur quoi voulez-vous travailler ?",
-  "shell.launch.allTools": "Tous les outils",
-  "shell.launch.allToolsHint": "Tous les outils, avec leurs dernières valeurs",
-  "shell.launch.presets": "Préréglages",
-  "shell.launch.noPresets": "Aucun préréglage pour l'instant. Enregistrez-en un depuis Tous les outils.",
-  "shell.launch.toolCount.one": "{count} outil",
-  "shell.launch.toolCount.other": "{count} outils",
-  "shell.topbar.presetSwitcher": "Préréglage",
-  "shell.topbar.launch": "Choisir…",
   "shell.topbar.language": "Langue",
   "shell.tabs.label": "Outils",
-  "shell.tabs.empty": "Aucun outil disponible.",
-  "shell.lang.en": "English",
-  "shell.lang.es": "Español",
-  "shell.lang.fr": "Français",
-  "shell.settings.defaultPreset": "Préréglage ouvert au démarrage (saute l'écran d'accueil)"
+  "shell.tabs.empty": "Aucun outil disponible."
 }

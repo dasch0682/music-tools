@@ -98,7 +98,6 @@ describe('feature visibility in the shell (T11)', () => {
       props: {
         settings,
         tools: [fake],
-        preset: undefined,
         t: createTranslate(() => 'en', allTables),
         onClose: () => {},
         drawer: 'tuner',

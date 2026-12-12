@@ -6,7 +6,7 @@ Issue: #97 · Labels: `scope:mvp`, `phase:2`, `tool:core`
 
 **Blocked by:** none
 
-**Blocks:** T36 (#98), T43 (#105)
+**Blocks:** T43 (#105)
 
 ## Acceptance
 Levels (SPEC §13 D17): RL1 unit/component test, RL2 browser test with screenshots, RL3 human check.

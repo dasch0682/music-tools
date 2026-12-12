@@ -16,10 +16,9 @@
     settings: SettingsApi;
     /** The three hands-free switches. */
     defs: readonly SettingDef[];
-    /** Tool level at the drawer's scope: `{ tool }` or `{ preset, tool }`. */
+    /** The tool's values in All tools (`{ tool }`). */
     target: Extract<SettingsTarget, { kind: 'tool' }>;
     toolName: string;
-    presetName?: string | undefined;
     presets?: readonly { id: string; name: string }[];
     tools: readonly { id: string; nameKey: string }[];
     onDrawer?: ((id: DrawerId) => void) | undefined;
@@ -31,7 +30,6 @@
     defs,
     target,
     toolName,
-    presetName,
     presets = [],
     tools,
     onDrawer,
@@ -52,9 +50,7 @@
     const ids = new Set(defs.map((d) => d.id));
     return settings
       .entries({ level: 'tool' })
-      .some(
-        (e) => ids.has(e.id) && e.scope.tool === target.tool && e.scope.preset === target.preset,
-      );
+      .some((e) => ids.has(e.id) && e.scope.tool === target.tool && e.scope.preset === undefined);
   });
   let open = $state(false);
 </script>
@@ -72,17 +68,7 @@
     onclick={() => (open = !open)}>{t('handsfree.row.open', { tool: toolName })}</button
   >
   {#if open}
-    <SettingsPanel
-      {settings}
-      {defs}
-      {target}
-      {presetName}
-      {presets}
-      {tools}
-      {onDrawer}
-      {t}
-      {pickers}
-    />
+    <SettingsPanel {settings} {defs} {target} {presets} {tools} {onDrawer} {t} {pickers} />
   {/if}
 </section>
 

@@ -90,9 +90,6 @@ function change(input: HTMLInputElement | HTMLSelectElement | null | undefined, 
   input.dispatchEvent(new Event('change', { bubbles: true }));
   flushSync();
 }
-function pick(target: Element, value: string) {
-  click(target.querySelector(`[data-testid="scope-${value}"]`));
-}
 const choices = (el: Element) =>
   [...el.querySelectorAll<HTMLInputElement>('[data-testid="settings-scope"] input')].map((i) => [
     i.value,
@@ -167,19 +164,15 @@ describe('detailed settings menu', () => {
     ).toBeNull();
   });
 
-  it('per tool in a preset: the tool’s values write the preset’s tool slot', async () => {
+  it('the Tuner shows A4 as its own value, inherited from the whole app until changed', async () => {
     const s = setup();
     await s.set(a4, 'app', 441);
-    const { target } = render(s, { preset: { id: 'p1', name: 'Guitar' }, drawer: 'tuner' });
-    expect(choices(target)).toEqual([
-      ['app', false],
-      ['preset', true],
-    ]);
+    const { target } = render(s, { drawer: 'tuner' });
     expect(rows(target)).toEqual(['core.music.a4', 'core.music.noteNaming', 'tuner.feature.note']);
     expect(sourceOf(target, 'core.music.a4')).toBe('Comes from Whole app');
     change(row(target, 'core.music.a4')?.querySelector('input'), '443');
-    expect(s.entries({ level: 'tool' })[0]?.scope).toEqual({ preset: 'p1', tool: 'tuner' });
-    expect(s.get(a4, { tool: 'tuner' })).toBe(441);
+    expect(s.entries({ level: 'tool' })[0]?.scope).toEqual({ tool: 'tuner' });
+    expect(s.get(a4)).toBe(441);
   });
 
   it('per tool in All tools: the tool’s own memory, no preset layer', () => {
@@ -193,15 +186,11 @@ describe('detailed settings menu', () => {
     expect(target.textContent).toContain('All tools');
   });
 
-  it('a tool drawer at Whole app writes the app level and links to the shared drawers', () => {
+  it('without tools, a tool drawer writes the app level and links to the shared drawers', () => {
     const s = setup();
     const onDrawer = vi.fn();
-    const { target } = render(s, {
-      drawer: 'tuner',
-      onDrawer,
-      preset: { id: 'p1', name: 'Guitar' },
-    });
-    pick(target, 'app');
+    const { target } = render(s, { drawer: 'tuner', onDrawer, tools: [] });
+    expect(choices(target)).toEqual([]);
     expect(rows(target)).toEqual(['tuner.feature.note']);
     change(row(target, 'tuner.feature.note')?.querySelector('input'), 'off');
     expect(s.entries({ id: 'tuner.feature.note' })).toEqual([
@@ -210,42 +199,6 @@ describe('detailed settings menu', () => {
     click(target.querySelector('[data-testid="settings-link-music"]'));
     click(target.querySelector('[data-testid="settings-link-handsfree"]'));
     expect(onDrawer.mock.calls).toEqual([['music'], ['handsfree']]);
-  });
-
-  it('launch screen, or a tool not in the preset: Whole app only', () => {
-    const { target } = render(setup(), { drawer: 'metronome', tools: [] });
-    expect(choices(target)).toEqual([]);
-    if (app) unmount(app);
-    app = undefined;
-    const other = render(setup(), {
-      drawer: 'metronome',
-      tools: [tools[0]],
-      preset: { id: 'p1', name: 'Guitar' },
-    });
-    expect(choices(other.target)).toEqual([]);
-  });
-
-  it('preset scope: offered only in a preset, the default there, writes the preset level', () => {
-    const s = setup();
-    const { target } = render(s, { preset: { id: 'p1', name: 'Guitar' } });
-    expect(choices(target)).toEqual([
-      ['app', false],
-      ['preset', true],
-    ]);
-    expect(target.textContent).toContain('Preset Guitar');
-    change(row(target, 'core.music.a4')?.querySelector('input'), '445');
-    expect([s.get(a4, { preset: 'p1', tool: 'drone' }), s.source(a4, { preset: 'p1' })]).toEqual([
-      445,
-      'preset',
-    ]);
-  });
-
-  it('the selector is a named radiogroup', () => {
-    const { target } = render(setup(), { preset: { id: 'p1', name: 'Guitar' } });
-    const group = target.querySelector('[role="radiogroup"]');
-    const name = target.querySelector(`#${group?.getAttribute('aria-labelledby') ?? 'none'}`);
-    expect(name?.textContent).toBe('Change the values of');
-    expect(group?.querySelectorAll('input[type="radio"]')).toHaveLength(2);
   });
 
   it('follows changes made elsewhere', async () => {
@@ -363,7 +316,6 @@ describe('languages row (SPEC §13 D6, D16)', () => {
     const { target } = render(s, {
       drawer: 'language',
       pickers: corePickers(),
-      preset: { id: 'p1', name: 'Guitar' },
     });
     expect(target.querySelector('[data-testid="settings-scope"]')).toBeNull();
     expect(target.querySelector('[data-testid="settings-app-wide"]')?.textContent).toBe(

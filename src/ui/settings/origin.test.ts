@@ -70,7 +70,6 @@ const click = (el: Element | null | undefined) => {
   flushSync();
 };
 const dialog = () => document.querySelector('[data-testid="settings-confirm"]');
-const guitar = { id: 'p1', name: 'Guitar' };
 
 describe('row state from the cascade', () => {
   it('own value: "Changed here" and the fallback line; other level: "Comes from"; default: nothing', async () => {
@@ -87,19 +86,18 @@ describe('row state from the cascade', () => {
       'Own value for the whole app. Otherwise: 440 Hz (original value).',
     );
 
-    await s.set(a4, 'preset', 445, { preset: 'p1' });
+    await s.set(a4, 'tool', 445, { tool: 'tuner' });
     if (app) unmount(app);
     document.body.innerHTML = '';
-    const preset = render(s, { preset: guitar });
-    expect(q(preset, 'setting-marker')?.textContent).toBe('Changed here');
-    expect(q(preset, 'setting-fallback')?.textContent).toBe(
-      'Own value in preset Guitar. Otherwise: 450 Hz (whole app).',
+    const tuner = render(s, { drawer: 'tuner' });
+    expect(q(tuner, 'setting-marker')?.textContent).toBe('Changed here');
+    expect(q(tuner, 'setting-fallback')?.textContent).toBe(
+      'Own value of Tuner in All tools. Otherwise: 450 Hz (whole app).',
     );
-    await s.clear(a4, 'preset', { preset: 'p1' });
+    await s.clear(a4, 'tool', { tool: 'tuner' });
     flushSync();
-    // Choose the whole app scope again: the preset scope has no own value now.
-    expect(q(preset, 'setting-marker')).toBeNull();
-    expect(q(preset, 'setting-source')?.textContent).toBe('Comes from Whole app');
+    expect(q(tuner, 'setting-marker')).toBeNull();
+    expect(q(tuner, 'setting-source')?.textContent).toBe('Comes from Whole app');
   });
 });
 
@@ -107,13 +105,17 @@ describe('"Revert to"', () => {
   it('shows the value and source after clearing and clears only this scope', async () => {
     const s = setup();
     await s.set(a4, 'app', 450);
-    await s.set(a4, 'preset', 445, { preset: 'p1' });
     await s.set(a4, 'tool', 460, { preset: 'p1', tool: 'tuner' });
-    const target = render(s, { preset: guitar, drawer: 'tuner' });
+    await s.set(a4, 'tool', 455, { tool: 'tuner' });
+    const target = render(s, { drawer: 'tuner' });
     const revert = q(target, 'setting-reset');
-    expect(revert?.textContent).toBe('Revert to 445 Hz (preset Guitar)');
+    expect(revert?.textContent).toBe('Revert to 450 Hz (whole app)');
     click(revert);
-    expect(s.entries({ id: a4.id }).map((e) => e.level)).toEqual(['app', 'preset']);
+    // The memory's value is kept.
+    expect(s.entries({ id: a4.id }).map((e) => e.scope)).toEqual([
+      {},
+      { preset: 'p1', tool: 'tuner' },
+    ]);
   });
 
   it('falls back to the original value when nothing else is set', async () => {
@@ -137,22 +139,22 @@ describe('"Use everywhere"', () => {
 
   it('asks first; confirming writes the app level, clears presets and tools, keeps pieces', async () => {
     const s = await filled();
-    const target = render(s, { preset: guitar });
-    // Preset scope is own (442): the app value 441 is the one used elsewhere.
+    const target = render(s, { drawer: 'tuner' });
+    // The Tuner's own value (444) is the one used everywhere.
     click(q(target, 'setting-set-for-all'));
     expect(dialog()).not.toBeNull();
     expect(s.entries({ id: a4.id }).length).toBe(5);
     click(document.querySelector('[data-testid="confirm-ok"]'));
     expect(dialog()).toBeNull();
     expect(s.entries({ id: a4.id }).map((e) => [e.level, e.value])).toEqual([
-      ['app', 442],
+      ['app', 444],
       ['piece', 449],
     ]);
   });
 
   it('cancel changes nothing', async () => {
     const s = await filled();
-    const target = render(s, { preset: guitar });
+    const target = render(s);
     click(q(target, 'setting-set-for-all'));
     click(document.querySelector('[data-testid="confirm-cancel"]'));
     expect(dialog()).toBeNull();
@@ -202,7 +204,7 @@ describe('"Use everywhere"', () => {
   it('keyboard: focus moves in, Escape cancels, focus returns to the action button', async () => {
     const s = await filled();
     const onClose = vi.fn();
-    const target = render(s, { preset: guitar, onClose });
+    const target = render(s, { onClose });
     const button = q(target, 'setting-set-for-all');
     button?.focus();
     click(button);
@@ -217,12 +219,12 @@ describe('"Use everywhere"', () => {
 });
 
 describe('a tool with its own value, seen from Notes and tuning', () => {
-  it('at Preset X, a Tuner A4 says so and links to the Tuner drawer', async () => {
+  it('a Tuner A4 in All tools says so and links to the Tuner drawer; memories do not', async () => {
     const s = setup();
-    await s.set(a4, 'tool', 443, { preset: 'p1', tool: 'tuner' });
+    await s.set(a4, 'tool', 443, { tool: 'tuner' });
     await s.set(a4, 'tool', 444, { preset: 'p2', tool: 'metronome' });
     const onDrawer = vi.fn();
-    const target = render(s, { preset: guitar, onDrawer });
+    const target = render(s, { onDrawer });
     const lines = [...target.querySelectorAll('[data-testid="setting-tool-own"]')];
     expect(lines.map((l) => l.querySelector('span')?.textContent)).toEqual([
       'The Tuner has its own value',
@@ -233,8 +235,8 @@ describe('a tool with its own value, seen from Notes and tuning', () => {
 
   it('in French', async () => {
     const s = setup();
-    await s.set(a4, 'tool', 443, { preset: 'p1', tool: 'tuner' });
-    const target = render(s, { preset: guitar }, 'fr');
+    await s.set(a4, 'tool', 443, { tool: 'tuner' });
+    const target = render(s, {}, 'fr');
     expect(target.querySelector('[data-testid="setting-tool-own"] span')?.textContent).toBe(
       'L’Accordeur a sa propre valeur',
     );

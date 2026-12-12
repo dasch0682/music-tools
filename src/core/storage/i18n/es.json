@@ -1,6 +1,0 @@
-{
-  "core.storage.maxDataMb": "Espacio máximo para datos",
-  "core.storage.maxFileMb": "Tamaño máximo por archivo y por importación",
-  "core.storage.hint.maxDataMb": "Al llegar al límite se rechazan nuevas grabaciones. No se borra nada automáticamente.",
-  "core.storage.hint.maxFileMb": "Los archivos más grandes no se guardan ni se importan."
-}

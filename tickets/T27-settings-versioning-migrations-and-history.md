@@ -4,7 +4,7 @@ Issue: #62 · Labels: `scope:mvp`, `phase:0`, `tool:core`
 
 **Goal:** Settings channel: versioned settings with migrations, safety snapshots and a named history with its own manager (SPEC §13 D8, D11).
 
-**Blocked by:** T06 (#6), T07 (#7), T08 (#8)
+**Blocked by:** T06 (#6)
 
 **Blocks:** T25 (#21)
 
