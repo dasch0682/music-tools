@@ -5,10 +5,10 @@ This file is the source of truth for all tickets in `/tickets` and GitHub Issues
 
 ## 1. Product principles
 
-- The simplest toolbox for a musician on a phone, offline: **Tuner, Metronome, Drone** (D30). Every tool and its settings can be shared.
+- The simplest toolbox for a musician on a phone, offline: **Tuner, Metronome, Drone** (D30). Every tool's settings are kept in **memories** and shared as a link in one gesture (D31).
 - Distraction-free. Every tool is simple to use. Basics shown; advanced features under **More**, or, in the Metronome and the Tuner, in the tool's own **Advanced settings** panel (D21).
 - Features on a tool's main screen or under **More** can be hidden, in every tool, including in "All tools". Controls in a tool's Advanced settings panel are always shown (D27).
-- **Local only.** No account, no server, no tracking. Everything stays on the device; only what the user chooses to share (link or file) leaves it.
+- **Local only.** No account, no server, no tracking. Everything stays on the device; only what the user chooses to share (a memory link or the settings file) leaves it.
 - **Offline PWA.** Installable; fully usable with no network.
 - Screens: phone (portrait), tablet (portrait + landscape), desktop/laptop.
 - Theme: light / dark / follow system (default: follow system). Adjustable text and control size.
@@ -21,7 +21,7 @@ This file is the source of truth for all tickets in `/tickets` and GitHub Issues
 | Sub-mode | A mode inside a tool (e.g. Tuner → Listen / Play). |
 | Memory (preset) | Named snapshot of every tool's values, modes and the Notes and tuning values. Saved only on purpose; recalled in one tap, which copies its values into the tools; playing afterwards never changes it (D31). FR: mémoire, ES: memoria. Stored as a preset. |
 | All tools | The only view (D31): every tool as a tab. Each tool remembers its last values. |
-| Piece *(later)* | A piece of music. Holds content (tempos, takes, tracks, score, practice time) and optional setting overrides. |
+| Piece *(later)* | A piece of music. Holds content (tempos, score, practice time) and optional setting overrides. |
 | Active piece *(later)* | The piece currently selected; tools load and save its content. |
 
 ## 3. Navigation
@@ -74,7 +74,7 @@ Only the settings channel is used since D30 (the data channel of D8 is gone with
 - The user chooses **Accept as is** (replaces the current settings; no named entry) or **Keep in history** (name + comment; a dated named entry that can be returned to; going back first takes a safety snapshot).
 - Retention: the last **10** safety snapshots (oldest removed first); named entries are never removed automatically. Undo after "Accept as is" stays available until the next "Accept as is" (its new safety snapshot becomes the undo).
 - Overrides pointing to a piece the app does not have: ignored, with a notice.
-- **History manager**: its own interface for named entries and safety snapshots: list, edit name/comment, delete entries and safety snapshots, go back to one (after a safety snapshot). Snapshots and history are settings, not data: they are not shown in the data storage bar and not counted in the data space limit (D11).
+- **History manager**: its own interface for named entries and safety snapshots: list, edit name/comment, delete entries and safety snapshots, go back to one (after a safety snapshot). Snapshots and history are settings (D11).
 - Merging settings: later (`scope:later`), from the same history manager.
 
 ### Where the settings file and history are reached (D29, D30)
@@ -125,7 +125,7 @@ Each later tool lists a **core** (first set to build) then **extras**.
 
 | Phase | Content | Scope |
 |---|---|---|
-| 0 Foundation | stack, shell, PWA, i18n, storage, cascade, presets, sharing, theme, visibility, music core, audio core, hands-free | mvp |
+| 0 Foundation | stack, shell, PWA, i18n, storage, cascade, memories, sharing, theme, visibility, music core, audio core, hands-free | mvp |
 | 1 Sound tools | tuner, metronome, drone, mini controls | mvp (+ later extras) |
 | 2 Polish | top bar, advanced panels, settings drawers, release | mvp |
 
@@ -149,7 +149,7 @@ A human is needed only for RL3. A ticket carries `review:human` only if it has R
 Decision log. Each entry: id, decision, date, `Affects:`, optional `Forbidden:` (regexes that must not appear in `tickets/` or this file outside §13; checked by `tools/check-decisions.mjs` in lint).
 
 - **D1** Front-end stack: chosen by agents in T01 with a short written justification (ADR). Outcome: Svelte 5 + TypeScript + Vite (`docs/adr/0001-stack.md`, PR #44).
-- **D2** Hosting: **GitHub Pages** (decided), deployed from `main` by GitHub Actions under `/mustrain/`.
+- **D2** Hosting: **GitHub Pages** (decided), deployed from `main` by GitHub Actions under `/mustrain/` (path `/music-tools/` since D30).
 - **D3** Set for all never clears piece values; app clears presets and tools, a preset clears its own tools. 2026-12-06. Affects: §5; T06, L06; `src/core/settings` (`setForAll`). Forbidden: `clears[^.\n]*\bpieces\b`
 - **D4** The screen wake lock is held by the shell while a tool tab is shown and released after an inactivity timeout (no pointer/touch/key input; sound or mic activity does not count), default 10 min, min 1, app setting `core.wakeLock.timeoutMinutes`; it cannot be disabled. 2026-12-06. Affects: §8; T14; `src/core/wakelock`, `src/core/tools` (no `setActive`). Forbidden: `while a tool is active`, `setActive`
 - **D5** Follow-ups on a ticket (owner requests, review feedback, fixes) are delegated to that ticket's sub-agent on its `model:*` label; the orchestrator only labels, comments, merges and reports. 2026-12-06. Affects: AGENTS.md ("Changes after a ticket exists", "Decisions propagate").
