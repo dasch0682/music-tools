@@ -54,7 +54,7 @@ test('the settings file holds settings and presets only, with both versions', as
 }, info) => {
   await startApp(page);
   await openFileDialog(page);
-  await expect(page.getByTestId('sf-scope')).toContainText('never holds recordings');
+  await expect(page.getByTestId('sf-scope')).toContainText('holds your settings and memories only');
   const download = page.waitForEvent('download');
   await page.getByTestId('sf-save').click();
   const path = info.outputPath('mine.mustrain-settings.json');

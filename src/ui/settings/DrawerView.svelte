@@ -133,108 +133,112 @@
     <span data-testid="app-version">{APP_VERSION}</span>
   </p>
 {:else}
-  {#if isToolDrawer(drawer)}
-    {#if rows.own.length > 0}
-      <section data-testid="drawer-own">
-        <h3>{t('settings.section.settings')}</h3>
-        <SettingsPanel
+  {#key choice}
+    {#if isToolDrawer(drawer)}
+      {#if rows.own.length > 0}
+        <section data-testid="drawer-own">
+          <h3>{t('settings.section.settings')}</h3>
+          <SettingsPanel
+            {settings}
+            defs={rows.own}
+            {target}
+            {presets}
+            {tools}
+            {onDrawer}
+            {t}
+            {pickers}
+            units={UNITS}
+          />
+        </section>
+      {/if}
+      {#if rows.music.length > 0}
+        <section data-testid="drawer-music">
+          <h3>{t('settings.drawer.music')}</h3>
+          <p class="only" data-testid="settings-only-here-music">
+            <span>{t('settings.onlyHere', { tool: theTool(drawer) })}</span>
+            <button type="button" onclick={() => onDrawer?.('music')}
+              >{t('settings.drawer.music')}</button
+            >
+          </p>
+          <SettingsPanel
+            {settings}
+            defs={rows.music}
+            {target}
+            {presets}
+            {tools}
+            {onDrawer}
+            {t}
+            {pickers}
+          />
+        </section>
+      {/if}
+      {#if rows.handsfree.length > 0 && target.kind === 'tool'}
+        <HandsFreeRow
           {settings}
-          defs={rows.own}
+          defs={rows.handsfree}
           {target}
+          toolName={t(tools.find((x) => x.id === drawer)?.nameKey ?? `${drawer}.name`)}
           {presets}
           {tools}
           {onDrawer}
           {t}
           {pickers}
-          units={UNITS}
         />
-      </section>
-    {/if}
-    {#if rows.music.length > 0}
-      <section data-testid="drawer-music">
-        <h3>{t('settings.drawer.music')}</h3>
-        <p class="only" data-testid="settings-only-here-music">
-          <span>{t('settings.onlyHere', { tool: theTool(drawer) })}</span>
-          <button type="button" onclick={() => onDrawer?.('music')}
-            >{t('settings.drawer.music')}</button
+      {/if}
+      {#each rows.links as link (link)}
+        <p class="link">
+          <span>{t(`settings.shared.${link}`)}</span>
+          <button
+            type="button"
+            data-testid={`settings-link-${link}`}
+            onclick={() => onDrawer?.(link)}>{t(`settings.drawer.${link}`)}</button
           >
         </p>
-        <SettingsPanel
-          {settings}
-          defs={rows.music}
-          {target}
-          {presets}
-          {tools}
-          {onDrawer}
-          {t}
-          {pickers}
-        />
-      </section>
-    {/if}
-    {#if rows.handsfree.length > 0 && target.kind === 'tool'}
-      <HandsFreeRow
+      {/each}
+      {#if rows.features.length > 0}
+        <section data-testid="drawer-features">
+          <h3>{t('settings.section.visibility')}</h3>
+          <p class="hint" data-testid="settings-visibility-intro">
+            {t('settings.visibility.intro')}
+          </p>
+          <SettingsPanel
+            {settings}
+            defs={rows.features}
+            {target}
+            {presets}
+            {tools}
+            {onDrawer}
+            {t}
+            {pickers}
+          />
+        </section>
+      {/if}
+    {:else if rows.own.length > 0 || rows.appWide.length === 0}
+      <SettingsPanel
         {settings}
-        defs={rows.handsfree}
+        defs={rows.own}
         {target}
-        toolName={t(tools.find((x) => x.id === drawer)?.nameKey ?? `${drawer}.name`)}
         {presets}
         {tools}
         {onDrawer}
         {t}
         {pickers}
+        units={UNITS}
       />
     {/if}
-    {#each rows.links as link (link)}
-      <p class="link">
-        <span>{t(`settings.shared.${link}`)}</span>
-        <button type="button" data-testid={`settings-link-${link}`} onclick={() => onDrawer?.(link)}
-          >{t(`settings.drawer.${link}`)}</button
-        >
-      </p>
-    {/each}
-    {#if rows.features.length > 0}
-      <section data-testid="drawer-features">
-        <h3>{t('settings.section.visibility')}</h3>
-        <p class="hint" data-testid="settings-visibility-intro">
-          {t('settings.visibility.intro')}
-        </p>
-        <SettingsPanel
-          {settings}
-          defs={rows.features}
-          {target}
-          {presets}
-          {tools}
-          {onDrawer}
-          {t}
-          {pickers}
-        />
-      </section>
+    {#if !isToolDrawer(drawer) && rows.appWide.length > 0}
+      <SettingsPanel
+        {settings}
+        {presets}
+        defs={rows.appWide}
+        target={{ kind: 'app' }}
+        {t}
+        {pickers}
+        units={UNITS}
+        note={hasScope(drawer) ? appWideNote : undefined}
+      />
     {/if}
-  {:else if rows.own.length > 0 || rows.appWide.length === 0}
-    <SettingsPanel
-      {settings}
-      defs={rows.own}
-      {target}
-      {presets}
-      {tools}
-      {onDrawer}
-      {t}
-      {pickers}
-      units={UNITS}
-    />
-  {/if}
-  {#if !isToolDrawer(drawer) && rows.appWide.length > 0}
-    <SettingsPanel
-      {settings}
-      {presets}
-      defs={rows.appWide}
-      target={{ kind: 'app' }}
-      {t}
-      {pickers}
-      units={UNITS}
-      note={hasScope(drawer) ? appWideNote : undefined}
-    />
-  {/if}
+  {/key}
   {#if drawer === 'storage'}
     <StorageEntries {t} {onSettingsFile} {onHistory} />
   {/if}

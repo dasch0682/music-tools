@@ -113,12 +113,12 @@ const fileText = (over: Partial<SettingsFile> & Record<string, unknown> = {}) =>
   } as SettingsFile);
 
 describe('SettingsFileDialog', () => {
-  it('says the file holds settings and presets only, and saves one', async () => {
+  it('says the file holds settings and memories only, and saves one', async () => {
     const r = await rig();
     await r.settings.set('core.theme', 'app', 'dark');
     const saveFile = vi.fn();
     mountFile(r, { saveFile });
-    expect(q('sf-scope')?.textContent).toMatch(/never holds recordings or other data/);
+    expect(q('sf-scope')?.textContent).toMatch(/holds your settings and memories only/);
     await click(q('sf-save'));
     expect(saveFile).toHaveBeenCalledTimes(1);
     const [file, name] = saveFile.mock.calls[0] as [Blob, string];

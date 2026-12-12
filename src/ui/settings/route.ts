@@ -23,7 +23,7 @@ export function parseSettingsHash(hash: string): SettingsRoute | undefined {
   return id !== '' && isKnownTarget(drawer, id) ? { drawer, id } : { drawer };
 }
 
-/** The route of a drawer, or of one setting or entry in it (`#/settings/storage/core.storage.maxDataMb`). */
+/** The route of a drawer, or of one setting or entry in it (`#/settings/music/core.music.a4`). */
 export const settingsHash = (drawer?: DrawerId, id?: string): string =>
   drawer ? `#/settings/${drawer}${id ? `/${id}` : ''}` : '#/settings';
 

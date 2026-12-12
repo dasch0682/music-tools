@@ -1,7 +1,7 @@
 {
   "history.close": "Cerrar",
   "history.file.title": "Archivo de configuración e historial",
-  "history.file.scope": "Un archivo de configuración guarda solo tus ajustes y ajustes guardados. Nunca incluye grabaciones ni otros datos: para eso usa una copia de datos.",
+  "history.file.scope": "Un archivo de configuración guarda solo tus ajustes y tus memorias.",
   "history.file.save.title": "Guardar un archivo de configuración",
   "history.file.save.hint": "Úsalo para copiar tus ajustes y ajustes guardados a otro dispositivo o guardar una copia.",
   "history.file.save.button": "Guardar archivo de configuración",
