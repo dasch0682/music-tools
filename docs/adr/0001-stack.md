@@ -1,5 +1,7 @@
 # ADR 0001 — Front-end stack
 
+> Note (2026-12-12): since SPEC D30 the app keeps only the Tuner, the Metronome and the Drone, and the base path is `/music-tools/`. The rest of this record is kept as written.
+
 - Status: proposed (T01, waiting for human review)
 - Date: 2026-12-06
 
